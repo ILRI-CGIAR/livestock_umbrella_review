@@ -1,1 +1,1 @@
-Run 002: restart after timeout with restricted Zenodo checkpoints.
+Run 003: remove custom time limits and resume existing restricted Zenodo checkpoint; do not interrupt the active run.

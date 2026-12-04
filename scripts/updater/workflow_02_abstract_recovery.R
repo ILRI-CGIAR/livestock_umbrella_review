@@ -115,10 +115,9 @@ checkpoint <- function(){
   upload(p,"checkpoint.rds")
   cat("Checkpoint saved:",length(done),"of",length(missing),"entries; recovered:",length(patch),"\n")
 }
-started <- Sys.time()
 
 for(i in setdiff(missing,done)){
-  if(as.numeric(difftime(Sys.time(),started,units="mins"))>300){checkpoint();stop("Time budget reached; restart resumes from saved checkpoint",call.=FALSE)}
+
   r<-rows[[i]]
   if(is.null(r$doi)||is.null(r$title)) {audit[[length(audit)+1L]]<-list(file=r$file,row=r$row,outcome="no_doi_or_title");done<-c(done,i);if(length(done)%%25L==0L)checkpoint();next}
   key<-digest(list(r$doi,norm_title(r$title)),algo="sha256")
