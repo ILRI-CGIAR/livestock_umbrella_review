@@ -83,9 +83,44 @@ providers <- c("europe_pmc","crossref","openalex",if(nzchar(scopus_key)&&nzchar(
 cat("Enabled providers:",paste(providers,collapse=", "),"\n")
 cache <- new.env(hash=TRUE,parent=emptyenv())
 patch <- list(); audit <- list(); blocked <- character()
-for(i in missing){
+fingerprint <- digest(list(rows=lapply(rows,function(r)r$raw_sha256),providers=providers,version=2L),algo="sha256")
+checkpoint_title <- paste("Livestock Umbrella Review W02 recovery",fingerprint)
+deposits <- req_perform(zreq("https://zenodo.org/api/deposit/depositions") |> req_url_query(q=paste0('title:"',checkpoint_title,'"'),size=100)) |> resp_body_json(simplifyVector=FALSE)
+matches <- Filter(function(d) identical(d$metadata$title,checkpoint_title)&&!isTRUE(d$submitted),deposits)
+stopifnot(length(matches)<=1L)
+new <- if(length(matches)) matches[[1L]] else req_perform(zreq("https://zenodo.org/api/deposit/depositions") |> req_method("POST") |> req_body_json(list(metadata=list(title=checkpoint_title,upload_type="dataset",description="Restricted W02 checkpoint and final recovery patches.",access_right="restricted",creators=list(list(name="ILRI Livestock Umbrella Review")))))) |> resp_body_json(simplifyVector=FALSE)
+cat("Recovery draft ID:",new$id,"\n")
+bucket <- new$links$bucket
+stopifnot(nzchar(bucket))
+upload <- function(f,n=basename(f)) {
+  req_perform(zreq(paste0(bucket,"/",n)) |> req_method("PUT") |> req_body_file(f))
+  invisible(NULL)
+}
+done <- integer()
+if(length(matches)){
+  d <- req_perform(zreq(paste0("https://zenodo.org/api/deposit/depositions/",new$id))) |> resp_body_json(simplifyVector=FALSE)
+  cf <- Filter(function(f) identical(f$filename %||% f$key,"checkpoint.rds"),d$files)
+  if(length(cf)){
+    p <- tempfile(); req_perform(zreq(cf[[1]]$links$download %||% cf[[1]]$links$content),path=p)
+    state <- readRDS(p); unlink(p)
+    stopifnot(identical(state$fingerprint,fingerprint),all(state$done %in% missing),!anyDuplicated(state$done),length(state$audit)==length(state$done))
+    done <- state$done; patch <- state$patch; audit <- state$audit
+    list2env(state$cache,cache)
+    cat("Resumed",length(done),"entries\n")
+  }
+}
+checkpoint <- function(){
+  p <- tempfile(); on.exit(unlink(p))
+  saveRDS(list(fingerprint=fingerprint,done=done,patch=patch,audit=audit,cache=as.list(cache)),p)
+  upload(p,"checkpoint.rds")
+  cat("Checkpoint saved:",length(done),"of",length(missing),"entries; recovered:",length(patch),"\n")
+}
+started <- Sys.time()
+
+for(i in setdiff(missing,done)){
+  if(as.numeric(difftime(Sys.time(),started,units="mins"))>300){checkpoint();stop("Time budget reached; restart resumes from saved checkpoint",call.=FALSE)}
   r<-rows[[i]]
-  if(is.null(r$doi)||is.null(r$title)) {audit[[length(audit)+1L]]<-list(file=r$file,row=r$row,outcome="no_doi_or_title");next}
+  if(is.null(r$doi)||is.null(r$title)) {audit[[length(audit)+1L]]<-list(file=r$file,row=r$row,outcome="no_doi_or_title");done<-c(done,i);if(length(done)%%25L==0L)checkpoint();next}
   key<-digest(list(r$doi,norm_title(r$title)),algo="sha256")
   if(exists(key,cache,inherits=FALSE)) result<-get(key,cache) else {
     result<-list(abstract=NULL,provider=NULL,attempts=list())
@@ -103,17 +138,15 @@ for(i in missing){
   }
   audit[[length(audit)+1L]]<-list(file=r$file,row=r$row,outcome=if(is.null(result$abstract))"unresolved" else "recovered",attempts=result$attempts)
   if(!is.null(result$abstract))patch[[length(patch)+1L]]<-list(file=r$file,row=r$row,raw_sha256=r$raw_sha256,doi=r$doi,abstract=result$abstract,provider=result$provider)
-  if(length(audit)%%50L==0L)cat("Processed",length(audit),"of",length(missing),"\n")
+  done<-c(done,i)
+  if(length(done)%%25L==0L)checkpoint()
 }
+checkpoint()
+stopifnot(setequal(done,missing),length(audit)==length(missing))
 dir.create("outputs",showWarnings=FALSE)
 write_jsonl(patch,"outputs/abstract_patch.jsonl");write_jsonl(audit,"outputs/abstract_audit.jsonl")
 report<-list(source_doi="10.5281/zenodo.24831607",source_rows=length(rows),missing_before=length(missing),recovered=length(patch),missing_after=length(missing)-length(patch),providers=providers,blocked=blocked,unique_lookup_keys=length(ls(cache)),recovered_by_provider=as.list(table(vapply(patch,function(x)x$provider,character(1)))))
 writeLines(toJSON(report,auto_unbox=TRUE,pretty=TRUE),"outputs/summary.json")
 cat(toJSON(report,auto_unbox=TRUE,pretty=TRUE),"\n")
-# Separate unpublished deposition; never modify or publish the input.
-new<-req_perform(zreq("https://zenodo.org/api/deposit/depositions") |> req_method("POST") |> req_body_json(list(metadata=list(title=paste("Livestock Umbrella Review W02 abstract recovery",Sys.getenv("GITHUB_RUN_ID")),upload_type="dataset",description="Restricted abstract recovery patches and provenance.",access_right="restricted",creators=list(list(name="ILRI Livestock Umbrella Review")))))) |> resp_body_json(simplifyVector=FALSE)
-for(f in list.files("outputs",full.names=TRUE)){
-  url<-paste0(new$links$bucket,"/",basename(f))
-  req_perform(zreq(url) |> req_method("PUT") |> req_body_file(f))
-}
+for(f in list.files("outputs",full.names=TRUE)) upload(f)
 cat("Output draft ID:",new$id,"\n")
