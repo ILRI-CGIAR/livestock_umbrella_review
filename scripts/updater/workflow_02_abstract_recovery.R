@@ -4,12 +4,10 @@ token <- Sys.getenv("ZENODO_ACCESS_TOKEN")
 stopifnot(nzchar(token))
 scopus_key <- Sys.getenv("SCOPUS_API_TOKEN")
 scopus_insttoken <- Sys.getenv("SCOPUS_INSTTOKEN")
-sd_key <- Sys.getenv("SCIENCEDIRECT_API_KEY", unset=scopus_key)
-sd_inst <- Sys.getenv("SCIENCEDIRECT_INSTTOKEN", unset=scopus_insttoken)
-if (!nzchar(sd_key)) sd_key <- scopus_key
-if (!nzchar(sd_inst)) sd_inst <- scopus_insttoken
+sd_key <- scopus_key
+sd_inst <- scopus_insttoken
 oa_key <- Sys.getenv("OPENALEX_API_KEY")
-ss_key <- Sys.getenv("SEMANTIC_SCHOLAR_API_KEY")
+
 lens_key <- Sys.getenv("LENS_API_TOKEN")
 max_rate_limit_wait <- 30
 zreq <- function(url) {
@@ -78,16 +76,10 @@ lookup <- function(provider,r) {
     if(length(ix)){ pos<-unlist(ix,use.names=FALSE); words<-rep(names(ix),lengths(ix)); a<-paste(words[order(pos)],collapse=" ") }
     return(list(status=z$status,title=clean_text(h$title),returned_doi=norm_doi(h$doi),abstract=clean_abstract(a)))
   }
-  if(provider=="semantic_scholar"){
-    req <- request(paste0("https://api.semanticscholar.org/graph/v1/paper/DOI:",URLencode(d,reserved=TRUE))) |> req_url_query(fields="title,abstract,externalIds")
-    if(nzchar(ss_key)) req<-req |> req_headers("x-api-key"=ss_key)
-    z<-getjson(req);h<-z$data
-    return(list(status=z$status,title=clean_text(h$title),returned_doi=norm_doi(h$externalIds$DOI),abstract=clean_abstract(h$abstract)))
-  }
   stop("Unknown provider")
 }
 missing <- which(vapply(rows,function(r)is.null(r$abstract),logical(1)))
-providers <- c("europe_pmc","crossref","openalex",if(nzchar(scopus_key)&&nzchar(scopus_insttoken))"scopus",if(nzchar(sd_key))"sciencedirect",if(nzchar(ss_key))"semantic_scholar")
+providers <- c("europe_pmc","crossref","openalex",if(nzchar(scopus_key)&&nzchar(scopus_insttoken))"scopus",if(nzchar(sd_key))"sciencedirect")
 cat("Enabled providers:",paste(providers,collapse=", "),"\n")
 cache <- new.env(hash=TRUE,parent=emptyenv())
 patch <- list(); audit <- list(); blocked <- character()
