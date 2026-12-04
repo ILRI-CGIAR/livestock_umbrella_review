@@ -1,0 +1,5 @@
+outputs/
+*.ris
+.Rhistory
+.RData
+.Renviron
