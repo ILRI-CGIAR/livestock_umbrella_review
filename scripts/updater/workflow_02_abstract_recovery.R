@@ -110,8 +110,13 @@ if(length(matches)){
   }
 }
 checkpoint <- function(){
+  dir.create("outputs",showWarnings=FALSE)
   p <- tempfile(); on.exit(unlink(p))
   saveRDS(list(fingerprint=fingerprint,done=done,patch=patch,audit=audit,cache=as.list(cache)),p)
+  stopifnot(file.copy(p,"outputs/checkpoint.rds",overwrite=TRUE))
+  write_jsonl(patch,"outputs/abstract_patch.jsonl")
+  write_jsonl(audit,"outputs/abstract_audit.jsonl")
+  writeLines(toJSON(list(processed=length(done),total=length(missing),recovered=length(patch),draft_id=new$id,complete=setequal(done,missing)),auto_unbox=TRUE,pretty=TRUE),"outputs/progress.json")
   upload(p,"checkpoint.rds")
   cat("Checkpoint saved:",length(done),"of",length(missing),"entries; recovered:",length(patch),"\n")
 }
@@ -147,5 +152,5 @@ write_jsonl(patch,"outputs/abstract_patch.jsonl");write_jsonl(audit,"outputs/abs
 report<-list(source_doi="10.5281/zenodo.24831607",source_rows=length(rows),missing_before=length(missing),recovered=length(patch),missing_after=length(missing)-length(patch),providers=providers,blocked=blocked,unique_lookup_keys=length(ls(cache)),recovered_by_provider=as.list(table(vapply(patch,function(x)x$provider,character(1)))))
 writeLines(toJSON(report,auto_unbox=TRUE,pretty=TRUE),"outputs/summary.json")
 cat(toJSON(report,auto_unbox=TRUE,pretty=TRUE),"\n")
-for(f in list.files("outputs",full.names=TRUE)) upload(f)
+for(f in list.files("outputs",full.names=TRUE)) if(basename(f)!="checkpoint.rds") upload(f)
 cat("Output draft ID:",new$id,"\n")

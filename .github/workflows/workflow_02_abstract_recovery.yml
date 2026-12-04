@@ -26,4 +26,30 @@ jobs:
       - name: Install R dependencies
         run: Rscript -e 'install.packages(c("httr2","jsonlite","stringdist","digest"))'
       - name: Recover missing abstracts
-        run: Rscript scripts/updater/workflow_02_abstract_recovery.R
+        shell: bash
+        run: |
+          mkdir -p outputs run-artifacts
+          set -o pipefail
+          Rscript scripts/updater/workflow_02_abstract_recovery.R 2>&1 | tee run-artifacts/recovery.log
+      - name: Package recovery artifacts
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p outputs run-artifacts
+          printf 'Run %s attempt %s\nCommit %s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA" > run-artifacts/run.txt
+          if [ -f outputs/progress.json ]; then cp outputs/progress.json run-artifacts/; fi
+          if [ -f outputs/summary.json ]; then cp outputs/summary.json run-artifacts/; fi
+          # The repository is public; do not expose recovered copyrighted abstracts.
+          if [ -n "$(ls -A outputs)" ]; then
+            tar -czf - -C outputs . | openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -out run-artifacts/recovery-data.tar.gz.enc
+            (cd run-artifacts && sha256sum recovery-data.tar.gz.enc > SHA256SUMS)
+          fi
+      - name: Upload GitHub Actions artifacts
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: W02-recovery-${{ github.run_id }}-${{ github.run_attempt }}
+          path: run-artifacts/
+          retention-days: 90
+          if-no-files-found: error
