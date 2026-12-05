@@ -9,7 +9,7 @@ x$previous<-p$v2[match(x$record_id,p$record_id)]
 x$previous_justification<-v2$justification[match(x$record_id,v2$record_id)]
 x$disagreement_type<-ifelse(x$set=="rotating_2",ifelse(x$human_decision!=x$llm_decision,"unseen_disagreement","unseen_agreement"),ifelse(x$previous!=x$llm_decision,ifelse(x$human_decision==x$llm_decision,"resolved","introduced"),ifelse(x$human_decision!=x$llm_decision,"persistent","stable_agreement")))
 z<-x[x$disagreement_type %in% c("resolved","introduced","persistent","unseen_disagreement"),]
-stopifnot(nrow(z)==102L,sum(z$disagreement_type=="resolved")==8L,sum(z$disagreement_type=="introduced")==10L,sum(z$disagreement_type=="persistent")==38L,sum(z$disagreement_type=="unseen_disagreement")==48L)
+stopifnot(nrow(z)==104L,sum(z$disagreement_type=="resolved")==8L,sum(z$disagreement_type=="introduced")==10L,sum(z$disagreement_type=="persistent")==38L,sum(z$disagreement_type=="unseen_disagreement")==48L)
 rows<-lapply(readLines("recovered/screening_results.jsonl",warn=FALSE,encoding="UTF-8"),fromJSON,simplifyVector=FALSE)
 ids<-vapply(rows,function(q)q$record_id,character(1))
 stopifnot(!anyDuplicated(ids),setequal(ids,x$record_id))
