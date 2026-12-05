@@ -1,4 +1,4 @@
-name: W04 V1 Luna batch — fixed 500 only
+name: W04 V1 Luna batch — recover completed votes
 on:
   workflow_dispatch:
   push:

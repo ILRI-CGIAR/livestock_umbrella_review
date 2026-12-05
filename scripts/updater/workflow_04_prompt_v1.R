@@ -115,31 +115,47 @@ repeat{
  after<-next_after
 }
 writeLines(toJSON(seen,auto_unbox=TRUE,pretty=TRUE),"outputs/prior_project_batches.json");upload("outputs/prior_project_batches.json")
-if(length(seen))stop("Existing project batches found; no new screening submitted until their expenditure and outstanding work are reconciled.")
-cat("PASS: no earlier project batch submissions found; authorised V1 scope exactly 500 records\n")
+resume_id<-"batch_6b13d887a47c8190aa1510fd40a8a696"
+stopifnot(length(seen)==1L,identical(seen[[1]]$id,resume_id))
+cat("Resuming existing initial batch; no repeat of successful requests.\n")
 
 # Do not retry submission POSTs automatically: duplicate batches could incur cost.
 id_of<-function(rec,v)paste(rec$id,rec$view,v,sep="_")
 batch_round<-function(indices,votes,label){
  reqs<-list()
  for(v in votes)for(i in indices)reqs[[length(reqs)+1L]]<-list(custom_id=id_of(records[[i]],v),method="POST",url="/v1/responses",body=make_body(records[[i]]))
- ids<-vapply(reqs,function(x)x$custom_id,character(1));stopifnot(!anyDuplicated(ids),length(ids)>0,all(indices %in% seq_len(500L)),!anyDuplicated(indices),if(label=="initial_votes") identical(votes,1:2)&&length(ids)==1000L else identical(votes,3L)&&length(ids)<=500L)
+ ids<-vapply(reqs,function(x)x$custom_id,character(1));stopifnot(!anyDuplicated(ids),length(ids)>0,all(indices %in% seq_len(500L)),!anyDuplicated(indices),if(label=="initial_votes") identical(votes,1:2)&&length(ids)==1000L else length(votes)==1L&&votes %in% 1:3&&length(ids)<=500L)
  p<-file.path("outputs",paste0(label,"_requests.jsonl"))
  writeLines(vapply(reqs,function(x)as.character(toJSON(x,auto_unbox=TRUE)),character(1)),p,useBytes=TRUE)
  upload(p)
- f<-req_perform(api("/v1/files")|>req_body_multipart(purpose="batch",file=curl::form_file(p)))|>resp_body_json(simplifyVector=FALSE)
- stopifnot(nzchar(f$id))
  state<-file.path("outputs",paste0(label,"_batch_state.json"))
  persist<-function(x){writeLines(toJSON(x,auto_unbox=TRUE,pretty=TRUE),state);upload(state)}
- persist(list(input_file_id=f$id,stage="file_uploaded",count=length(ids)))
- b<-req_perform(api("/v1/batches")|>req_body_json(list(input_file_id=f$id,endpoint="/v1/responses",completion_window="24h",metadata=list(project="livestock_umbrella_review",run=Sys.getenv("GITHUB_RUN_ID"),round=label)),auto_unbox=TRUE))|>resp_body_json(simplifyVector=FALSE)
+ if(label=="initial_votes"){
+  b<-req_perform(api(paste0("/v1/batches/",resume_id))|>req_retry(max_tries=3))|>resp_body_json(simplifyVector=FALSE)
+  stopifnot(identical(b$id,resume_id),identical(b$status,"completed"))
+  # Verify the original submitted request IDs and full bodies before reusing votes.
+  oldfile<-file.path("outputs","original_submitted_requests.jsonl")
+  req_perform(api(paste0("/v1/files/",b$input_file_id,"/content"))|>req_retry(max_tries=3),path=oldfile)
+  original<-lapply(readLines(oldfile,warn=FALSE,encoding="UTF-8"),fromJSON,simplifyVector=FALSE)
+  expected<-setNames(reqs,ids)
+  stopifnot(length(original)==length(ids),setequal(vapply(original,function(x)x$custom_id,character(1)),ids))
+  for(q in original)stopifnot(identical(toJSON(q$body,auto_unbox=TRUE),toJSON(fromJSON(toJSON(expected[[q$custom_id]]$body,auto_unbox=TRUE),simplifyVector=FALSE),auto_unbox=TRUE)))
+  cat("PASS: existing batch request bodies verified\n")
+ }else{
+  f<-req_perform(api("/v1/files")|>req_body_multipart(purpose="batch",file=curl::form_file(p)))|>resp_body_json(simplifyVector=FALSE)
+  stopifnot(nzchar(f$id))
+  persist(list(input_file_id=f$id,stage="file_uploaded",count=length(ids)))
+  b<-req_perform(api("/v1/batches")|>req_body_json(list(input_file_id=f$id,endpoint="/v1/responses",completion_window="24h",metadata=list(project="livestock_umbrella_review",run=Sys.getenv("GITHUB_RUN_ID"),round=label)),auto_unbox=TRUE))|>resp_body_json(simplifyVector=FALSE)
+ }
  stopifnot(nzchar(b$id));bid<-b$id
- persist(b);cat("Submitted",label,"batch",bid,"requests",length(ids),"\n")
+ persist(b);cat("Batch",label,bid,"requests",length(ids),"\n")
+ started<-Sys.time()
  repeat{
   if(b$status %in% c("completed","failed","expired","cancelled"))break
   Sys.sleep(60)
   b<-req_perform(api(paste0("/v1/batches/",bid))|>req_retry(max_tries=3))|>resp_body_json(simplifyVector=FALSE)
-  cat("Batch",label,b$status,"\n")
+  ct<-b$request_counts
+  cat(format(Sys.time(),"%H:%M:%S"),label,b$status,"completed",ct$completed,"failed",ct$failed,"total",ct$total,"elapsed min",round(as.numeric(difftime(Sys.time(),started,units="mins")),1),"\n");flush.console()
   persist(b)
  }
  out<-list()
@@ -168,14 +184,67 @@ parse_vote<-function(x){
  stopifnot(length(p$decision)==1L,p$decision %in% c("include","exclude"),length(p$justification)==1L,nzchar(p$justification))
  list(decision=p$decision,justification=p$justification,usage=b$usage,model=b$model,response_id=b$id)
 }
+safe_vote<-function(x){
+ tryCatch(parse_vote(x),error=function(e)NULL)
+}
+# Parser tests: a failed response must never terminate the entire batch.
+stopifnot(is.null(safe_vote(list(response=list(status_code=500L),error=NULL))))
 first<-batch_round(seq_along(records),1:2,"initial_votes")
-v1<-lapply(records,function(x)parse_vote(first[[id_of(x,1)]]))
-v2<-lapply(records,function(x)parse_vote(first[[id_of(x,2)]]))
+classify<-function(x){
+ if(!is.null(safe_vote(x)))return("valid")
+ status<-x$response$status_code
+ code<-x$response$body$error$code
+ if(is.null(code))code<-x$error$code
+ if(is.null(code))code<-"unknown"
+ paste0(if(is.null(status))"no_http" else status,":",code)
+}
+classes<-vapply(first,classify,character(1))
+print(table(classes))
+write.csv(as.data.frame(table(classes)),"diagnostics/initial_response_status.csv",row.names=FALSE)
+upload("diagnostics/initial_response_status.csv")
+# Preserve successful responses and usage before any retry. Never classify errors as exclusions.
+good<-Filter(Negate(is.null),lapply(first,safe_vote))
+writeLines(vapply(good,function(v)as.character(toJSON(v,auto_unbox=TRUE)),character(1)),"outputs/valid_initial_votes.jsonl")
+upload("outputs/valid_initial_votes.jsonl")
+# Budget reserve includes the original 1000 requests, one retry of missing votes,
+# and potential third votes. No cache savings assumed.
+bad<-names(classes)[classes!="valid"]
+retryable<-function(x){
+ s<-x$response$status_code
+ code<-x$response$body$error$code
+ if(is.null(code))code<-x$error$code
+ (!is.null(s)&&s %in% c(408,429,500,502,503,504)&&!identical(code,"insufficient_quota"))||
+ (!is.null(code)&&code %in% c("batch_expired","request_timeout","server_error","internal_server_error"))
+}
+if(length(bad)){
+ retry_ok<-vapply(first[bad],retryable,logical(1))
+ # Provider parameter errors are not transient and must be diagnosed, not blindly resubmitted.
+ if(!all(retry_ok)){
+  cat("Non-transient response errors:",sum(!retry_ok),"; successful votes preserved:",length(good),"\n")
+  stop("Non-transient provider errors require correction; no repeat requests submitted")
+ }
+ retry_reserve<-sum(vapply(bad,function(id){i<-match(sub("_[123]$","",id),vapply(records,function(x)paste(x$id,x$view,sep="_"),character(1)));bounds[i]},numeric(1)))
+ stopifnot(is.finite(retry_reserve),reserved+retry_reserve<=cfg$budget_usd)
+ reserved<-reserved+retry_reserve
+ cat("Retrying only",length(bad),"transient failed votes; cumulative maximum reserve USD",reserved,"\n")
+ for(v in 1:2){
+  ix<-which(vapply(records,function(q)id_of(q,v)%in%bad,logical(1)))
+  if(length(ix)){
+   recovered<-batch_round(ix,v,paste0("retry_vote_",v))
+   first[names(recovered)]<-recovered
+  }
+ }
+}
+v1<-lapply(records,function(x)safe_vote(first[[id_of(x,1)]]))
+v2<-lapply(records,function(x)safe_vote(first[[id_of(x,2)]]))
+stopifnot(all(!vapply(v1,is.null,logical(1))),all(!vapply(v2,is.null,logical(1))))
 disagree<-which(vapply(v1,function(x)x$decision,character(1))!=vapply(v2,function(x)x$decision,character(1)))
+cat("Initial votes agree:",500-length(disagree),"/500; third votes:",length(disagree),"\n");flush.console()
 v3<-vector("list",length(records))
 if(length(disagree)){
  third<-batch_round(disagree,3L,"tie_break_votes")
- for(i in disagree)v3[[i]]<-parse_vote(third[[id_of(records[[i]],3)]])
+ for(i in disagree)v3[[i]]<-safe_vote(third[[id_of(records[[i]],3)]])
+ stopifnot(all(!vapply(v3[disagree],is.null,logical(1))))
 }
 rows<-lapply(seq_along(records),function(i){
  a<-Filter(Negate(is.null),list(v1[[i]],v2[[i]],v3[[i]]))
