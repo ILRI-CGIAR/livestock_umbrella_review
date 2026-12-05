@@ -123,15 +123,12 @@ tie_id<-tie[[1]]$id
 # One-off user approval: cancel only this specific existing tie-break batch.
 tb<-req_perform(api(paste0("/v1/batches/",tie_id)))|>resp_body_json(simplifyVector=FALSE)
 if(tb$status %in% c("validating","in_progress","finalizing")){
- tb<-req_perform(api(paste0("/v1/batches/",tie_id,"/cancel"))|>req_method("POST"))|>resp_body_json(simplifyVector=FALSE)
+ # Cancellation was already requested by the previous run; do not block on another POST.
+ cat("Original batch may still be active; full duplicate expenditure reserved.\n")
 }
 cat("Existing third-vote batch:",tie_id,tb$status,"\n")
-# Wait for provider cancellation to settle before replacing any requests.
-while(!tb$status %in% c("completed","cancelled","failed","expired")){
- Sys.sleep(10)
- tb<-req_perform(api(paste0("/v1/batches/",tie_id))|>req_retry(max_tries=3))|>resp_body_json(simplifyVector=FALSE)
- cat("Third-vote batch status:",tb$status,"completed",tb$request_counts$completed,"\n")
-}
+# User explicitly authorised proceeding without waiting for cancellation.
+cat("Proceeding immediately; original batch cost reserved in full.\n")
 writeLines(toJSON(tb,auto_unbox=TRUE,pretty=TRUE),"outputs/original_tie_batch_state.json")
 upload("outputs/original_tie_batch_state.json")
 cat("Resuming existing initial batch; no repeat of successful requests.\n")
@@ -266,7 +263,7 @@ if(length(disagree)){
  oneoff_extra_reserved<-2*sum(bounds[todo])
  stopifnot(reserved+oneoff_extra_reserved<=cfg$budget_usd)
  cat("Reused third votes:",length(disagree)-length(todo),"; direct requests authorised:",length(todo),"; maximum total reserve USD",reserved+oneoff_extra_reserved,"\n")
- writeLines(toJSON(list(original_batch=tb$id,terminal_status=tb$status,remaining_requests=length(todo),extra_reserved_usd=oneoff_extra_reserved,total_reserved_usd=reserved+oneoff_extra_reserved,scope="One-off V1 third votes only"),auto_unbox=TRUE,pretty=TRUE),"diagnostics/oneoff_authorisation.json")
+ writeLines(toJSON(list(original_batch=tb$id,observed_status=tb$status,remaining_requests=length(todo),extra_reserved_usd=oneoff_extra_reserved,total_reserved_usd=reserved+oneoff_extra_reserved,scope="One-off V1 third votes only"),auto_unbox=TRUE,pretty=TRUE),"diagnostics/oneoff_authorisation.json")
  upload("diagnostics/oneoff_authorisation.json")
  for(i in todo){
   # No fallback models and no automatic paid POST retries.

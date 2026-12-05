@@ -1,4 +1,4 @@
-name: V1 one-off direct third votes
+name: V1 one-off direct third votes without cancellation wait
 on:
   workflow_dispatch:
   push:
