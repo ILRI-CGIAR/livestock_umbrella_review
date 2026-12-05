@@ -1,0 +1,14 @@
+{
+  "source": "Appendix C WorldBank2024_LMIC_list.xlsx",
+  "sheet": "WorldBank2024 LMIC list",
+  "row": 120,
+  "country": "Türkiye",
+  "code": "TUR",
+  "source_count": 131,
+  "prior_prompt_count": 130,
+  "corrected_count": 131,
+  "change": "Insert Türkiye between Tunisia and Turkmenistan. All other countries and prompt text unchanged.",
+  "prior_test_run": 47536030313,
+  "prior_test_commit": "0b732e9c9575bc7532c2bef406efcc32fc2eb47a",
+  "note": "The already-triggered V4 test uses the prior commit; do not represent it as testing the corrected country list or automatically repeat paid screening."
+}
