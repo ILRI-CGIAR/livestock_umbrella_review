@@ -1,4 +1,4 @@
-name: W04 original corpus partition
+name: Original corpus partition
 on:
   workflow_dispatch:
   push:
@@ -20,7 +20,7 @@ jobs:
         with:
           use-public-rspm: true
       - name: Install R dependencies
-        run: Rscript -e 'install.packages(c("httr2","jsonlite","digest"))'
+        run: Rscript -e 'install.packages(c("httr2","jsonlite","digest","stringi","stringdist"))'
       - name: Partition original corpus
         run: |
           mkdir -p outputs diagnostics
@@ -38,7 +38,7 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: W04-corpus-partition-${{ github.run_id }}-${{ github.run_attempt }}
+          name: corpus-partition-${{ github.run_id }}-${{ github.run_attempt }}
           path: diagnostics/
           retention-days: 90
           if-no-files-found: error

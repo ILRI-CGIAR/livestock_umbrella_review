@@ -6,3 +6,5 @@
 - No arbitrary custom workflow or script runtime limits for production runs unless expressly authorised. GitHub-hosted runner platform limits still apply; make workflows resumable.
 - Use R for data processing, GitHub Actions for orchestration, and no Git LFS. Keep the repository clean and remove temporary diagnostics after validated implementation. Do not change the source LivingEvidenceMap repository.
 - Trigger workflows on behalf of the user; do not require the user to run them. Gate downstream execution until inputs and methodological configurations are approved.
+
+- Before executing a production workflow, perform syntax checks and representative tests for normal inputs, known failure modes and edge cases. Validate source assumptions explicitly; preserve candidate-level diagnostic evidence for any unresolved matches. Never force a match or weaken scientific validation merely to obtain a passing run. Consolidate corrections before a single replacement trigger; report which tests actually ran and what remains unverified.

@@ -1,6 +1,8 @@
 library(httr2)
 library(jsonlite)
 library(digest)
+source("R/corpus_partition_matching.R")
+self_test_partition()
 dir.create("outputs",showWarnings=FALSE)
 dir.create("diagnostics",showWarnings=FALSE)
 token <- Sys.getenv("ZENODO_ACCESS_TOKEN");stopifnot(nzchar(token))
@@ -49,36 +51,17 @@ src<-setNames(lapply(expected,parse),expected)
 write.csv(do.call(rbind,lapply(src,function(x)x$manifest)),"diagnostics/source_manifest.csv",row.names=FALSE)
 get<-function(n)src[[n]]$records
 stopifnot(identical(as.integer(sapply(src,function(x)length(x$records))),c(4163L,4177L,3205L,2991L,rep(4157L,7),4161L,41L)))
-reconcile<-function(a,b,block){
-  av<-function(f)vapply(a,function(x)x[[f]],character(1))
-  ah<-av("sha");at<-av("title");ad<-av("doi");ay<-av("year")
-  aa<-vapply(a,function(x)paste(x$authors,collapse="|"),character(1))
-  used<-rep(FALSE,length(a)); audit<-vector("list",length(b))
-  for(i in seq_along(b)){
-    q<-b[[i]]
-    ix<-which(!used & ah==q$sha);method<-"identical_RIS"
-    if(length(ix)!=1L){
-      # Require independent bibliographic agreement, never a fuzzy match.
-      ix<-which(!used & nzchar(q$doi) & ad==q$doi & nzchar(q$title) & at==q$title)
-      method<-"exact_DOI_title"
-    }
-    if(length(ix)!=1L){
-      ix<-which(!used & nzchar(q$title) & at==q$title & grepl("^[0-9]{4}$",q$year) & ay==q$year & length(q$authors)>0 & aa==paste(q$authors,collapse="|") & (!nzchar(q$doi)|!nzchar(ad)|ad==q$doi))
-      method<-"exact_title_year_authors"
-    }
-    ok<-length(ix)==1L
-    if(ok)used[ix]<-TRUE
-    audit[[i]]<-data.frame(block=block,exclusion_row=i,complete_row=if(ok)ix else NA_integer_,method=if(ok)method else "unresolved_or_ambiguous",candidates=length(ix))
-  }
-  list(used=used,audit=do.call(rbind,audit))
-}
 aa<-lapply(all_names,get);bb<-lapply(ex_names,get)
 matches<-lapply(1:2,function(i)reconcile(aa[[i]],bb[[i]],i))
 audit<-do.call(rbind,lapply(matches,function(x)x$audit))
 write.csv(audit,"outputs/exclusion_match_audit.csv",row.names=FALSE)
+remaining<-Filter(Negate(is.null),lapply(matches,function(x)x$detail))
+if(length(remaining))write.csv(do.call(rbind,remaining),"outputs/unresolved_match_candidates.csv",row.names=FALSE)
+write.csv(audit[is.na(audit$complete_row),],"diagnostics/unresolved_rows.csv",row.names=FALSE)
 write.csv(as.data.frame(table(audit$block,audit$method)),"diagnostics/match_counts.csv",row.names=FALSE)
 print(table(audit$block,audit$method))
-stopifnot(!anyNA(audit$complete_row),sum(matches[[1]]$used)==3205L,sum(matches[[2]]$used)==2991L)
+if(anyNA(audit$complete_row))stop(sprintf("%d exclusions remain unresolved; candidate evidence preserved in artifact",sum(is.na(audit$complete_row))),call.=FALSE)
+stopifnot(sum(matches[[1]]$used)==3205L,sum(matches[[2]]$used)==2991L)
 human<-unlist(aa,recursive=FALSE)
 uns<-unlist(lapply(un_names,get),recursive=FALSE)
 dec<-c(ifelse(matches[[1]]$used,"exclude","include"),ifelse(matches[[2]]$used,"exclude","include"),rep("unscreened",length(uns)))
@@ -105,7 +88,7 @@ write.csv(data.frame(file=basename(files),sha256=vapply(files,function(p)digest(
 new<-req_perform(zreq("https://zenodo.org/api/deposit/depositions") |> req_method("POST") |> req_body_json(list(metadata=list(title=paste("Livestock umbrella review original corpus partition",Sys.getenv("GITHUB_RUN_ID")),upload_type="dataset",description="Original RIS records separated by human decisions. No recovered abstracts applied.",access_right="restricted",creators=list(list(name="ILRI Livestock Umbrella Review")))))) |> resp_body_json(simplifyVector=FALSE)
 cat("Partition draft ID:",new$id,"\n")
 writeLines(as.character(new$id),"diagnostics/zenodo_draft_id.txt")
-for(p in c(files,list.files("diagnostics",full.names=TRUE))){
+for(p in c(files,setdiff(list.files("diagnostics",full.names=TRUE),"diagnostics/run.log"))){
   req_perform(zreq(paste0(new$links$bucket,"/",basename(p))) |> req_method("PUT") |> req_body_file(p))
 }
 cat("PASS: partition archived; no bibliographic recovery or LLM calls made\n")
