@@ -90,8 +90,9 @@ matches <- Filter(function(d) identical(d$metadata$title,checkpoint_title)&&!isT
 stopifnot(length(matches)<=1L)
 new <- if(length(matches)) matches[[1L]] else req_perform(zreq("https://zenodo.org/api/deposit/depositions") |> req_method("POST") |> req_body_json(list(metadata=list(title=checkpoint_title,upload_type="dataset",description="Restricted W02 checkpoint and final recovery patches.",access_right="restricted",creators=list(list(name="ILRI Livestock Umbrella Review")))))) |> resp_body_json(simplifyVector=FALSE)
 cat("Recovery draft ID:",new$id,"\n")
+new <- req_perform(zreq(paste0("https://zenodo.org/api/deposit/depositions/",new$id))) |> resp_body_json(simplifyVector=FALSE)
 bucket <- new$links$bucket
-stopifnot(nzchar(bucket))
+stopifnot(length(bucket)==1L,grepl("^https://zenodo\\.org/api/",bucket))
 upload <- function(f,n=basename(f)) {
   req_perform(zreq(paste0(bucket,"/",n)) |> req_method("PUT") |> req_body_file(f))
   invisible(NULL)
