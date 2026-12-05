@@ -36,6 +36,7 @@ reconcile <- function(a,b,block){
       exact_DOI_title=which(same_doi&nzchar(bt[i])&at==bt[i]),
       normalised_DOI_title=which(same_doi&same_title),
       exact_title_year_authors=which(compatible&same_title&same_year&same_authors),
+      exact_title_year_no_identifiers=which(compatible&nzchar(bt[i])&at==bt[i]&same_year&!nzchar(bd[i])&!nzchar(ad)&!nzchar(ba[i])&!nzchar(aa)),
       unique_DOI_corroborated={
         j<-which(same_doi)
         if(length(j)!=1L)integer() else {
@@ -54,7 +55,7 @@ reconcile <- function(a,b,block){
       }
     )
   }
-  stages<-c("identical_RIS","exact_DOI_title","normalised_DOI_title","exact_title_year_authors","unique_DOI_corroborated","normalised_title_year_author_variation")
+  stages<-c("identical_RIS","exact_DOI_title","normalised_DOI_title","exact_title_year_authors","unique_DOI_corroborated","normalised_title_year_author_variation","exact_title_year_no_identifiers")
   for(stage in stages){
     pending<-which(is.na(assigned))
     if(!length(pending))break
@@ -86,5 +87,9 @@ self_test_partition <- function(){
   stopifnot(is.na(conflict$audit$complete_row))
   ambiguous<-reconcile(c(x,list(x[[1]])),list(z[[1]]),1);stopifnot(is.na(ambiguous$audit$complete_row))
   collision<-reconcile(x,list(z[[1]],z[[1]]),1);stopifnot(all(is.na(collision$audit$complete_row)))
+  no_ids<-list(rec("Same title","","2020",character(),h="a"),rec("Same title","","2021",character(),h="b"),rec("Other title","","2020",character(),h="c"))
+  ex<-list(rec("Same title","","2021",character(),h="d"),rec("Same title","","2020",character(),h="e"),rec("Other title","","2020",character(),h="f"))
+  stopifnot(identical(reconcile(no_ids,ex,1)$audit$complete_row,c(2L,1L,3L)))
+  stopifnot(is.na(reconcile(c(no_ids,list(no_ids[[1]])),list(ex[[2]]),1)$audit$complete_row))
   cat("PASS: synthetic reconciliation tests (formatting, conflicting DOI, ambiguous and competing matches)\n")
 }

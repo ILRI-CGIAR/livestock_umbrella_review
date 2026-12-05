@@ -21,6 +21,8 @@ jobs:
           use-public-rspm: true
       - name: Install R dependencies
         run: Rscript -e 'install.packages(c("httr2","jsonlite","digest","stringi","stringdist"))'
+      - name: Verify matching tests before processing
+        run: Rscript -e 'source("R/corpus_partition_matching.R"); self_test_partition()'
       - name: Partition original corpus
         run: |
           mkdir -p outputs diagnostics
