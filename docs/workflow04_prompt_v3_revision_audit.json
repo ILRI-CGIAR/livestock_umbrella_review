@@ -1,0 +1,123 @@
+{
+  "source": "user_input/workflow04_screening_prompt_v2.txt",
+  "source_commit": "e0962de1f5369ed27f999baed764da20fbabfc5e",
+  "version": "v3",
+  "purpose": "Targeted integration of agreed screening boundaries; no screening authorised by this commit",
+  "changes": [
+    {
+      "section": "Geography",
+      "before": "Exclude on geographical grounds only where the available information establishes that the evidence is restricted to ineligible countries or contexts. Missing geographical information is not grounds for exclusion.",
+      "after": "Exclude on geographical grounds only where the available information establishes that evidence from eligible countries is outside the scope of the review. Where geographical information is missing, incomplete or global, retain otherwise potentially eligible reviews if separately extractable evidence from eligible countries may be present. Do not infer geographical ineligibility from assumptions about the accessibility or feasibility of an intervention."
+    },
+    {
+      "section": "Livestock relevance",
+      "before": "Where a broader review may contain relevant livestock evidence, retain it for full-text assessment if this possibility is supported by its stated scope or subject matter.\n\nA credible livestock connection may be indicated by references to domestic or farm animals, animal-source foods, pastoralism, grazing, pasture management, animal feed, manure, veterinary services, livestock-associated diseases or other relevant phenomena.\n\nArticles concerning crops, pastures, feed, services or environmental processes are potentially eligible where there is a credible connection to livestock systems. This connection may be evident from the activity, resource, commodity, exposure or population being studied, even where the article does not explicitly use the term livestock.",
+      "after": "Where a broader review may contain relevant livestock evidence, retain it for full-text assessment if the bibliographic information identifies a relevant livestock-related component of its scope.\n\nA livestock connection must be evident in the title, abstract or other supplied bibliographic information. It may be indicated by references to eligible livestock species, animal-source foods, pastoralism, grazing, pasture management, animal feed, livestock-derived manure or co-products, veterinary services concerning eligible animals, or other relevant phenomena. The term livestock itself is not required. Apply the specific One Health interpretation below to disease-related evidence.\n\nArticles concerning crops, pastures, feed, services or environmental processes are potentially eligible where the activity, resource, commodity, exposure or population studied establishes a livestock connection. General agricultural, rural or environmental research is not eligible merely because its findings might be applicable to livestock systems."
+    },
+    {
+      "section": "Livestock relevance",
+      "before": "Reviews encompassing multiple agricultural systems, animal populations, food commodities, environmental processes or human populations may be eligible where terrestrial livestock-related evidence is potentially represented.",
+      "after": "Reviews encompassing multiple agricultural systems, animal populations, food commodities, environmental processes or human populations may be eligible where the bibliographic information identifies a relevant terrestrial livestock component, even if its contribution to the synthesis is not separately reported."
+    },
+    {
+      "section": "Product boundaries",
+      "before": "Secondary livestock products are eligible where they are produced on farms or have a direct connection to the eligible farmgate production context.",
+      "after": "Secondary livestock products are eligible where they are produced on farms or have a direct connection to the eligible farmgate production context. Recycling and valorisation of livestock waste and co-products are assessed under Outcome 4, rather than excluded solely because the resulting material is produced off-farm."
+    },
+    {
+      "section": "Nutrition",
+      "before": "- Muscle protein synthesis and other physiological responses to dietary proteins.",
+      "after": "- Muscle protein synthesis and other physiological responses to dietary proteins where relevant to human health or nutritional status."
+    },
+    {
+      "section": "Nutrition",
+      "before": "Reviews of the health and nutritional consequences of consuming eligible livestock commodities may be included irrespective of whether the outcomes are beneficial or detrimental.",
+      "after": "Reviews of the health and nutritional consequences of consuming eligible livestock commodities may be included irrespective of whether the outcomes are beneficial or detrimental. Reviews exclusively concerned with athletic performance or performance enhancement, rather than human health or nutritional outcomes, are ineligible."
+    },
+    {
+      "section": "Nutrition",
+      "before": "Broader dietary reviews are potentially eligible where the evidence being reviewed may encompass eligible livestock commodities, even when these commodities represent only one of several foods, food groups, dietary patterns or nutritional exposures examined.",
+      "after": "Broader dietary reviews are potentially eligible where eligible livestock commodities are identified as an exposure or comparator within the scope of the evidence being reviewed, even when these commodities represent only one of several foods, food groups, dietary patterns or nutritional exposures examined."
+    },
+    {
+      "section": "Product quality",
+      "before": "Exclude general nutrition, dietary or food system reviews where there is no credible indication that relevant livestock-related evidence may be represented.",
+      "after": "Exclude general nutrition, dietary or food system reviews without an identifiable eligible livestock commodity or other livestock-related phenomenon within the scope of the synthesis.\n\nProduct quality is not independently an eligible outcome. Reviews of product characteristics are eligible where they explicitly concern nutrient quality, consumability, food safety or significant adverse health, nutritional or economic consequences. Do not infer such consequences solely from sensory, physicochemical or consumer preference measurements."
+    },
+    {
+      "section": "Applied biology",
+      "before": "Evidence syntheses concerning livestock genomics, genetics or breeding are potentially eligible where their subject matter and geographical context fall within the review scope. Such reviews must still satisfy the evidence synthesis eligibility criteria.",
+      "after": "Evidence syntheses concerning livestock genomics, genetics, physiology, reproduction or other biological processes are potentially eligible where they address an identifiable applied outcome, such as production, productivity, health, welfare, breeding or adaptation, relevant to livestock systems in LMICs. Fundamental biological research without such an applied connection is ineligible even where the species studied are livestock. Apply the geographical criteria independently; absence of geographical information is not grounds for exclusion."
+    },
+    {
+      "section": "One Health",
+      "before": "Reviews of zoonotic pathogens, disease vectors, foodborne pathogens, antimicrobial resistance and environmental contamination are potentially eligible where livestock, livestock products or livestock-dependent populations are credibly represented within the scope of the review.\n\nRecognise established relationships between livestock systems and relevant pathogens, reservoirs, vectors, food commodities and occupational exposures when interpreting the subject matter of a review.\n\nThe title or abstract need not explicitly describe the livestock-associated transmission pathway in detail where the scope of the review indicates that relevant evidence may be represented.\n\nReviews encompassing multiple animal species, human populations, environmental sources or disease transmission pathways may be eligible where livestock-related evidence is potentially represented.",
+      "after": "Reviews of pathogens, infectious diseases, disease vectors, antimicrobial resistance and environmental contamination are potentially eligible where the bibliographic information identifies a livestock-related population, host, reservoir, commodity, exposure or transmission pathway, or explicitly frames the research in a zoonotic or One Health context in which livestock may be represented. An established scientific association between a pathogen and livestock is not sufficient on its own.\n\nDetailed confirmation of the livestock-associated transmission pathway or separately extractable livestock evidence is not required at title-and-abstract level when these contextual indications are present. Reviews encompassing multiple hosts, populations, sources or transmission pathways may therefore be eligible; exclude reviews explicitly restricted to non-livestock contexts."
+    },
+    {
+      "section": "One Health",
+      "before": "Do not include a review solely because it uses the terms One Health, zoonosis, antimicrobial resistance or animal health. Assess the potential relevance of the evidence being reviewed.",
+      "after": "An explicit zoonotic or One Health framing may establish potential livestock relevance where livestock evidence could be represented in the review; a passing mention of these terms outside the scope of the synthesis does not. Other eligibility criteria must still be satisfied."
+    },
+    {
+      "section": "Circularity",
+      "before": "Bioeconomy refers to the production of renewable biological resources and their conversion into food, feed, bio-based products and bioenergy.",
+      "after": "Bioeconomy refers to the production of renewable biological resources and their conversion into food, feed, bio-based products and bioenergy. Evidence syntheses concerning the recycling, valorisation or novel uses of waste or co-products are potentially eligible where an explicit or strong implicit livestock connection is evident from the material or process being reviewed. Demonstration of realised environmental or economic benefits is not required for these circularity and bioeconomy outcomes."
+    },
+    {
+      "section": "Environmental relevance",
+      "before": "Broader agricultural, environmental and climate-related reviews may be eligible where livestock systems represent one of several potentially relevant components.\n\nExclude general environmental, biodiversity, climate change or land-use reviews without a credible livestock component.",
+      "after": "Broader agricultural, environmental and climate-related reviews may be eligible where the bibliographic information identifies livestock systems or activities as one of several components of the review.\n\nExclude general environmental, biodiversity, climate change or land-use reviews without an identifiable livestock component, even where the evidence may be transferable to livestock systems."
+    },
+    {
+      "section": "Study type",
+      "before": "An explicit description of an article as a systematic review, meta-analysis, scoping review, systematic map, evidence map, evidence and gap map, umbrella review or other recognised evidence synthesis design should normally be considered sufficient evidence of potential methodological eligibility at title-and-abstract level.\n\nArticles that do not use these design labels may also be potentially eligible where their description indicates that evidence from multiple existing studies has been identified, compiled, assessed, compared or synthesised.\n\nA description of searching for literature, selecting studies, reviewing a defined body of evidence, applying eligibility criteria, appraising existing research or quantitatively synthesising findings from multiple studies may indicate potential methodological eligibility.",
+      "after": "Where an article is explicitly described as a review or synthesis of existing research, or its stated purpose is to examine, summarise or synthesise existing research or knowledge, consider it potentially methodologically eligible unless the available information establishes that its design or methods are ineligible. This applies to reviews without reported methods as well as articles using recognised evidence synthesis design labels.\n\nGeneral assessments, descriptions of current conditions, discussions of challenges and opportunities, and policy perspectives are not sufficient indications of evidence synthesis unless their stated purpose includes reviewing existing research or knowledge. Merely citing or discussing previous studies does not establish that an article is a review."
+    },
+    {
+      "section": "Secondary data",
+      "before": "Distinguish secondary evidence synthesis from primary research that pools newly collected observations, experimental datasets or individual-level data without undertaking a potentially eligible synthesis of existing research.",
+      "after": "Distinguish evidence synthesis from analysis of existing datasets. Synthesising results or individual-level data from multiple existing research studies may constitute evidence synthesis. Reanalysis of previously collected observations, surveillance records, administrative data or genomic datasets does not itself constitute evidence synthesis. The distinction is whether the article reviews or synthesises existing research studies, rather than simply using existing data."
+    },
+    {
+      "section": "Modelling",
+      "before": "An article developing predictive models, equations or methodological recommendations may be eligible where those outputs are based on a potentially eligible evidence synthesis and concern an eligible livestock-related phenomenon and outcome.",
+      "after": "An article developing predictive models, equations or methodological recommendations may be eligible where it also undertakes a potentially eligible evidence synthesis concerning an eligible livestock-related phenomenon and outcome. Using published research to parameterise or inform a model does not itself establish that the article constitutes an evidence synthesis."
+    },
+    {
+      "section": "Methods burden of proof",
+      "before": "Do not assume that an article is a systematic evidence synthesis solely because it is described as a review or discusses previous research. Assess whether its design label, methodological description, stated objectives or treatment of existing evidence provides a credible indication of a potentially eligible synthesis.\n\nWhere a review is potentially relevant and the available information does not establish whether its methods are systematic or non-systematic, retain it if the uncertainty could reasonably be resolved through full-text assessment.",
+      "after": "Once a review or synthesis of existing research or knowledge is identified, retain it on methodological grounds unless the available information establishes methodological ineligibility. Do not require positive evidence of systematic methods at title-and-abstract level; their confirmation is deferred to full-text assessment."
+    },
+    {
+      "section": "Laboratory exclusion",
+      "before": "- Reviews exclusively concerning in vitro research or explicitly laboratory-based studies not involving whole animals.",
+      "after": "- Reviews exclusively concerning in vitro animal biology or laboratory-based animal research not involving whole animals. This exclusion does not apply to otherwise eligible evidence syntheses of the management, recycling or utilisation of livestock waste and co-products."
+    },
+    {
+      "section": "Laboratory interpretation",
+      "before": "Reviews involving both eligible whole-animal research and in vitro research may be potentially eligible where relevant whole-animal evidence is represented.",
+      "after": "Reviews involving both eligible whole-animal research and in vitro animal research may be potentially eligible where relevant whole-animal evidence is represented."
+    },
+    {
+      "section": "Conference abstracts",
+      "before": "- Conference abstracts explicitly identified as having insufficient methodological information to establish an eligible evidence synthesis.",
+      "after": "- Conference publications that clearly do not constitute eligible evidence syntheses."
+    },
+    {
+      "section": "Screening procedure",
+      "before": "Use conceptual knowledge to recognise relevant relationships between livestock systems, agricultural activities, commodities, human health, livelihoods and environmental processes. However, do not invent information about the populations, studies, countries, methods or findings actually covered by an article.",
+      "after": "Use conceptual knowledge to recognise the livestock relationships and outcomes indicated by the bibliographic information, applying the specific boundaries above. Do not infer that a general agricultural, environmental or health topic includes livestock solely because it could be applicable to livestock. Do not invent information about the populations, studies, countries, methods or findings actually covered by an article."
+    },
+    {
+      "section": "Screening procedure",
+      "before": "Exclude articles where at least one mandatory eligibility criterion is clearly not satisfied, or where the available information provides no credible indication of an eligible evidence synthesis or livestock-related phenomenon.\n\nDo not infer that a method, population, exposure, outcome or geographical context is absent merely because it is not reported.",
+      "after": "Exclude articles where a mandatory eligibility criterion is clearly not satisfied, or where the bibliographic information does not identify a review or synthesis of existing research or knowledge, a livestock-related phenomenon under the applicable criteria, or a potentially eligible outcome.\n\nDo not infer that systematic methods or eligible geographical evidence are absent merely because they are not reported. Apply the positive indications required for the phenomenon, outcome and evidence synthesis design as specified above."
+    },
+    {
+      "section": "Screening procedure",
+      "before": "Do not interpret this precautionary approach as a requirement to include all articles for which eligibility cannot conclusively be disproved. There must be a credible indication of potential relevance supported by the information in the bibliographic record.",
+      "after": "Apply this precautionary approach to uncertainty about eligibility within the identified scope of a review, not to speculative relevance beyond that scope. A review with an identifiable eligible phenomenon and outcome should not be excluded solely because its methods or geographical coverage are incompletely reported."
+    }
+  ]
+}
