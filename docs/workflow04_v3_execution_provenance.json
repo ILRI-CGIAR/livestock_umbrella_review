@@ -1,0 +1,14 @@
+{
+  "source_repository": "ILRI-CGIAR/livestock_umbrella_review",
+  "source_commit": "9841ca897828ffcf834c37990cd09b2f7ea2c1d0",
+  "source_script": "scripts/updater/workflow_04_prompt_v2_standard.R",
+  "validated_run": 47525139855,
+  "production_baseline": "Inherited from V2 consensus implementation; LivingEvidenceMap main 28a58ab3ee0cbbbf677f983225237224ba8117f1",
+  "changes": [
+    "Approved V3 prompt and fixed + rotating_2 sample",
+    "Verify V1 and V2 allocations, identity and unchanged repeated request bodies apart from prompt",
+    "Carry forward archived V2 cost and conservative previous Batch reserve",
+    "Compare V3 with V1 and V2 on fixed sample; report unseen rotating_2 independently"
+  ],
+  "authorised": "User approval in current conversation; standard API, concurrency 10, same consensus and $26 ceiling"
+}
