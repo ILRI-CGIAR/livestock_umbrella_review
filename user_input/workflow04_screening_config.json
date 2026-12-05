@@ -23,5 +23,8 @@
     "cached_input_per_million": 0.005,
     "cache_write_per_million": 0.0625,
     "output_per_million": 0.25
-  }
+  },
+  "v1_test_set": "fixed",
+  "v1_test_n": 500,
+  "paired_abstract_comparison": false
 }
