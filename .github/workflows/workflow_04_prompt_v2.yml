@@ -1,4 +1,4 @@
-name: W04 V2 Luna Batch screening
+name: W04 V2 Luna Batch screening — resume prepared requests
 on:
   workflow_dispatch:
   push:
@@ -35,6 +35,19 @@ jobs:
           mkdir -p prior_v1
           set -o pipefail
           openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_diagnostics/screening-data.tar.gz.enc | tar -xzf - -C prior_v1
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V2-47513315705-1
+          run-id: 47513315705
+          github-token: ${{ github.token }}
+          path: prior_v2_archive
+      - name: Recover prepared V2 requests
+        run: |
+          (cd prior_v2_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v2
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v2_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v2
+          test -s prior_v2/initial_votes_requests.jsonl
       - name: Syntax check
         run: Rscript -e 'invisible(parse(file="scripts/updater/workflow_04_prompt_v2.R"))'
       - name: Test approved V2 prompt

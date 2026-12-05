@@ -102,7 +102,27 @@ writeLines(toJSON(list(ceiling_usd=cfg$budget_usd,prior_spend_usd=cfg$prior_scre
 cat("Maximum reserved screening expenditure USD:",reserved,"\n")
 new<-req_perform(zreq("https://zenodo.org/api/deposit/depositions")|>req_method("POST")|>req_body_json(list(metadata=list(title=paste("Livestock W04 V2 Luna batch screening",Sys.getenv("GITHUB_RUN_ID")),upload_type="dataset",description="Restricted V2 screening decisions, allocation, batch IDs and cost ledger.",access_right="restricted",creators=list(list(name="ILRI Livestock Umbrella Review"))))))|>resp_body_json(simplifyVector=FALSE)
 writeLines(as.character(new$id),"diagnostics/zenodo_draft_id.txt")
-upload<-function(p)req_perform(zreq(paste0(new$links$bucket,"/",basename(p)))|>req_method("PUT")|>req_body_file(p))
+upload<-function(p){
+ stopifnot(file.exists(p))
+ src<-p
+ if(file.info(p)$size>5*1024^2){
+  # Lossless gzip avoids retransmitting thousands of identical prompt copies.
+  src<-paste0(p,".gz")
+  if(!file.exists(src)||file.mtime(src)<file.mtime(p)){
+   con<-file(p,"rb");out<-gzfile(src,"wb",compression=6)
+   repeat{chunk<-readBin(con,"raw",n=1024^2);if(!length(chunk))break;writeBin(chunk,out)}
+   close(con);close(out)
+  }
+ }
+ tryCatch({
+  req_perform(zreq(paste0(new$links$bucket,"/",basename(src)))|>req_method("PUT")|>req_body_file(src)|>req_retry(max_tries=3,retry_on_failure=TRUE))
+  invisible(TRUE)
+ },error=function(e){
+  cat("WARNING: Zenodo upload deferred for",basename(src),"; local copy retained for encrypted GitHub artifact.\n")
+  cat(format(Sys.time(),tz="UTC"),basename(src),conditionMessage(e),"\n",file="diagnostics/deferred_archive_uploads.log",append=TRUE)
+  invisible(FALSE)
+ })
+}
 for(p in c(list.files("outputs",full.names=TRUE),"diagnostics/budget_preflight.json","diagnostics/run_config.json"))upload(p)
 api<-function(path)request(paste0("https://api.openai.com",path))|>req_auth_bearer_token(key)|>req_timeout(180)
 
@@ -139,7 +159,13 @@ batch_round<-function(indices,votes,label){
  ids<-vapply(reqs,function(x)x$custom_id,character(1));stopifnot(!anyDuplicated(ids),length(ids)>0,all(indices %in% seq_len(1000L)),!anyDuplicated(indices),if(label=="initial_votes") identical(votes,1:2)&&length(ids)==2000L else length(votes)==1L&&votes %in% 1:3&&length(ids)<=1000L)
  p<-file.path("outputs",paste0(label,"_requests.jsonl"))
  writeLines(vapply(reqs,function(x)as.character(toJSON(x,auto_unbox=TRUE)),character(1)),p,useBytes=TRUE)
- upload(p)
+ # Recover the exact prepared requests from the failed run; no change in scope or payload.
+ if(label=="initial_votes"&&file.exists("prior_v2/initial_votes_requests.jsonl")){
+  stopifnot(identical(sha(p),sha("prior_v2/initial_votes_requests.jsonl")))
+  cat("PASS: initial request payload matches preserved V2 artifact byte-for-byte\n")
+ }
+ # This request file is already durably archived in the prior run; do not block provider submission on another upload.
+ if(label!="initial_votes"||!file.exists("prior_v2/initial_votes_requests.jsonl"))upload(p)
  state<-file.path("outputs",paste0(label,"_batch_state.json"))
  persist<-function(x){writeLines(toJSON(x,auto_unbox=TRUE,pretty=TRUE),state);upload(state)}
  matching<-Filter(function(x)identical(x$metadata$round,label),v2_batches)
@@ -160,7 +186,7 @@ batch_round<-function(indices,votes,label){
   b<-req_perform(api("/v1/batches")|>req_body_json(list(input_file_id=f$id,endpoint="/v1/responses",completion_window="24h",metadata=list(project="livestock_umbrella_review",run=Sys.getenv("GITHUB_RUN_ID"),round=label,prompt_version="v2")),auto_unbox=TRUE))|>resp_body_json(simplifyVector=FALSE)
  }
  stopifnot(nzchar(b$id));bid<-b$id
- persist(b);cat("Batch",label,bid,"requests",length(ids),"\n")
+ cat("Batch",label,bid,"requests",length(ids),"\n");flush.console();persist(b)
  started<-Sys.time()
  repeat{
   if(b$status %in% c("completed","failed","expired","cancelled"))break
@@ -281,6 +307,6 @@ write.csv(paired,"outputs/paired_fixed_comparison.csv",row.names=FALSE)
 changes<-as.data.frame(table(paired$human_decision,paired$v1,paired$v2,useNA="ifany"));write.csv(changes,"diagnostics/paired_changes.csv",row.names=FALSE);print(changes)
 bdelta<-replicate(2000L,{k<-boot_ix(fixed);as.numeric(metric(fixed[k,])[1,boot_names])-as.numeric(metric(old[k,])[1,boot_names])})
 write.csv(data.frame(metric=boot_names,delta=as.numeric(metric(fixed)[1,boot_names])-as.numeric(metric(old)[1,boot_names]),lower=apply(bdelta,1,quantile,.025,na.rm=TRUE),upper=apply(bdelta,1,quantile,.975,na.rm=TRUE)),"diagnostics/paired_delta_ci.csv",row.names=FALSE)
-for(p in c(list.files("outputs",full.names=TRUE),list.files("diagnostics",full.names=TRUE)))if(basename(p)!="run.log")upload(p)
+for(p in c(list.files("outputs",full.names=TRUE),list.files("diagnostics",full.names=TRUE)))if(basename(p)!="run.log"&&!grepl("\\.gz$",p))upload(p)
 cat("V2 screening:",sum(!is.na(df$llm_decision)),"resolved;",sum(is.na(df$llm_decision)),"unresolved; validation and holdout untouched\n")
 if(anyNA(df$llm_decision))cat("NOTE: unresolved records retained separately; performance based only on resolved records, not final validation.\n")
