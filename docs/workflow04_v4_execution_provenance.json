@@ -1,0 +1,15 @@
+{
+  "source_repository": "ILRI-CGIAR/livestock_umbrella_review",
+  "source_commit": "bc5cc36dc2e0158e0390ae90c562cc4b70a7bb71",
+  "source_script": "scripts/updater/workflow_04_prompt_v3_standard.R",
+  "validated_run": 47529905569,
+  "production_baseline": "Inherited V3 implementation and LivingEvidenceMap main 28a58ab3ee0cbbbf677f983225237224ba8117f1",
+  "changes": [
+    "Approved three method-only prompt changes",
+    "Fixed + rotating_3; verify all earlier allocations and unchanged fixed metadata",
+    "Carry prior V3 ledger and all outstanding conservative Batch reserve",
+    "Compare fixed V4 to V1/V2/V3; rotating_3 independently"
+  ],
+  "budget": "26 USD ceiling; no release of prior cancelled Batch reservation until billing reconciliation",
+  "authorised": "User approved full V4 and new test; standard API; unchanged consensus"
+}

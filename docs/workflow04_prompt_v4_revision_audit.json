@@ -1,0 +1,20 @@
+{
+  "source": "user_input/workflow04_screening_prompt_v3.txt",
+  "source_commit": "79e2b6bc714ad36b9ac0c4996f0ff2040ca15945",
+  "version": "v4",
+  "changes": [
+    {
+      "before": "The review includes secondary research evidence gathered using systematic evidence synthesis methods.",
+      "after": "The review ultimately includes secondary research evidence gathered using systematic evidence synthesis methods. However, at title-and-abstract screening, methodological eligibility is assessed on the basis of whether an article potentially constitutes an evidence synthesis, not whether systematic methods are demonstrated. Confirmation of systematic methods is deferred to full-text assessment."
+    },
+    {
+      "before": "Eligible study types\n\n- Systematic reviews.\n- Systematic literature reviews.\n- Meta-analyses based on systematically gathered evidence.\n- Scoping reviews.\n- Systematic maps.\n- Evidence maps based on systematic methods.\n- Evidence and gap maps.\n- Umbrella reviews and other systematic reviews of reviews.\n- Other evidence syntheses where systematic evidence gathering is apparent or potentially represented.",
+      "after": "Potentially eligible study types at title-and-abstract level\n\n- Literature reviews and other reviews of existing research or knowledge.\n- Systematic reviews.\n- Meta-analyses of existing research.\n- Scoping reviews.\n- Systematic maps.\n- Evidence maps and evidence and gap maps.\n- Umbrella reviews and other reviews of reviews.\n- Other approaches to reviewing, compiling or synthesising existing research evidence.\n\nThese study types are potentially eligible regardless of whether systematic evidence gathering is explicitly reported in the title or abstract. The absence of a recognised evidence synthesis design label does not establish methodological ineligibility."
+    },
+    {
+      "before": "Once a review or synthesis of existing research or knowledge is identified, retain it on methodological grounds unless the available information establishes methodological ineligibility. Do not require positive evidence of systematic methods at title-and-abstract level; their confirmation is deferred to full-text assessment.",
+      "after": "At title-and-abstract level, the methodological decision is whether an article could constitute an eligible evidence synthesis, rather than whether it demonstrably meets the full-text methodological requirements.\n\nWhere the article is described as a review, or its stated purpose indicates examination, compilation, comparison or synthesis of existing research or knowledge, presume potential methodological eligibility. Retain the article unless there is affirmative evidence that its design or methods are ineligible.\n\nDo not exclude an article on methodological grounds because systematic methods are absent from the abstract, insufficiently described, unclear or cannot be confirmed. Do not require authors to describe their review as systematic.\n\nDistinguish uncertainty about the methods used to conduct a review from uncertainty about whether an article constitutes a review at all. The former should favour inclusion; the latter requires some indication in the bibliographic information that existing research or knowledge is being reviewed.\n\nThis precautionary approach does not override any other eligibility criterion."
+    }
+  ],
+  "unchanged": "All text outside three approved study type replacements; full-text requirements and exclusions byte-identical."
+}
