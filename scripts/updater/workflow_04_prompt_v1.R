@@ -174,84 +174,61 @@ batch_round<-function(indices,votes,label){
  stopifnot(identical(b$status,"completed"),setequal(got,ids))
  setNames(out,got)
 }
+`%||%` <- function(x,y) if(is.null(x)) y else x
+extract_output_text <- function(resp){
+  for(it in resp$output %||% list()) if(is.list(it)&&identical(it$type,"message"))
+    for(ct in it$content %||% list()) if(is.list(ct)&&identical(ct$type,"output_text")&&!is.null(ct$text)) return(as.character(ct$text))
+  stop("No output_text returned by Responses API")
+}
+
+# Adapted from LivingEvidenceMap main workflow_04_luna_consensus.R:
+# technical failures remain separate, any disagreement or technical failure
+# enters pass 3, and only substantive votes count toward a majority.
 parse_vote<-function(x){
- stopifnot(is.null(x$error),x$response$status_code==200L)
  b<-x$response$body
- stopifnot(identical(b$status,"completed"),startsWith(b$model,"gpt-6-luna"))
- a<-unlist(lapply(Filter(function(q)identical(q$type,"message"),b$output),function(q)q$content),recursive=FALSE)
- z<-Filter(function(q)identical(q$type,"output_text"),a);stopifnot(length(z)==1L)
- p<-fromJSON(z[[1]]$text)
- stopifnot(length(p$decision)==1L,p$decision %in% c("include","exclude"),length(p$justification)==1L,nzchar(p$justification))
- list(decision=p$decision,justification=p$justification,usage=b$usage,model=b$model,response_id=b$id)
+ tryCatch({
+  stopifnot(is.null(x$error),x$response$status_code==200L,identical(b$status,"completed"),startsWith(b$model,"gpt-6-luna"))
+  p<-fromJSON(extract_output_text(b),simplifyVector=FALSE)
+  stopifnot(length(p$decision)==1L,p$decision %in% c("include","exclude"),length(p$justification)==1L,nzchar(p$justification))
+  list(decision=p$decision,justification=p$justification,technical_failure=FALSE,error=NULL,usage=b$usage,model=b$model,response_id=b$id)
+ },error=function(e)list(decision="uncertain",justification="Technical screening failure; retry required.",technical_failure=TRUE,error=list(status=x$response$status_code,code=b$error$code %||% x$error$code,message=b$error$message %||% x$error$message %||% conditionMessage(e)),usage=b$usage,model=b$model,response_id=b$id))
 }
-safe_vote<-function(x){
- tryCatch(parse_vote(x),error=function(e)NULL)
+needs_third<-function(a,b) isTRUE(a$technical_failure)||isTRUE(b$technical_failure)||a$decision!=b$decision||a$decision=="uncertain"||b$decision=="uncertain"
+consensus<-function(a){
+ votes<-vapply(a,function(x)x$decision,character(1))
+ failures<-vapply(a,function(x)isTRUE(x$technical_failure),logical(1))
+ substantive<-votes[!failures & votes %in% c("include","exclude")]
+ nr<-sum(substantive=="include");ne<-sum(substantive=="exclude")
+ if(nr>=2L)"include" else if(ne>=2L)"exclude" else "uncertain"
 }
-# Parser tests: a failed response must never terminate the entire batch.
-stopifnot(is.null(safe_vote(list(response=list(status_code=500L),error=NULL))))
+self_test<-function(){
+ mk<-function(d,f=FALSE)list(decision=d,technical_failure=f)
+ i<-mk("include");e<-mk("exclude");f<-mk("uncertain",TRUE)
+ stopifnot(!needs_third(i,i),needs_third(i,e),needs_third(i,f),consensus(list(i,i))=="include",consensus(list(i,e,e))=="exclude",consensus(list(i,f,i))=="include",consensus(list(i,f,e))=="uncertain",consensus(list(f,f,i))=="uncertain",isTRUE(parse_vote(list(response=list(status_code=400L,body=list(error=list(code="invalid_prompt")))))$technical_failure))
+ cat("PASS: majority and technical-failure fixtures\n")
+}
+self_test()
 first<-batch_round(seq_along(records),1:2,"initial_votes")
-classify<-function(x){
- if(!is.null(safe_vote(x)))return("valid")
- status<-x$response$status_code
- code<-x$response$body$error$code
- if(is.null(code))code<-x$error$code
- if(is.null(code))code<-"unknown"
- paste0(if(is.null(status))"no_http" else status,":",code)
-}
-classes<-vapply(first,classify,character(1))
-print(table(classes))
-write.csv(as.data.frame(table(classes)),"diagnostics/initial_response_status.csv",row.names=FALSE)
-upload("diagnostics/initial_response_status.csv")
-# Preserve successful responses and usage before any retry. Never classify errors as exclusions.
-good<-Filter(Negate(is.null),lapply(first,safe_vote))
-writeLines(vapply(good,function(v)as.character(toJSON(v,auto_unbox=TRUE)),character(1)),"outputs/valid_initial_votes.jsonl")
-upload("outputs/valid_initial_votes.jsonl")
-# Budget reserve includes the original 1000 requests, one retry of missing votes,
-# and potential third votes. No cache savings assumed.
-bad<-names(classes)[classes!="valid"]
-retryable<-function(x){
- s<-x$response$status_code
- code<-x$response$body$error$code
- if(is.null(code))code<-x$error$code
- (!is.null(s)&&s %in% c(408,429,500,502,503,504)&&!identical(code,"insufficient_quota"))||
- (!is.null(code)&&code %in% c("batch_expired","request_timeout","server_error","internal_server_error"))
-}
-if(length(bad)){
- retry_ok<-vapply(first[bad],retryable,logical(1))
- # Provider parameter errors are not transient and must be diagnosed, not blindly resubmitted.
- if(!all(retry_ok)){
-  cat("Non-transient response errors:",sum(!retry_ok),"; successful votes preserved:",length(good),"\n")
-  stop("Non-transient provider errors require correction; no repeat requests submitted")
- }
- retry_reserve<-sum(vapply(bad,function(id){i<-match(sub("_[123]$","",id),vapply(records,function(x)paste(x$id,x$view,sep="_"),character(1)));bounds[i]},numeric(1)))
- stopifnot(is.finite(retry_reserve),reserved+retry_reserve<=cfg$budget_usd)
- reserved<-reserved+retry_reserve
- cat("Retrying only",length(bad),"transient failed votes; cumulative maximum reserve USD",reserved,"\n")
- for(v in 1:2){
-  ix<-which(vapply(records,function(q)id_of(q,v)%in%bad,logical(1)))
-  if(length(ix)){
-   recovered<-batch_round(ix,v,paste0("retry_vote_",v))
-   first[names(recovered)]<-recovered
-  }
- }
-}
-v1<-lapply(records,function(x)safe_vote(first[[id_of(x,1)]]))
-v2<-lapply(records,function(x)safe_vote(first[[id_of(x,2)]]))
-stopifnot(all(!vapply(v1,is.null,logical(1))),all(!vapply(v2,is.null,logical(1))))
-disagree<-which(vapply(v1,function(x)x$decision,character(1))!=vapply(v2,function(x)x$decision,character(1)))
-cat("Initial votes agree:",500-length(disagree),"/500; third votes:",length(disagree),"\n");flush.console()
+v1<-lapply(records,function(x)parse_vote(first[[id_of(x,1)]]))
+v2<-lapply(records,function(x)parse_vote(first[[id_of(x,2)]]))
+all_initial<-c(v1,v2)
+bad<-which(vapply(all_initial,function(x)isTRUE(x$technical_failure),logical(1)))
+cat("Initial technical failures:",length(bad),"; substantive votes:",length(all_initial)-length(bad),"\n")
+writeLines(vapply(seq_along(all_initial),function(i)as.character(toJSON(list(custom_id=if(i<=500L)id_of(records[[i]],1) else id_of(records[[i-500L]],2),vote=all_initial[[i]]),auto_unbox=TRUE,null="null")),character(1)),"outputs/initial_parsed_votes.jsonl")
+upload("outputs/initial_parsed_votes.jsonl")
+disagree<-which(vapply(seq_along(records),function(i)needs_third(v1[[i]],v2[[i]]),logical(1)))
+cat("Initial agreement:",500-length(disagree),"/500; third votes needed:",length(disagree),"\n");flush.console()
 v3<-vector("list",length(records))
 if(length(disagree)){
  third<-batch_round(disagree,3L,"tie_break_votes")
- for(i in disagree)v3[[i]]<-safe_vote(third[[id_of(records[[i]],3)]])
- stopifnot(all(!vapply(v3[disagree],is.null,logical(1))))
+ for(i in disagree)v3[[i]]<-parse_vote(third[[id_of(records[[i]],3)]])
 }
 rows<-lapply(seq_along(records),function(i){
  a<-Filter(Negate(is.null),list(v1[[i]],v2[[i]],v3[[i]]))
+ decision<-consensus(a)
  ds<-vapply(a,function(x)x$decision,character(1))
- decision<-names(which.max(table(ds)))
- stopifnot(sum(ds==decision)>=2L)
- list(record_id=records[[i]]$id,view=records[[i]]$view,decision=decision,justification=paste(vapply(a[ds==decision],function(x)x$justification,character(1)),collapse=" | "),votes=a)
+ reasons<-vapply(a[ds==decision],function(x)x$justification,character(1))
+ list(record_id=records[[i]]$id,view=records[[i]]$view,decision=if(decision=="uncertain")NULL else decision,justification=if(decision=="uncertain")"Unresolved: fewer than two agreeing substantive votes." else paste(reasons,collapse=" | "),votes=a,technical_failure_present=any(vapply(a,function(x)isTRUE(x$technical_failure),logical(1))))
 })
 path<-"outputs/screening_results.jsonl"
 writeLines(vapply(rows,function(x)as.character(toJSON(x,auto_unbox=TRUE,null="null")),character(1)),path,useBytes=TRUE)
@@ -259,12 +236,12 @@ upload(path)
 allvotes<-unlist(lapply(rows,function(x)x$votes),recursive=FALSE)
 num<-function(x){if(is.null(x))0 else as.numeric(x)}
 usage<-do.call(rbind,lapply(allvotes,function(x){
- u<-x$usage;stopifnot(!is.null(u$input_tokens),!is.null(u$output_tokens))
- data.frame(input=num(u$input_tokens),cached=num(u$input_tokens_details$cached_tokens),output=num(u$output_tokens))
+ u<-x$usage;if(is.null(u$input_tokens)||is.null(u$output_tokens))return(data.frame(input=0,cached=0,output=0,missing_usage=1L))
+ data.frame(input=num(u$input_tokens),cached=num(u$input_tokens_details$cached_tokens),output=num(u$output_tokens),missing_usage=0L)
 }))
 # Conservative billed upper estimate: all non-cached tokens charged at cache-write rate.
-cost<-sum((usage$input-usage$cached)*cfg$pricing$cache_write_per_million+usage$cached*cfg$pricing$cached_input_per_million+usage$output*cfg$pricing$output_per_million)/1e6
-ledger<-list(requests=nrow(usage),input_tokens=sum(usage$input),cached_tokens=sum(usage$cached),output_tokens=sum(usage$output),cached_fraction_all_input=sum(usage$cached)/sum(usage$input),estimated_cost_upper_usd=cost,prior_spend_usd=cfg$prior_screening_spend_usd,remaining_budget_usd=cfg$budget_usd-cfg$prior_screening_spend_usd-cost,third_votes=length(disagree),maximum_reserved_usd=reserved)
+cost<-sum((usage$input-usage$cached)*cfg$pricing$cache_write_per_million+usage$cached*cfg$pricing$cached_input_per_million+usage$output*cfg$pricing$output_per_million)/1e6+sum(usage$missing_usage)*max(bounds)
+ledger<-list(requests=nrow(usage),input_tokens=sum(usage$input),cached_tokens=sum(usage$cached),output_tokens=sum(usage$output),cached_fraction_all_input=sum(usage$cached)/sum(usage$input),estimated_cost_upper_usd=cost,prior_spend_usd=cfg$prior_screening_spend_usd,remaining_budget_usd=cfg$budget_usd-cfg$prior_screening_spend_usd-cost,third_votes=length(disagree),missing_usage_requests=sum(usage$missing_usage),maximum_reserved_usd=reserved)
 writeLines(toJSON(ledger,auto_unbox=TRUE,pretty=TRUE),"diagnostics/cost_ledger.json");upload("diagnostics/cost_ledger.json")
 stopifnot(cost<=reserved,cost+cfg$prior_screening_spend_usd<=cfg$budget_usd)
 results<-rows
@@ -281,5 +258,5 @@ stopifnot(nrow(df)==500L,all(df$set=="fixed"),all(df$view=="enriched"))
 m<-cbind(set="fixed",metric(df))
 write.csv(m,"diagnostics/performance.csv",row.names=FALSE);print(m)
 for(p in c(list.files("outputs",full.names=TRUE),list.files("diagnostics",full.names=TRUE)))if(basename(p)!="run.log")upload(p)
-stopifnot(all(!is.na(df$llm_decision)))
-cat("PASS: V1 development screening completed; validation and holdout untouched\n")
+cat("V1 screening:",sum(!is.na(df$llm_decision)),"resolved;",sum(is.na(df$llm_decision)),"unresolved; validation and holdout untouched\n")
+if(anyNA(df$llm_decision))cat("NOTE: unresolved records retained separately; performance based only on resolved records, not final validation.\n")

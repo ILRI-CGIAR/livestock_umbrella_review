@@ -1,0 +1,7 @@
+{
+  "source_repository": "thesalmonandthetomato/LivingEvidenceMap",
+  "source_commit": "28a58ab3ee0cbbbf677f983225237224ba8117f1",
+  "source_path": "scripts/updater/workflow_04_luna_consensus.R",
+  "reused": "extract_output_text; technical failure representation; third pass for disagreement or technical failure; count substantive votes only; unresolved status",
+  "adaptations": "Batch API instead of synchronous API; include/exclude terminology; fixed 500; unresolved retained instead of human queue; budget guard; preserve existing batch"
+}

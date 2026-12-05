@@ -1,4 +1,4 @@
-name: W04 V1 Luna batch — recover completed votes
+name: W04 V1 Luna batch — resume consensus
 on:
   workflow_dispatch:
   push:
