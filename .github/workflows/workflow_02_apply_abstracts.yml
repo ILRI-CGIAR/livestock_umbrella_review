@@ -1,0 +1,46 @@
+name: W02 apply recovered abstracts
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/workflow_02_apply_abstracts.yml']
+permissions:
+  contents: read
+concurrency:
+  group: livestock-w02-apply-abstracts
+  cancel-in-progress: false
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    env:
+      ZENODO_ACCESS_TOKEN: ${{ secrets.ZENODO_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - name: Install dependencies
+        run: Rscript -e 'install.packages(c("httr2","jsonlite","digest"))'
+      - name: Validate script syntax
+        run: Rscript -e 'invisible(parse(file="scripts/updater/workflow_02_apply_abstracts.R"))'
+      - name: Apply reversible abstract overlay
+        run: |
+          mkdir -p outputs diagnostics
+          set -o pipefail
+          Rscript scripts/updater/workflow_02_apply_abstracts.R 2>&1 | tee diagnostics/run.log
+      - name: Preserve restricted output artifact
+        if: ${{ always() }}
+        run: |
+          mkdir -p outputs diagnostics
+          if [ -n "$(ls -A outputs)" ]; then
+            tar -czf - -C outputs . | openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -out diagnostics/enrichment-data.tar.gz.enc
+            (cd diagnostics && sha256sum enrichment-data.tar.gz.enc > SHA256SUMS)
+          fi
+      - name: Upload GitHub Actions artifacts
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: W02-abstract-enrichment-${{ github.run_id }}-${{ github.run_attempt }}
+          path: diagnostics/
+          retention-days: 90
+          if-no-files-found: error
