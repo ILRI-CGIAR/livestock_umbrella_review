@@ -1,0 +1,73 @@
+name: W04 V2 Luna standard API replacement
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/workflow_04_prompt_v2_standard.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: livestock-w04-prompt-development
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      ZENODO_ACCESS_TOKEN: ${{ secrets.ZENODO_ACCESS_TOKEN }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - name: Install dependencies
+        run: Rscript -e 'install.packages(c("httr2","jsonlite","digest"))'
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V1-47510791274-1
+          run-id: 47510791274
+          github-token: ${{ github.token }}
+          path: prior_diagnostics
+      - name: Verify prior allocation and expenditure archive
+        run: |
+          (cd prior_diagnostics && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v1
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_diagnostics/screening-data.tar.gz.enc | tar -xzf - -C prior_v1
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V2-47513315705-1
+          run-id: 47513315705
+          github-token: ${{ github.token }}
+          path: prior_v2_archive
+      - name: Recover prepared V2 requests
+        run: |
+          (cd prior_v2_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v2
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v2_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v2
+          test -s prior_v2/initial_votes_requests.jsonl
+      - name: Syntax check
+        run: Rscript -e 'invisible(parse(file="scripts/updater/workflow_04_prompt_v2_standard.R"))'
+      - name: Test approved V2 prompt
+        run: |
+          mkdir -p outputs diagnostics
+          set -o pipefail
+          Rscript scripts/updater/workflow_04_prompt_v2_standard.R 2>&1 | tee diagnostics/run.log
+      - name: Package restricted outputs
+        if: ${{ always() }}
+        run: |
+          mkdir -p outputs diagnostics
+          if [ -n "$(ls -A outputs)" ]; then
+            tar -czf - -C outputs . | openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -out diagnostics/screening-data.tar.gz.enc
+            (cd diagnostics && sha256sum screening-data.tar.gz.enc > SHA256SUMS)
+          fi
+      - name: Upload GitHub Actions artifacts
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: W04-V2-standard-${{ github.run_id }}-${{ github.run_attempt }}
+          path: diagnostics/
+          retention-days: 90
+          if-no-files-found: error
