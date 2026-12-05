@@ -1,0 +1,15 @@
+{
+  "prompt_version": "v1",
+  "prompt_path": "user_input/workflow04_screening_prompt_v1.txt",
+  "model": "gpt-5-mini",
+  "reasoning_effort": "low",
+  "seed": 20261205,
+  "source_deposit": 24857825,
+  "abstract_view": "enriched",
+  "fixed_n": 500,
+  "rotating_n": 500,
+  "rotating_sets": 4,
+  "intermediate_n": 1177,
+  "holdout_n": 3000,
+  "records_per_request": 1
+}
