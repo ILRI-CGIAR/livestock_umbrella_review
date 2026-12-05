@@ -1,4 +1,4 @@
-name: W04 V1 prompt development
+name: W04 V1 Luna batch prompt development
 on:
   workflow_dispatch:
   push:

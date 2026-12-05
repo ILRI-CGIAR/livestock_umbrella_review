@@ -6,7 +6,7 @@ cfg<-fromJSON("user_input/workflow04_screening_config.json")
 prompt<-paste(readLines(cfg$prompt_path,warn=FALSE,encoding="UTF-8"),collapse="\n")
 sha<-function(p)digest(p,algo="sha256",file=TRUE,serialize=FALSE)
 key<-Sys.getenv("OPENAI_API_KEY");token<-Sys.getenv("ZENODO_ACCESS_TOKEN")
-stopifnot(nzchar(key),nzchar(token))
+stopifnot(nzchar(key),nzchar(token),identical(cfg$model,"gpt-6-luna"),identical(cfg$api,"batch"),cfg$budget_usd==26,identical(cfg$votes,"two_independent_then_third_only_if_disagree"))
 zreq<-function(url){stopifnot(length(url)==1L,grepl("^https://zenodo\\.org/api/",url));request(url)|>req_auth_bearer_token(token)|>req_retry(max_tries=3)|>req_timeout(180)}
 base<-paste0("https://zenodo.org/api/deposit/depositions/",cfg$source_deposit)
 d<-req_perform(zreq(base))|>resp_body_json(simplifyVector=FALSE)
@@ -74,42 +74,112 @@ for(dec in c("include","exclude")){
 stopifnot(length(records)==length(target_enriched)+length(affected))
 set.seed(cfg$seed+1L);records<-records[sample.int(length(records))]
 schema<-list(type="object",properties=list(decision=list(type="string",enum=c("include","exclude")),justification=list(type="string")),required=c("decision","justification"),additionalProperties=FALSE)
-make_body<-function(rec)list(model=cfg$model,store=FALSE,reasoning=list(effort=cfg$reasoning_effort),input=list(list(role="system",content=list(list(type="input_text",text=prompt))),list(role="user",content=list(list(type="input_text",text=toJSON(rec$data,auto_unbox=TRUE))))),text=list(verbosity="low",format=list(type="json_schema",name="livestock_screening",strict=TRUE,schema=schema)),max_output_tokens=2048)
+make_body<-function(rec)list(model=cfg$model,store=FALSE,reasoning=list(effort=cfg$reasoning_effort),input=list(list(role="system",content=list(list(type="input_text",text=prompt))),list(role="user",content=list(list(type="input_text",text=toJSON(rec$data,auto_unbox=TRUE))))),text=list(verbosity="low",format=list(type="json_schema",name="livestock_screening",strict=TRUE,schema=schema)),max_output_tokens=cfg$max_output_tokens)
 # Test payload locally before the first paid request.
 b<-make_body(records[[1]]);stopifnot(identical(b$input[[1]]$content[[1]]$text,prompt),!any(c("decision","record_id","block","set") %in% names(records[[1]]$data)))
-writeLines(toJSON(list(prompt_version=cfg$prompt_version,prompt_sha256=sha(cfg$prompt_path),model=cfg$model,reasoning_effort=cfg$reasoning_effort,requests=length(records),main_test_records=length(target),paired_abstract_records=length(affected)),auto_unbox=TRUE,pretty=TRUE),"diagnostics/run_config.json")
+writeLines(toJSON(list(prompt_version=cfg$prompt_version,prompt_sha256=sha(cfg$prompt_path),model=cfg$model,reasoning_effort=cfg$reasoning_effort,initial_requests=2L*length(records),maximum_requests=3L*length(records),main_test_records=length(target),paired_abstract_records=length(affected)),auto_unbox=TRUE,pretty=TRUE),"diagnostics/run_config.json")
 file.copy(cfg$prompt_path,"outputs/prompt.txt")
 file.copy("user_input/workflow04_screening_config.json","outputs/config.json")
-# Restricted checkpoint draft; incrementally retain raw results, including failures.
-new<-req_perform(zreq("https://zenodo.org/api/deposit/depositions")|>req_method("POST")|>req_body_json(list(metadata=list(title=paste("Livestock W04 V1 prompt development",Sys.getenv("GITHUB_RUN_ID")),upload_type="dataset",description="Restricted screening development decisions and reproducible allocation.",access_right="restricted",creators=list(list(name="ILRI Livestock Umbrella Review"))))))|>resp_body_json(simplifyVector=FALSE)
-writeLines(as.character(new$id),"diagnostics/zenodo_draft_id.txt");cat("Screening draft ID:",new$id,"\n")
+# Batch API only. Every independent vote is its own request; never send earlier votes.
+# Conservative upper bound: UTF-8 bytes of full JSON body plus 1024 input tokens,
+# charged at the more expensive cache-write rate, and maximum output tokens.
+# No assumed cache savings when authorising spend.
+request_bound<-function(rec){
+ body<-toJSON(make_body(rec),auto_unbox=TRUE)
+ (nchar(body,type="bytes")+1024)*cfg$pricing$cache_write_per_million/1e6+
+ cfg$max_output_tokens*cfg$pricing$output_per_million/1e6
+}
+bounds<-vapply(records,request_bound,numeric(1))
+reserved<-cfg$prior_screening_spend_usd+3*sum(bounds)
+stopifnot(is.finite(reserved),reserved<=cfg$budget_usd)
+writeLines(toJSON(list(ceiling_usd=cfg$budget_usd,prior_spend_usd=cfg$prior_screening_spend_usd,maximum_reserved_usd=reserved,cache_assumed_for_authorisation=FALSE,method="Conservative input byte bound plus output cap, up to three votes per record"),auto_unbox=TRUE,pretty=TRUE),"diagnostics/budget_preflight.json")
+cat("Maximum reserved screening expenditure USD:",reserved,"\n")
+new<-req_perform(zreq("https://zenodo.org/api/deposit/depositions")|>req_method("POST")|>req_body_json(list(metadata=list(title=paste("Livestock W04 V1 Luna batch screening",Sys.getenv("GITHUB_RUN_ID")),upload_type="dataset",description="Restricted V1 screening decisions, allocation, batch IDs and cost ledger.",access_right="restricted",creators=list(list(name="ILRI Livestock Umbrella Review"))))))|>resp_body_json(simplifyVector=FALSE)
+writeLines(as.character(new$id),"diagnostics/zenodo_draft_id.txt")
 upload<-function(p)req_perform(zreq(paste0(new$links$bucket,"/",basename(p)))|>req_method("PUT")|>req_body_file(p))
-upload("outputs/allocation.csv");upload("outputs/prompt.txt");upload("outputs/config.json")
-output_text<-function(resp){
- a<-unlist(lapply(Filter(function(x)identical(x$type,"message"),resp$output),function(x)x$content),recursive=FALSE)
- b<-Filter(function(x)identical(x$type,"output_text"),a)
- stopifnot(length(b)==1L);b[[1]]$text
-}
-run_one<-function(rec){
- tryCatch({
-  resp<-request("https://api.openai.com/v1/responses")|>req_auth_bearer_token(key)|>req_body_json(make_body(rec),auto_unbox=TRUE)|>req_timeout(120)|>req_retry(max_tries=3)|>req_perform()|>resp_body_json(simplifyVector=FALSE)
-  stopifnot(identical(resp$status,"completed"))
-  p<-fromJSON(output_text(resp))
-  stopifnot(length(p$decision)==1L,p$decision %in% c("include","exclude"),length(p$justification)==1L,nzchar(p$justification))
-  list(record_id=rec$id,view=rec$view,decision=p$decision,justification=p$justification,model=resp$model,usage=resp$usage,response_id=resp$id,error=NULL)
- },error=function(e)list(record_id=rec$id,view=rec$view,decision=NULL,justification=NULL,error=substr(conditionMessage(e),1,250)))
-}
-path<-"outputs/screening_results.jsonl"
-results<-list();failures<-0L
-for(i in seq_along(records)){
- v<-run_one(records[[i]]);results[[i]]<-v
- cat(toJSON(v,auto_unbox=TRUE,null="null"),"\n",file=path,append=TRUE,sep="")
- if(is.null(v$decision))failures<-failures+1L else failures<-0L
- if(i==1L||i%%25L==0L||i==length(records)||failures>=3L){
-  upload(path);cat("Processed",i,"of",length(records),"; consecutive errors",failures,"\n")
+for(p in c(list.files("outputs",full.names=TRUE),"diagnostics/budget_preflight.json","diagnostics/run_config.json"))upload(p)
+api<-function(path)request(paste0("https://api.openai.com",path))|>req_auth_bearer_token(key)|>req_timeout(180)
+# Do not retry submission POSTs automatically: duplicate batches could incur cost.
+id_of<-function(rec,v)paste(rec$id,rec$view,v,sep="_")
+batch_round<-function(indices,votes,label){
+ reqs<-list()
+ for(v in votes)for(i in indices)reqs[[length(reqs)+1L]]<-list(custom_id=id_of(records[[i]],v),method="POST",url="/v1/responses",body=make_body(records[[i]]))
+ ids<-vapply(reqs,function(x)x$custom_id,character(1));stopifnot(!anyDuplicated(ids),length(ids)>0)
+ p<-file.path("outputs",paste0(label,"_requests.jsonl"))
+ writeLines(vapply(reqs,function(x)as.character(toJSON(x,auto_unbox=TRUE)),character(1)),p,useBytes=TRUE)
+ upload(p)
+ f<-req_perform(api("/v1/files")|>req_body_multipart(purpose="batch",file=curl::form_file(p)))|>resp_body_json(simplifyVector=FALSE)
+ stopifnot(nzchar(f$id))
+ state<-file.path("outputs",paste0(label,"_batch_state.json"))
+ persist<-function(x){writeLines(toJSON(x,auto_unbox=TRUE,pretty=TRUE),state);upload(state)}
+ persist(list(input_file_id=f$id,stage="file_uploaded",count=length(ids)))
+ b<-req_perform(api("/v1/batches")|>req_body_json(list(input_file_id=f$id,endpoint="/v1/responses",completion_window="24h",metadata=list(project="livestock_umbrella_review",run=Sys.getenv("GITHUB_RUN_ID"),round=label)),auto_unbox=TRUE))|>resp_body_json(simplifyVector=FALSE)
+ stopifnot(nzchar(b$id));bid<-b$id
+ persist(b);cat("Submitted",label,"batch",bid,"requests",length(ids),"\n")
+ repeat{
+  if(b$status %in% c("completed","failed","expired","cancelled"))break
+  Sys.sleep(60)
+  b<-req_perform(api(paste0("/v1/batches/",bid))|>req_retry(max_tries=3))|>resp_body_json(simplifyVector=FALSE)
+  cat("Batch",label,b$status,"\n")
+  persist(b)
  }
- if(failures>=3L)stop("Three consecutive technical failures; partial results preserved")
+ out<-list()
+ for(kind in c("output","error")){
+  fid<-b[[paste0(kind,"_file_id")]]
+  if(!is.null(fid)&&nzchar(fid)){
+   dst<-file.path("outputs",paste0(label,"_",kind,".jsonl"))
+   req_perform(api(paste0("/v1/files/",fid,"/content"))|>req_retry(max_tries=3),path=dst)
+   upload(dst)
+   out<-c(out,lapply(readLines(dst,warn=FALSE,encoding="UTF-8"),fromJSON,simplifyVector=FALSE))
+  }
+ }
+ got<-vapply(out,function(x)x$custom_id,character(1))
+ stopifnot(!anyDuplicated(got),all(got %in% ids))
+ # Preserve all output and errors even if a batch is incomplete.
+ stopifnot(identical(b$status,"completed"),setequal(got,ids))
+ setNames(out,got)
 }
+parse_vote<-function(x){
+ stopifnot(is.null(x$error),x$response$status_code==200L)
+ b<-x$response$body
+ stopifnot(identical(b$status,"completed"),startsWith(b$model,"gpt-6-luna"))
+ a<-unlist(lapply(Filter(function(q)identical(q$type,"message"),b$output),function(q)q$content),recursive=FALSE)
+ z<-Filter(function(q)identical(q$type,"output_text"),a);stopifnot(length(z)==1L)
+ p<-fromJSON(z[[1]]$text)
+ stopifnot(length(p$decision)==1L,p$decision %in% c("include","exclude"),length(p$justification)==1L,nzchar(p$justification))
+ list(decision=p$decision,justification=p$justification,usage=b$usage,model=b$model,response_id=b$id)
+}
+first<-batch_round(seq_along(records),1:2,"initial_votes")
+v1<-lapply(records,function(x)parse_vote(first[[id_of(x,1)]]))
+v2<-lapply(records,function(x)parse_vote(first[[id_of(x,2)]]))
+disagree<-which(vapply(v1,function(x)x$decision,character(1))!=vapply(v2,function(x)x$decision,character(1)))
+v3<-vector("list",length(records))
+if(length(disagree)){
+ third<-batch_round(disagree,3L,"tie_break_votes")
+ for(i in disagree)v3[[i]]<-parse_vote(third[[id_of(records[[i]],3)]])
+}
+rows<-lapply(seq_along(records),function(i){
+ a<-Filter(Negate(is.null),list(v1[[i]],v2[[i]],v3[[i]]))
+ ds<-vapply(a,function(x)x$decision,character(1))
+ decision<-names(which.max(table(ds)))
+ stopifnot(sum(ds==decision)>=2L)
+ list(record_id=records[[i]]$id,view=records[[i]]$view,decision=decision,justification=paste(vapply(a[ds==decision],function(x)x$justification,character(1)),collapse=" | "),votes=a)
+})
+path<-"outputs/screening_results.jsonl"
+writeLines(vapply(rows,function(x)as.character(toJSON(x,auto_unbox=TRUE,null="null")),character(1)),path,useBytes=TRUE)
+upload(path)
+allvotes<-unlist(lapply(rows,function(x)x$votes),recursive=FALSE)
+num<-function(x){if(is.null(x))0 else as.numeric(x)}
+usage<-do.call(rbind,lapply(allvotes,function(x){
+ u<-x$usage;stopifnot(!is.null(u$input_tokens),!is.null(u$output_tokens))
+ data.frame(input=num(u$input_tokens),cached=num(u$input_tokens_details$cached_tokens),output=num(u$output_tokens))
+}))
+# Conservative billed upper estimate: all non-cached tokens charged at cache-write rate.
+cost<-sum((usage$input-usage$cached)*cfg$pricing$cache_write_per_million+usage$cached*cfg$pricing$cached_input_per_million+usage$output*cfg$pricing$output_per_million)/1e6
+ledger<-list(requests=nrow(usage),input_tokens=sum(usage$input),cached_tokens=sum(usage$cached),output_tokens=sum(usage$output),cached_fraction_all_input=sum(usage$cached)/sum(usage$input),estimated_cost_upper_usd=cost,prior_spend_usd=cfg$prior_screening_spend_usd,remaining_budget_usd=cfg$budget_usd-cfg$prior_screening_spend_usd-cost,third_votes=length(disagree),maximum_reserved_usd=reserved)
+writeLines(toJSON(ledger,auto_unbox=TRUE,pretty=TRUE),"diagnostics/cost_ledger.json");upload("diagnostics/cost_ledger.json")
+stopifnot(cost<=reserved,cost+cfg$prior_screening_spend_usd<=cfg$budget_usd)
+results<-rows
 df<-do.call(rbind,lapply(results,function(v)data.frame(record_id=v$record_id,view=v$view,llm_decision=if(is.null(v$decision))NA_character_ else v$decision,justification=if(is.null(v$justification))NA_character_ else v$justification)))
 j<-match(df$record_id,idx$record_id)
 df$human_decision<-idx$decision[j];df$set<-alloc[j];df$abstract_recovered<-idx$abstract_recovered[j]
