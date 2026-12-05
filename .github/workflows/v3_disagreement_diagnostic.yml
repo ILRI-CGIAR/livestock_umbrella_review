@@ -1,4 +1,4 @@
-name: V3 disagreement diagnostic (104 cases; no screening)
+name: V3 disagreement diagnostic (verified groups; no screening)
 on:
   workflow_dispatch:
   push:
