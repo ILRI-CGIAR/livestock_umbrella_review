@@ -1,4 +1,4 @@
-name: W04 V4 Luna standard API development
+name: W04 V4 Luna corrected 131-country test
 on:
   workflow_dispatch:
   push:
@@ -65,6 +65,16 @@ jobs:
           test -s prior_v3/initial_votes_requests.jsonl
           test -s prior_v3/decisions.csv
           test -s prior_v3_archive/cost_ledger.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V4-standard-47536030313-1
+          run-id: 47536030313
+          github-token: ${{ github.token }}
+          path: cancelled_v4_archive
+      - name: Verify cancelled run archive and budget
+        run: |
+          (cd cancelled_v4_archive && sha256sum -c SHA256SUMS)
+          test -s cancelled_v4_archive/budget_preflight.json
       - name: Syntax check
         run: Rscript -e 'invisible(parse(file="scripts/updater/workflow_04_prompt_v4_standard.R"))'
       - name: Test approved V4 prompt

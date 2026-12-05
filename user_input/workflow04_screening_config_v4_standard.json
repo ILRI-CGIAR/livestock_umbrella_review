@@ -31,5 +31,6 @@
     "fixed",
     "rotating_3"
   ],
-  "v4_test_n": 1000
+  "v4_test_n": 1000,
+  "cancelled_v4_initial_reserve_usd": 4.5
 }

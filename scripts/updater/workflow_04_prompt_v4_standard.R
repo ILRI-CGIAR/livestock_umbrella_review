@@ -117,6 +117,12 @@ bounds<-vapply(records,function(rec){
  (base_tokens+nchar(toJSON(rec$data,auto_unbox=TRUE),type="bytes")+1024)*cfg$pricing$cache_write_per_million/1e6+cfg$max_output_tokens*cfg$pricing$output_per_million/1e6
 },numeric(1))
 cat("Common input token count:",base_tokens,"\n")
+country_audit<-fromJSON("docs/workflow04_v4_verified_country_list.json")
+country_line<-grep("^Afghanistan; ",strsplit(prompt,"\n",fixed=TRUE)[[1]],value=TRUE)
+stopifnot(length(country_line)==1L)
+country_entries<-strsplit(sub("[.]$","",country_line),"; ",fixed=TRUE)[[1]]
+stopifnot(length(country_entries)==131L,!anyDuplicated(country_entries),identical(country_entries,as.character(country_audit$countries)),"Türkiye" %in% country_entries)
+cat("PASS: exact 131-country list verified against source-derived reference\n")
 prior_reservation<-fromJSON("prior_diagnostics/oneoff_authorisation.json")
 stopifnot(is.finite(prior_reservation$total_reserved_usd),prior_reservation$total_reserved_usd<=cfg$prior_screening_spend_usd)
 prior_v2_ledger<-fromJSON("prior_v2_archive/cost_ledger.json")
@@ -124,9 +130,16 @@ stopifnot(prior_v2_ledger$requests==2036L,is.finite(prior_v2_ledger$estimated_co
 prior_v3_ledger<-fromJSON("prior_v3_archive/cost_ledger.json")
 stopifnot(prior_v3_ledger$requests==2024L,is.finite(prior_v3_ledger$estimated_cost_upper_usd),prior_v3_ledger$estimated_cost_upper_usd>=0,prior_v3_ledger$prior_spend_usd>=prior_v2_ledger$prior_spend_usd+prior_v2_ledger$estimated_cost_upper_usd,prior_v3_ledger$prior_spend_usd+prior_v3_ledger$estimated_cost_upper_usd<=cfg$prior_screening_spend_usd)
 stopifnot(cfg$outstanding_batch_reserve_usd>=9.025)
-reserved<-cfg$prior_screening_spend_usd+cfg$outstanding_batch_reserve_usd+3*sum(bounds)
+cancelled<-fromJSON("cancelled_v4_archive/budget_preflight.json")
+stopifnot(cancelled$ceiling_usd==26,cancelled$prior_spend_usd==cfg$prior_screening_spend_usd,cancelled$outstanding_batch_reserve_usd==cfg$outstanding_batch_reserve_usd)
+cancelled_initial_max<-(cancelled$maximum_reserved_usd-cancelled$prior_spend_usd-cancelled$outstanding_batch_reserve_usd)*2/3
+# Cancelled run never reached the third-vote stage; reserve all 2000 initial requests.
+stopifnot(is.finite(cancelled_initial_max),cancelled_initial_max>0,cfg$cancelled_v4_initial_reserve_usd>=cancelled_initial_max)
+prior_total<-cfg$prior_screening_spend_usd+cfg$cancelled_v4_initial_reserve_usd
+reserved<-prior_total+cfg$outstanding_batch_reserve_usd+3*sum(bounds)
+cat("Cancelled V4 initial request reservation USD:",cfg$cancelled_v4_initial_reserve_usd,"\n")
 stopifnot(is.finite(reserved),reserved<=cfg$budget_usd)
-writeLines(toJSON(list(ceiling_usd=cfg$budget_usd,prior_spend_usd=cfg$prior_screening_spend_usd,outstanding_batch_reserve_usd=cfg$outstanding_batch_reserve_usd,maximum_reserved_usd=reserved,cache_assumed_for_authorisation=FALSE,method="Conservative input byte bound plus output cap, up to three votes per record"),auto_unbox=TRUE,pretty=TRUE),"diagnostics/budget_preflight.json")
+writeLines(toJSON(list(ceiling_usd=cfg$budget_usd,prior_spend_usd=prior_total,cancelled_v4_initial_reserve_usd=cfg$cancelled_v4_initial_reserve_usd,outstanding_batch_reserve_usd=cfg$outstanding_batch_reserve_usd,maximum_reserved_usd=reserved,cache_assumed_for_authorisation=FALSE,method="Conservative input byte bound plus output cap, up to three votes per record"),auto_unbox=TRUE,pretty=TRUE),"diagnostics/budget_preflight.json")
 cat("Maximum reserved screening expenditure USD:",reserved,"\n")
 new<-req_perform(zreq("https://zenodo.org/api/deposit/depositions")|>req_method("POST")|>req_body_json(list(metadata=list(title=paste("Livestock W04 V4 Luna standard screening",Sys.getenv("GITHUB_RUN_ID")),upload_type="dataset",description="Restricted V4 screening decisions, allocation, batch IDs and cost ledger.",access_right="restricted",creators=list(list(name="ILRI Livestock Umbrella Review"))))))|>resp_body_json(simplifyVector=FALSE)
 writeLines(as.character(new$id),"diagnostics/zenodo_draft_id.txt")
@@ -299,7 +312,7 @@ usage<-do.call(rbind,lapply(allvotes,function(x){
 }))
 # Conservative billed upper estimate: all non-cached tokens charged at cache-write rate.
 cost<-sum((usage$input-usage$cached)*cfg$pricing$cache_write_per_million+usage$cached*cfg$pricing$cached_input_per_million+usage$output*cfg$pricing$output_per_million)/1e6+sum(usage$missing_usage)*max(bounds)
-ledger<-list(requests=nrow(usage),input_tokens=sum(usage$input),cached_tokens=sum(usage$cached),output_tokens=sum(usage$output),cached_fraction_all_input=sum(usage$cached)/sum(usage$input),estimated_cost_upper_usd=cost,prior_spend_usd=cfg$prior_screening_spend_usd,remaining_budget_usd=cfg$budget_usd-cfg$prior_screening_spend_usd-cfg$outstanding_batch_reserve_usd-cost,third_votes=length(disagree),missing_usage_requests=sum(usage$missing_usage),maximum_reserved_usd=reserved)
+ledger<-list(requests=nrow(usage),input_tokens=sum(usage$input),cached_tokens=sum(usage$cached),output_tokens=sum(usage$output),cached_fraction_all_input=sum(usage$cached)/sum(usage$input),estimated_cost_upper_usd=cost,prior_spend_usd=prior_total,remaining_budget_usd=cfg$budget_usd-prior_total-cfg$outstanding_batch_reserve_usd-cost,third_votes=length(disagree),missing_usage_requests=sum(usage$missing_usage),maximum_reserved_usd=reserved)
 writeLines(toJSON(ledger,auto_unbox=TRUE,pretty=TRUE),"diagnostics/cost_ledger.json");upload("diagnostics/cost_ledger.json")
 stopifnot(cost<=reserved,cost+cfg$prior_screening_spend_usd+cfg$outstanding_batch_reserve_usd<=cfg$budget_usd)
 results<-rows
