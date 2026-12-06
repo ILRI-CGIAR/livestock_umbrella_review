@@ -1,5 +1,5 @@
 name: W07 pilot validation (no inference)
-# Retry with the proven authenticated deposit fallback.
+# Reaudit archived extraction using normalised partial-text similarity.
 on:
   push:
     branches: [main]
@@ -20,7 +20,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update && sudo apt-get install -y libpoppler-cpp-dev
-          Rscript -e 'install.packages(c("httr2","jsonlite","digest","pdftools"))'
+          Rscript -e 'install.packages(c("httr2","jsonlite","digest","pdftools","stringi"))'
       - uses: actions/download-artifact@v4
         with:
           name: W07-pilot-47657174432-1
