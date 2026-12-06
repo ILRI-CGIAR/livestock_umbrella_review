@@ -1,0 +1,1493 @@
+{
+  "version": "W07-v2-canonical",
+  "source": {
+    "filename": "5. Codebook_Umbrella review screening.xlsx",
+    "sha256": "8018e69bd1b03a4dbffd4ffd6abfc85760ab25b20b580924a4d2235f2a816aad",
+    "field_sheet": "DataExtraction",
+    "country_sheet": "LMIC list with regions_AM"
+  },
+  "identifier": {
+    "name": "workID",
+    "assigned_by_pipeline": true
+  },
+  "missing_value": "NR",
+  "field_count": 18,
+  "mandatory_count": 9,
+  "fields": [
+    {
+      "label": "Source Type",
+      "source_row": 9,
+      "mandatory": true,
+      "type": "single",
+      "options": [
+        "Journal",
+        "Report",
+        "Book/book chapter",
+        "Dissertation/thesis",
+        "Conference abstract/proceeding",
+        "Other"
+      ],
+      "source_options": "○ Journal\n○ Report (e.g. Govt, NGO, Commercial)\n○ Book/book chapter\n○ Dissertation/thesis\n○ Conference abstract/proceeding\n○ Other",
+      "source_explanation": "Single choice-must be filled!\n\n “Other” is selected, please specify the source type in the box provided",
+      "scope": "review_wide",
+      "other_detail": true
+    },
+    {
+      "label": "Review type",
+      "source_row": 10,
+      "mandatory": true,
+      "type": "single",
+      "options": [
+        "Aggregative",
+        "Configurative",
+        "Umbrella review"
+      ],
+      "source_options": "\n○ Aggregative e.g. systematic review of study findings, meta-analysis\n○ Configurative e.g. evidence map, scoping review, qualitative systematic reviews (often), realist reviews\n○ Umbrella review- (review of reviews- can be aggregative or configurative)\n\nnote: the examples are meant to guide you- if in any doubt, please ask!",
+      "source_explanation": "Single choice- must be filled!\n\nAggregative= synthesises findings of studies (most reviews will be these)\n\nConfigurative= maps the evidence base OR investigates the how and why of a question/intervention/problem. The focus is on understanding a topic- either by using the individual studies to map the evidence and understanding the characteristics of the evidence base, OR by using the individual studies to understand better the concepts around the topic- the how and why of it.(qualitative reviews are often configurative). Realist reviews investigate why homogeneity exists between studies findings and therefore are generally configurative.",
+      "scope": "review_wide",
+      "other_detail": false
+    },
+    {
+      "label": "Systematic review validity",
+      "source_row": 11,
+      "mandatory": false,
+      "type": "multi",
+      "options": [
+        "Protocol registered or available",
+        "Study validity assessed"
+      ],
+      "source_options": "☐ Protocol registered or in a repository (e.g PROSPERO, OSF, journal) or available as a separate Protocol document\n☐ Does the aggregative review/ aggregative umbrella review assess study validity (each study assessed against a stated list of criteria or authors used an existing critical appraisal/validity tool). \n\nThe list of criteria must be clearly stated, usually this is a set of questions e.g. did the study account for differences between groups at baseline? Y/N/partly/unclear, was an appropriate outcome measurement method used? Y/N/unclear. Authors may cite a \"tool\" e.g. the JBI critical appraisal too.",
+      "source_explanation": "Leave blank if not present\n\nOnly answer the 2nd question if review is aggregative ( e.g. systematic review of study findings, meta-analysis)",
+      "scope": "review_wide",
+      "other_detail": false
+    },
+    {
+      "label": "Author-stated objective of review",
+      "source_row": 12,
+      "mandatory": true,
+      "type": "text",
+      "options": [],
+      "source_options": "Free text",
+      "source_explanation": "Must be filled!\nCopy/Paste the relevant text from the records. This should be one sentence max.",
+      "scope": "review_wide",
+      "other_detail": false
+    },
+    {
+      "label": "Earliest eligible study publication year",
+      "source_row": 13,
+      "mandatory": true,
+      "type": "year",
+      "options": [],
+      "source_options": "Free text",
+      "source_explanation": "Must be filled!- Code with \"NR\" if information not provided\nProvide the earliest eligible year of publication included in the review. This is usually in the search methods (date limits of search). Only four digit  (e.g., 2012), dont put day/month, leave blank if not reported",
+      "scope": "review_wide",
+      "other_detail": false
+    },
+    {
+      "label": "Latest eligible study publication year",
+      "source_row": 14,
+      "mandatory": true,
+      "type": "year",
+      "options": [],
+      "source_options": "Free text",
+      "source_explanation": "Must be filled!- Code with \"NR\" if information not provided\nProvide the latest eligible year of publication included in the review. This is usually in the search methods (date limits of search). Only four digit  (e.g., 2024), dont put day/month",
+      "scope": "review_wide",
+      "other_detail": false
+    },
+    {
+      "label": "REGIONS (see separate country list)",
+      "source_row": 15,
+      "mandatory": true,
+      "type": "multi",
+      "options": [
+        "Middle East & North Africa",
+        "Africa- Eastern & Southern",
+        "Africa- Western & Central",
+        "Central Asia & Eastern Europe",
+        "East Asia, SE Asia & Pacific",
+        "South Asia",
+        "Latin America & Caribbean",
+        "LMIC context but regions/countries not explicitly stated"
+      ],
+      "source_options": "☐ Middle East & North Africa\n☐ Africa- Eastern & Southern\n☐ Africa- Western & Central\n☐ Central Asia & Eastern Europe\n☐ East Asia (including China), SE Asia & Pacific\n☐ South Asia (Afghanistan, Bangladesh, Bhutan, India, Maldives, Nepal, Pakistan & Sri Lanka)\n☐ Latin America & Caribbean\n☐ LMIC context but regions/countries not explicitly stated",
+      "source_explanation": "Must be filled!\n\nPlease see the separate list provided in this spreadsheet, and classify the relevant regions (tick any that are present). \nThe last option is for where the review describes that the studies were undertaken in LMICs but doesnt list them- its unlikely that you will encounter this",
+      "scope": "eligible_LMIC_evidence",
+      "other_detail": false
+    },
+    {
+      "label": "Countries (where stated)",
+      "source_row": 16,
+      "mandatory": false,
+      "type": "multi",
+      "options": [
+        "AGO",
+        "BWA",
+        "BDI",
+        "COM",
+        "COD",
+        "ERI",
+        "SWZ",
+        "ETH",
+        "KEN",
+        "LSO",
+        "MDG",
+        "MWI",
+        "MUS",
+        "MOZ",
+        "NAM",
+        "RWA",
+        "STP",
+        "SOM",
+        "ZAF",
+        "SSD",
+        "SDN",
+        "TZA",
+        "UGA",
+        "ZMB",
+        "ZWE",
+        "BEN",
+        "BFA",
+        "CPV",
+        "CMR",
+        "CAF",
+        "TCD",
+        "COG",
+        "CIV",
+        "GNQ",
+        "GAB",
+        "GMB",
+        "GHA",
+        "GIN",
+        "GNB",
+        "LBR",
+        "MLI",
+        "MRT",
+        "NER",
+        "NGA",
+        "SEN",
+        "SLE",
+        "TGO",
+        "KHM",
+        "CHN",
+        "FJI",
+        "IDN",
+        "KIR",
+        "PRK",
+        "LAO",
+        "MYS",
+        "MHL",
+        "FSM",
+        "MNG",
+        "MMR",
+        "PNG",
+        "PHL",
+        "WSM",
+        "SLB",
+        "THA",
+        "TLS",
+        "TON",
+        "TUV",
+        "VUT",
+        "VNM",
+        "ALB",
+        "ARM",
+        "AZE",
+        "BLR",
+        "BIH",
+        "GEO",
+        "KAZ",
+        "XKX",
+        "KGZ",
+        "MDA",
+        "MNE",
+        "MKD",
+        "SRB",
+        "TJK",
+        "TUR",
+        "TKM",
+        "UKR",
+        "UZB",
+        "ARG",
+        "BLZ",
+        "BOL",
+        "BRA",
+        "COL",
+        "CUB",
+        "DMA",
+        "DOM",
+        "ECU",
+        "SLV",
+        "GRD",
+        "GTM",
+        "HTI",
+        "HND",
+        "JAM",
+        "MEX",
+        "NIC",
+        "PRY",
+        "PER",
+        "LCA",
+        "VCT",
+        "SUR",
+        "VEN",
+        "DZA",
+        "DJI",
+        "EGY",
+        "IRN",
+        "IRQ",
+        "JOR",
+        "LBN",
+        "LBY",
+        "MAR",
+        "SYR",
+        "TUN",
+        "PSE",
+        "YEM",
+        "AFG",
+        "BGD",
+        "BTN",
+        "IND",
+        "MDV",
+        "NPL",
+        "PAK",
+        "LKA"
+      ],
+      "source_options": "List all countries using ; between each country name",
+      "source_explanation": "Code with \"NR\" if information not provided\nThese must be LMIC countries\nSeparate each country name with a semicolon (;). Example: India; Ghana;  Kenya\nThere needs to be eligible outcome data  associated with each country listed here, e.g. If the study from Ghana did not report on any of the 4 outcomes but India and Kenya did, only write \"India; Kenya\".",
+      "scope": "eligible_LMIC_evidence",
+      "other_detail": false
+    },
+    {
+      "label": "SYSTEM SCALE",
+      "source_row": 18,
+      "mandatory": true,
+      "type": "multi",
+      "options": [
+        "Pastoral/ extensive",
+        "Intensive/ industrial",
+        "Backyard/ smallholder",
+        "Unclear/ not reported/ not relevant"
+      ],
+      "source_options": "☐ Pastoral/ extensive\n☐ Intensive/ industrial\n☐ Backyard/ smallholder\n☐ Unclear/ not reported/ not relevant",
+      "source_explanation": " Must be filled! \nYou can select more than one scale\n (e.g. a review that looked at AMR in chickens kept in smallholdings and also kept in larger commercial farms).",
+      "scope": "eligible_LMIC_evidence",
+      "other_detail": false
+    },
+    {
+      "label": "Livestock in urban/ peri-urban area?",
+      "source_row": 19,
+      "mandatory": false,
+      "type": "multi",
+      "options": [
+        "Yes"
+      ],
+      "source_options": "\n☐ Yes, livestock kept in urban/ peri-urban setting",
+      "source_explanation": "NEW FIELD!\nSelect this if the review mentions that this is an included setting e.g. a review about poultry, kept in urban setting for household consumption. Note that this box should be checked even if rural settings are alos part of the same review.",
+      "scope": "eligible_LMIC_evidence",
+      "other_detail": false
+    },
+    {
+      "label": "Mixed system (livestock with crop and/or tree)?",
+      "source_row": 20,
+      "mandatory": false,
+      "type": "multi",
+      "options": [
+        "Yes"
+      ],
+      "source_options": "☐  Yes, clearly described as livestock with crop and/or trees",
+      "source_explanation": "\nCheck to see if the review inclued mixed systems (if there were some mixed and some just livestock, still tick this box). Also, where livestock are with trees (any tree- could be crop trees or shade trees) tick the box, as we assume there is still an interaction between animal and tree.\nLeave blank if not reported, or not mixed system",
+      "scope": "eligible_LMIC_evidence",
+      "other_detail": false
+    },
+    {
+      "label": "VALUE CHAIN STAGE",
+      "source_row": 21,
+      "mandatory": true,
+      "type": "multi",
+      "options": [
+        "Inputs - feed, fodder & forage",
+        "Inputs - livestock animal",
+        "Inputs - veterinary products & services",
+        "Inputs - all other inputs",
+        "Production system- animal rearing / ASF production environment & context",
+        "Processing & distribution",
+        "Retail & consumption of products /ASF by humans",
+        "Recycling & co-products",
+        "Not explicitly stated/ not relevant"
+      ],
+      "source_options": "☐  Inputs - feed, fodder & forage (including feed generated from ASF waste, crop residues used as feed, feed supplements/additives e.g. feed supplements #4902 Mahawan 2025)\n☐  Inputs - livestock animal (including genetics & breedstock e.g. comparing growth rate of different goat breeds #8140 Makgopa 2024) \n☐  Inputs - veterinary products & services (livestock vaccines- including impact of AMR, livestock medicines, livestock care, also including veterinary workers e.g. health of vetinary workers #6077 Mohammed 2024)\n☐  Inputs - all other inputs (fertiliser for fodder, water, animal housing and equipment e.g. hen housing #8042 Pires 2021)\n☐  Production system- animal rearing / ASF production environment & context (including impacts on environment, biodiversity, water e.g. #5483 DaSilveiraBueno 2021, C sequestration and GHG e.g. #7417 SolarteErazo 2026, impacts on livestock workers e.g. #6077 Mohammed 2024, also including most epidemological studies (disease prevalence in livestock), and anything occuring during livestock rearing stage)\n☐  Processing  & distribution  (processing is predominantly on-farm, hides & skin preparation, milk & egg collection, slaughter, slaughterhouse workers e.g. #6077 Mohammed 2024, pathogens in abbatoirs e.g. #5872 Abudllahi 2025, live animal/meat trade,  transport and storage)\n☐  Retail & consumption of products /ASF by humans (traders, retail butchers, mini-markets, stalls/open markets e.g access to markets & diet diversity #4958 - Nandi 2021, restaurants, hotels,  schools, institutions, households,  also human diet/health benefit or risk/ASF safety) \n☐  Recycling & co-products e.g. livestock manure, biogas (livestock manure to soil and crop, biogas from livestock manure, savings from co-products,  ASF food waste for animal consumption e.g. leftover meat consumed by pigs #6376 Danzetta 2020)\n☐  Not explicitly stated/ not relevant (only use if clearly not categorisable- contact the core team for advice if needed!)",
+      "source_explanation": "\nEDITED FIELD! \nThere are now more categories- please look carefully and ask the core team if you have any doubts\nMust be filled! \nNote that we are trying to capture the stage/s in the value chain where the review is focused, i.e. the stage/s which the collected data relates to. \nYou should not tick a box if there is only a mention/tangential link e.g. in the discussion/conclusion \nYou can select >1 \ne.g. a review that looked at how providing refrigeration- \"Processing and distribution\" improves the food safety of milk- \"Retail and consumption\"). ",
+      "scope": "eligible_LMIC_evidence",
+      "other_detail": false
+    },
+    {
+      "label": "Policy, finance & governance?",
+      "source_row": 22,
+      "mandatory": false,
+      "type": "multi",
+      "options": [
+        "Yes"
+      ],
+      "source_options": "☐  Yes, focus in on policy, finance & governance intervention/s within livestock system (e.g. #8365 - Zurba 2025 (Community engagement in nature-positive food systems programming and research in East and Southern Africa: a review)",
+      "source_explanation": "\nNEW!!\nSelect this only if the review is on policy, finance or governance interventions related to the Outcomes of interest e.g. policy related to food security/ nutrition, financial aid for livestock farmers, policies on disease management, governance regarding environmental impact of waste from livestock \n",
+      "scope": "eligible_LMIC_evidence",
+      "other_detail": false
+    },
+    {
+      "label": "LIVESTOCK ANIMALS",
+      "source_row": 23,
+      "mandatory": true,
+      "type": "multi",
+      "options": [
+        "Cattle",
+        "Small ruminant",
+        "Pigs",
+        "Poultry",
+        "Not explicitly stated/data not separated/not relevant",
+        "Other"
+      ],
+      "source_options": "☐ Cattle\n☐ Small ruminant (e.g. goat, sheep)\n☐ Pigs\n☐ Poultry\n☐ Not explicitly stated/data not separated/not relevant\n☐ Other ",
+      "source_explanation": " Must be filled! \nYou can select more than one\nIf “Other” is selected, please specify the species name in the box provided species, and separate by a semicolon (;) if multiple (e.g. camel; horse; rabbit). ",
+      "scope": "eligible_LMIC_evidence",
+      "other_detail": true
+    },
+    {
+      "label": "OUTCOME 1: FOOD SECURITY AND NUTRITION",
+      "source_row": 24,
+      "mandatory": false,
+      "type": "multi",
+      "options": [
+        "Availability, access, frequency, affordability of ASF",
+        "Consumer's nutritional adequacy, diet diversity, nutrition-related NCDs/ nutritional value of ASF",
+        "Food safety of ASF",
+        "Food (in)security score/ measurement related to ASF"
+      ],
+      "source_options": "☐ Availability, access, frequency, affordability of ASF (single scores/individual measures)\n☐ Consumer's nutritional adequacy, diet diversity, nutrition-related NCDs/ nutritional value of ASF  \n☐ Food safety of ASF\n☐ Food (in)security score/ measurement related to ASF (composite score, including e.g. ‘number of days without food’)",
+      "source_explanation": "You can select more than one\n\"Consumer's nutritional adequacy/ nutritional value of ASF \" includes \n- stunting, wasting and underweight (anthropometric indicators) \n- nutrition related NCD including obesity, diabetes and hypertension \n- diet diversity ",
+      "scope": "eligible_LMIC_evidence",
+      "other_detail": false
+    },
+    {
+      "label": "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH",
+      "source_row": 25,
+      "mandatory": false,
+      "type": "multi",
+      "options": [
+        "Income for livestock keepers and other value chain actors",
+        "Livestock or livestock system productivity/ efficiency",
+        "Job creation and employment",
+        "Participation of and benefits for women, youth",
+        "Participation of and benefits for other marginalized groups",
+        "Resilience, including assets/savings"
+      ],
+      "source_options": "☐ Income for livestock keepers and other value chain actors\n☐ Livestock or livestock system productivity/ efficiency\n☐ Job creation and employment\n☐ Participation of and benefits for women, youth, (e.g. women empowerment, youth participation, gender equity/inclusion)\n☐ Participation of and benefits for other marginalized groups, (e.g. pastoralist)\n☐ Resilience, including assets/savings (resilience composite indicator; or individual measures e.g. livestock explicitly described as an asset)",
+      "source_explanation": "You can select more than one",
+      "scope": "eligible_LMIC_evidence",
+      "other_detail": false
+    },
+    {
+      "label": "OUTCOME 3: ONE HEALTH (not including environmental health)",
+      "source_row": 26,
+      "mandatory": false,
+      "type": "multi",
+      "options": [
+        "Livestock AMR/antimicrobial use",
+        "Livestock health, disease and welfare",
+        "Human health (not related to nutrition)"
+      ],
+      "source_options": "☐ Livestock AMR/antimicrobial use\n☐ Livestock health, disease and welfare\n☐ Human health (not related to nutrition) including (not restricted to) AMR and zoonoses, also cancers",
+      "source_explanation": "You can select more than one\n\"Human health (not related to nutrition) including AMR and zoonoses\"- this includes other human health outcomes too, e.g. includes all cancers e.g. bowel cancer\nNote: we are extracting data for the suboutcome of environmental health within outcome 4, not outcome 3, to avoid dupication, as there is some cross-over between the two outcomes for this suboutcome.",
+      "scope": "eligible_LMIC_evidence",
+      "other_detail": false
+    },
+    {
+      "label": "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE",
+      "source_row": 27,
+      "mandatory": false,
+      "type": "multi",
+      "options": [
+        "Biodiversity-related impacts",
+        "Water (quality and quantity) related impacts",
+        "Air-related impacts",
+        "Land and soil (quality) related impacts",
+        "Impact of livestock on climate",
+        "Impact of climate change on livestock",
+        "Climate adaptation and resilience",
+        "Climate mitigation"
+      ],
+      "source_options": "☐ Biodiversity-related impacts\n☐ Water (quality and quantity) related impacts\n☐ Air-related impacts (e.g. pollution, quality)\n☐ Land and soil (quality) related impacts\n☐ Impact of livestock on climate (through GHG emissions e.g. enteric, manure)\n☐ Impact of climate change on livestock\n☐ Climate adaptation and resilience\n☐ Climate mitigation (reduction in GHG absolute emissions, emissions intensity, C sequestration e.g. SOC)",
+      "source_explanation": "You can select more than one",
+      "scope": "eligible_LMIC_evidence",
+      "other_detail": false
+    }
+  ],
+  "countries": [
+    {
+      "country": "Angola",
+      "iso3": "AGO",
+      "official_iso3": true,
+      "region": "Africa- Eastern & Southern",
+      "source_region": "Africa Eastern and Southern",
+      "source_row": 2
+    },
+    {
+      "country": "Botswana",
+      "iso3": "BWA",
+      "official_iso3": true,
+      "region": "Africa- Eastern & Southern",
+      "source_region": "Africa Eastern and Southern",
+      "source_row": 3
+    },
+    {
+      "country": "Burundi",
+      "iso3": "BDI",
+      "official_iso3": true,
+      "region": "Africa- Eastern & Southern",
+      "source_region": "Africa Eastern and Southern",
+      "source_row": 4
+    },
+    {
+      "country": "Comoros",
+      "iso3": "COM",
+      "official_iso3": true,
+      "region": "Africa- Eastern & Southern",
+      "source_region": "Africa Eastern and Southern",
+      "source_row": 5
+    },
+    {
+      "country": "Congo, Dem. Rep.",
+      "iso3": "COD",
+      "official_iso3": true,
+      "region": "Africa- Eastern & Southern",
+      "source_region": "Africa Eastern and Southern",
+      "source_row": 6
+    },
+    {
+      "country": "Eritrea",
+      "iso3": "ERI",
+      "official_iso3": true,
+      "region": "Africa- Eastern & Southern",
+      "source_region": "Africa Eastern and Southern",
+      "source_row": 7
+    },
+    {
+      "country": "Eswatini",
+      "iso3": "SWZ",
+      "official_iso3": true,
+      "region": "Africa- Eastern & Southern",
+      "source_region": "Africa Eastern and Southern",
+      "source_row": 8
+    },
+    {
+      "country": "Ethiopia",
+      "iso3": "ETH",
+      "official_iso3": true,
+      "region": "Africa- Eastern & Southern",
+      "source_region": "Africa Eastern and Southern",
+      "source_row": 9
+    },
+    {
+      "country": "Kenya",
+      "iso3": "KEN",
+      "official_iso3": true,
+      "region": "Africa- Eastern & Southern",
+      "source_region": "Africa Eastern and Southern",
+      "source_row": 10
+    },
+    {
+      "country": "Lesotho",
+      "iso3": "LSO",
+      "official_iso3": true,
+      "region": "Africa- Eastern & Southern",
+      "source_region": "Africa Eastern and Southern",
+      "source_row": 11
+    },
+    {
+      "country": "Madagascar",
+      "iso3": "MDG",
+      "official_iso3": true,
+      "region": "Africa- Eastern & Southern",
+      "source_region": "Africa Eastern and Southern",
+      "source_row": 12
+    },
+    {
+      "country": "Malawi",
+      "iso3": "MWI",
+      "official_iso3": true,
+      "region": "Africa- Eastern & Southern",
+      "source_region": "Africa Eastern and Southern",
+      "source_row": 13
+    },
+    {
+      "country": "Mauritius",
+      "iso3": "MUS",
+      "official_iso3": true,
+      "region": "Africa- Eastern & Southern",
+      "source_region": "Africa Eastern and Southern",
+      "source_row": 14
+    },
+    {
+      "country": "Mozambique",
+      "iso3": "MOZ",
+      "official_iso3": true,
+      "region": "Africa- Eastern & Southern",
+      "source_region": "Africa Eastern and Southern",
+      "source_row": 15
+    },
+    {
+      "country": "Namibia",
+      "iso3": "NAM",
+      "official_iso3": true,
+      "region": "Africa- Eastern & Southern",
+      "source_region": "Africa Eastern and Southern",
+      "source_row": 16
+    },
+    {
+      "country": "Rwanda",
+      "iso3": "RWA",
+      "official_iso3": true,
+      "region": "Africa- Eastern & Southern",
+      "source_region": "Africa Eastern and Southern",
+      "source_row": 17
+    },
+    {
+      "country": "São Tomé and Príncipe",
+      "iso3": "STP",
+      "official_iso3": true,
+      "region": "Africa- Eastern & Southern",
+      "source_region": "Africa Eastern and Southern",
+      "source_row": 18
+    },
+    {
+      "country": "Somalia, Fed. Rep.",
+      "iso3": "SOM",
+      "official_iso3": true,
+      "region": "Africa- Eastern & Southern",
+      "source_region": "Africa Eastern and Southern",
+      "source_row": 19
+    },
+    {
+      "country": "South Africa",
+      "iso3": "ZAF",
+      "official_iso3": true,
+      "region": "Africa- Eastern & Southern",
+      "source_region": "Africa Eastern and Southern",
+      "source_row": 20
+    },
+    {
+      "country": "South Sudan",
+      "iso3": "SSD",
+      "official_iso3": true,
+      "region": "Africa- Eastern & Southern",
+      "source_region": "Africa Eastern and Southern",
+      "source_row": 21
+    },
+    {
+      "country": "Sudan",
+      "iso3": "SDN",
+      "official_iso3": true,
+      "region": "Africa- Eastern & Southern",
+      "source_region": "Africa Eastern and Southern",
+      "source_row": 22
+    },
+    {
+      "country": "Tanzania",
+      "iso3": "TZA",
+      "official_iso3": true,
+      "region": "Africa- Eastern & Southern",
+      "source_region": "Africa Eastern and Southern",
+      "source_row": 23
+    },
+    {
+      "country": "Uganda",
+      "iso3": "UGA",
+      "official_iso3": true,
+      "region": "Africa- Eastern & Southern",
+      "source_region": "Africa Eastern and Southern",
+      "source_row": 24
+    },
+    {
+      "country": "Zambia",
+      "iso3": "ZMB",
+      "official_iso3": true,
+      "region": "Africa- Eastern & Southern",
+      "source_region": "Africa Eastern and Southern",
+      "source_row": 25
+    },
+    {
+      "country": "Zimbabwe",
+      "iso3": "ZWE",
+      "official_iso3": true,
+      "region": "Africa- Eastern & Southern",
+      "source_region": "Africa Eastern and Southern",
+      "source_row": 26
+    },
+    {
+      "country": "Benin",
+      "iso3": "BEN",
+      "official_iso3": true,
+      "region": "Africa- Western & Central",
+      "source_region": "Africa Western and Central",
+      "source_row": 27
+    },
+    {
+      "country": "Burkina Faso",
+      "iso3": "BFA",
+      "official_iso3": true,
+      "region": "Africa- Western & Central",
+      "source_region": "Africa Western and Central",
+      "source_row": 28
+    },
+    {
+      "country": "Cabo Verde",
+      "iso3": "CPV",
+      "official_iso3": true,
+      "region": "Africa- Western & Central",
+      "source_region": "Africa Western and Central",
+      "source_row": 29
+    },
+    {
+      "country": "Cameroon",
+      "iso3": "CMR",
+      "official_iso3": true,
+      "region": "Africa- Western & Central",
+      "source_region": "Africa Western and Central",
+      "source_row": 30
+    },
+    {
+      "country": "Central African Republic",
+      "iso3": "CAF",
+      "official_iso3": true,
+      "region": "Africa- Western & Central",
+      "source_region": "Africa Western and Central",
+      "source_row": 31
+    },
+    {
+      "country": "Chad",
+      "iso3": "TCD",
+      "official_iso3": true,
+      "region": "Africa- Western & Central",
+      "source_region": "Africa Western and Central",
+      "source_row": 32
+    },
+    {
+      "country": "Congo, Rep.",
+      "iso3": "COG",
+      "official_iso3": true,
+      "region": "Africa- Western & Central",
+      "source_region": "Africa Western and Central",
+      "source_row": 33
+    },
+    {
+      "country": "Côte d’Ivoire",
+      "iso3": "CIV",
+      "official_iso3": true,
+      "region": "Africa- Western & Central",
+      "source_region": "Africa Western and Central",
+      "source_row": 34
+    },
+    {
+      "country": "Equatorial Guinea",
+      "iso3": "GNQ",
+      "official_iso3": true,
+      "region": "Africa- Western & Central",
+      "source_region": "Africa Western and Central",
+      "source_row": 35
+    },
+    {
+      "country": "Gabon",
+      "iso3": "GAB",
+      "official_iso3": true,
+      "region": "Africa- Western & Central",
+      "source_region": "Africa Western and Central",
+      "source_row": 36
+    },
+    {
+      "country": "Gambia, The",
+      "iso3": "GMB",
+      "official_iso3": true,
+      "region": "Africa- Western & Central",
+      "source_region": "Africa Western and Central",
+      "source_row": 37
+    },
+    {
+      "country": "Ghana",
+      "iso3": "GHA",
+      "official_iso3": true,
+      "region": "Africa- Western & Central",
+      "source_region": "Africa Western and Central",
+      "source_row": 38
+    },
+    {
+      "country": "Guinea",
+      "iso3": "GIN",
+      "official_iso3": true,
+      "region": "Africa- Western & Central",
+      "source_region": "Africa Western and Central",
+      "source_row": 39
+    },
+    {
+      "country": "Guinea-Bissau",
+      "iso3": "GNB",
+      "official_iso3": true,
+      "region": "Africa- Western & Central",
+      "source_region": "Africa Western and Central",
+      "source_row": 40
+    },
+    {
+      "country": "Liberia",
+      "iso3": "LBR",
+      "official_iso3": true,
+      "region": "Africa- Western & Central",
+      "source_region": "Africa Western and Central",
+      "source_row": 41
+    },
+    {
+      "country": "Mali",
+      "iso3": "MLI",
+      "official_iso3": true,
+      "region": "Africa- Western & Central",
+      "source_region": "Africa Western and Central",
+      "source_row": 42
+    },
+    {
+      "country": "Mauritania",
+      "iso3": "MRT",
+      "official_iso3": true,
+      "region": "Africa- Western & Central",
+      "source_region": "Africa Western and Central",
+      "source_row": 43
+    },
+    {
+      "country": "Niger",
+      "iso3": "NER",
+      "official_iso3": true,
+      "region": "Africa- Western & Central",
+      "source_region": "Africa Western and Central",
+      "source_row": 44
+    },
+    {
+      "country": "Nigeria",
+      "iso3": "NGA",
+      "official_iso3": true,
+      "region": "Africa- Western & Central",
+      "source_region": "Africa Western and Central",
+      "source_row": 45
+    },
+    {
+      "country": "Senegal",
+      "iso3": "SEN",
+      "official_iso3": true,
+      "region": "Africa- Western & Central",
+      "source_region": "Africa Western and Central",
+      "source_row": 46
+    },
+    {
+      "country": "Sierra Leone",
+      "iso3": "SLE",
+      "official_iso3": true,
+      "region": "Africa- Western & Central",
+      "source_region": "Africa Western and Central",
+      "source_row": 47
+    },
+    {
+      "country": "Togo",
+      "iso3": "TGO",
+      "official_iso3": true,
+      "region": "Africa- Western & Central",
+      "source_region": "Africa Western and Central",
+      "source_row": 48
+    },
+    {
+      "country": "Cambodia",
+      "iso3": "KHM",
+      "official_iso3": true,
+      "region": "East Asia (including China), SE Asia & Pacific",
+      "source_region": "East Asia & Pacific (excluding high income)",
+      "source_row": 49
+    },
+    {
+      "country": "China",
+      "iso3": "CHN",
+      "official_iso3": true,
+      "region": "East Asia (including China), SE Asia & Pacific",
+      "source_region": "East Asia & Pacific (excluding high income)",
+      "source_row": 50
+    },
+    {
+      "country": "Fiji",
+      "iso3": "FJI",
+      "official_iso3": true,
+      "region": "East Asia (including China), SE Asia & Pacific",
+      "source_region": "East Asia & Pacific (excluding high income)",
+      "source_row": 51
+    },
+    {
+      "country": "Indonesia",
+      "iso3": "IDN",
+      "official_iso3": true,
+      "region": "East Asia (including China), SE Asia & Pacific",
+      "source_region": "East Asia & Pacific (excluding high income)",
+      "source_row": 52
+    },
+    {
+      "country": "Kiribati",
+      "iso3": "KIR",
+      "official_iso3": true,
+      "region": "East Asia (including China), SE Asia & Pacific",
+      "source_region": "East Asia & Pacific (excluding high income)",
+      "source_row": 53
+    },
+    {
+      "country": "Korea, Dem. People's Rep.",
+      "iso3": "PRK",
+      "official_iso3": true,
+      "region": "East Asia (including China), SE Asia & Pacific",
+      "source_region": "East Asia & Pacific (excluding high income)",
+      "source_row": 54
+    },
+    {
+      "country": "Lao PDR",
+      "iso3": "LAO",
+      "official_iso3": true,
+      "region": "East Asia (including China), SE Asia & Pacific",
+      "source_region": "East Asia & Pacific (excluding high income)",
+      "source_row": 55
+    },
+    {
+      "country": "Malaysia",
+      "iso3": "MYS",
+      "official_iso3": true,
+      "region": "East Asia (including China), SE Asia & Pacific",
+      "source_region": "East Asia & Pacific (excluding high income)",
+      "source_row": 56
+    },
+    {
+      "country": "Marshall Islands",
+      "iso3": "MHL",
+      "official_iso3": true,
+      "region": "East Asia (including China), SE Asia & Pacific",
+      "source_region": "East Asia & Pacific (excluding high income)",
+      "source_row": 57
+    },
+    {
+      "country": "Micronesia, Fed. Sts.",
+      "iso3": "FSM",
+      "official_iso3": true,
+      "region": "East Asia (including China), SE Asia & Pacific",
+      "source_region": "East Asia & Pacific (excluding high income)",
+      "source_row": 58
+    },
+    {
+      "country": "Mongolia",
+      "iso3": "MNG",
+      "official_iso3": true,
+      "region": "East Asia (including China), SE Asia & Pacific",
+      "source_region": "East Asia & Pacific (excluding high income)",
+      "source_row": 59
+    },
+    {
+      "country": "Myanmar",
+      "iso3": "MMR",
+      "official_iso3": true,
+      "region": "East Asia (including China), SE Asia & Pacific",
+      "source_region": "East Asia & Pacific (excluding high income)",
+      "source_row": 60
+    },
+    {
+      "country": "Papua New Guinea",
+      "iso3": "PNG",
+      "official_iso3": true,
+      "region": "East Asia (including China), SE Asia & Pacific",
+      "source_region": "East Asia & Pacific (excluding high income)",
+      "source_row": 61
+    },
+    {
+      "country": "Philippines",
+      "iso3": "PHL",
+      "official_iso3": true,
+      "region": "East Asia (including China), SE Asia & Pacific",
+      "source_region": "East Asia & Pacific (excluding high income)",
+      "source_row": 62
+    },
+    {
+      "country": "Samoa",
+      "iso3": "WSM",
+      "official_iso3": true,
+      "region": "East Asia (including China), SE Asia & Pacific",
+      "source_region": "East Asia & Pacific (excluding high income)",
+      "source_row": 63
+    },
+    {
+      "country": "Solomon Islands",
+      "iso3": "SLB",
+      "official_iso3": true,
+      "region": "East Asia (including China), SE Asia & Pacific",
+      "source_region": "East Asia & Pacific (excluding high income)",
+      "source_row": 64
+    },
+    {
+      "country": "Thailand",
+      "iso3": "THA",
+      "official_iso3": true,
+      "region": "East Asia (including China), SE Asia & Pacific",
+      "source_region": "East Asia & Pacific (excluding high income)",
+      "source_row": 65
+    },
+    {
+      "country": "Timor-Leste",
+      "iso3": "TLS",
+      "official_iso3": true,
+      "region": "East Asia (including China), SE Asia & Pacific",
+      "source_region": "East Asia & Pacific (excluding high income)",
+      "source_row": 66
+    },
+    {
+      "country": "Tonga",
+      "iso3": "TON",
+      "official_iso3": true,
+      "region": "East Asia (including China), SE Asia & Pacific",
+      "source_region": "East Asia & Pacific (excluding high income)",
+      "source_row": 67
+    },
+    {
+      "country": "Tuvalu",
+      "iso3": "TUV",
+      "official_iso3": true,
+      "region": "East Asia (including China), SE Asia & Pacific",
+      "source_region": "East Asia & Pacific (excluding high income)",
+      "source_row": 68
+    },
+    {
+      "country": "Vanuatu",
+      "iso3": "VUT",
+      "official_iso3": true,
+      "region": "East Asia (including China), SE Asia & Pacific",
+      "source_region": "East Asia & Pacific (excluding high income)",
+      "source_row": 69
+    },
+    {
+      "country": "Vietnam",
+      "iso3": "VNM",
+      "official_iso3": true,
+      "region": "East Asia (including China), SE Asia & Pacific",
+      "source_region": "East Asia & Pacific (excluding high income)",
+      "source_row": 70
+    },
+    {
+      "country": "Albania",
+      "iso3": "ALB",
+      "official_iso3": true,
+      "region": "Central Asia & Eastern Europe",
+      "source_region": "Europe & Central Asia (excluding high income)",
+      "source_row": 71
+    },
+    {
+      "country": "Armenia",
+      "iso3": "ARM",
+      "official_iso3": true,
+      "region": "Central Asia & Eastern Europe",
+      "source_region": "Europe & Central Asia (excluding high income)",
+      "source_row": 72
+    },
+    {
+      "country": "Azerbaijan",
+      "iso3": "AZE",
+      "official_iso3": true,
+      "region": "Central Asia & Eastern Europe",
+      "source_region": "Europe & Central Asia (excluding high income)",
+      "source_row": 73
+    },
+    {
+      "country": "Belarus",
+      "iso3": "BLR",
+      "official_iso3": true,
+      "region": "Central Asia & Eastern Europe",
+      "source_region": "Europe & Central Asia (excluding high income)",
+      "source_row": 74
+    },
+    {
+      "country": "Bosnia and Herzegovina",
+      "iso3": "BIH",
+      "official_iso3": true,
+      "region": "Central Asia & Eastern Europe",
+      "source_region": "Europe & Central Asia (excluding high income)",
+      "source_row": 75
+    },
+    {
+      "country": "Georgia",
+      "iso3": "GEO",
+      "official_iso3": true,
+      "region": "Central Asia & Eastern Europe",
+      "source_region": "Europe & Central Asia (excluding high income)",
+      "source_row": 76
+    },
+    {
+      "country": "Kazakhstan",
+      "iso3": "KAZ",
+      "official_iso3": true,
+      "region": "Central Asia & Eastern Europe",
+      "source_region": "Europe & Central Asia (excluding high income)",
+      "source_row": 77
+    },
+    {
+      "country": "Kosovo",
+      "iso3": "XKX",
+      "official_iso3": false,
+      "region": "Central Asia & Eastern Europe",
+      "source_region": "Europe & Central Asia (excluding high income)",
+      "source_row": 78
+    },
+    {
+      "country": "Kyrgyz Republic",
+      "iso3": "KGZ",
+      "official_iso3": true,
+      "region": "Central Asia & Eastern Europe",
+      "source_region": "Europe & Central Asia (excluding high income)",
+      "source_row": 79
+    },
+    {
+      "country": "Moldova",
+      "iso3": "MDA",
+      "official_iso3": true,
+      "region": "Central Asia & Eastern Europe",
+      "source_region": "Europe & Central Asia (excluding high income)",
+      "source_row": 80
+    },
+    {
+      "country": "Montenegro",
+      "iso3": "MNE",
+      "official_iso3": true,
+      "region": "Central Asia & Eastern Europe",
+      "source_region": "Europe & Central Asia (excluding high income)",
+      "source_row": 81
+    },
+    {
+      "country": "North Macedonia",
+      "iso3": "MKD",
+      "official_iso3": true,
+      "region": "Central Asia & Eastern Europe",
+      "source_region": "Europe & Central Asia (excluding high income)",
+      "source_row": 82
+    },
+    {
+      "country": "Serbia",
+      "iso3": "SRB",
+      "official_iso3": true,
+      "region": "Central Asia & Eastern Europe",
+      "source_region": "Europe & Central Asia (excluding high income)",
+      "source_row": 83
+    },
+    {
+      "country": "Tajikistan",
+      "iso3": "TJK",
+      "official_iso3": true,
+      "region": "Central Asia & Eastern Europe",
+      "source_region": "Europe & Central Asia (excluding high income)",
+      "source_row": 84
+    },
+    {
+      "country": "Türkiye",
+      "iso3": "TUR",
+      "official_iso3": true,
+      "region": "Central Asia & Eastern Europe",
+      "source_region": "Europe & Central Asia (excluding high income)",
+      "source_row": 85
+    },
+    {
+      "country": "Turkmenistan",
+      "iso3": "TKM",
+      "official_iso3": true,
+      "region": "Central Asia & Eastern Europe",
+      "source_region": "Europe & Central Asia (excluding high income)",
+      "source_row": 86
+    },
+    {
+      "country": "Ukraine",
+      "iso3": "UKR",
+      "official_iso3": true,
+      "region": "Central Asia & Eastern Europe",
+      "source_region": "Europe & Central Asia (excluding high income)",
+      "source_row": 87
+    },
+    {
+      "country": "Uzbekistan",
+      "iso3": "UZB",
+      "official_iso3": true,
+      "region": "Central Asia & Eastern Europe",
+      "source_region": "Europe & Central Asia (excluding high income)",
+      "source_row": 88
+    },
+    {
+      "country": "Argentina",
+      "iso3": "ARG",
+      "official_iso3": true,
+      "region": "Latin America & Caribbean",
+      "source_region": "Latin America & Caribbean (excluding high income)",
+      "source_row": 89
+    },
+    {
+      "country": "Belize",
+      "iso3": "BLZ",
+      "official_iso3": true,
+      "region": "Latin America & Caribbean",
+      "source_region": "Latin America & Caribbean (excluding high income)",
+      "source_row": 90
+    },
+    {
+      "country": "Bolivia",
+      "iso3": "BOL",
+      "official_iso3": true,
+      "region": "Latin America & Caribbean",
+      "source_region": "Latin America & Caribbean (excluding high income)",
+      "source_row": 91
+    },
+    {
+      "country": "Brazil",
+      "iso3": "BRA",
+      "official_iso3": true,
+      "region": "Latin America & Caribbean",
+      "source_region": "Latin America & Caribbean (excluding high income)",
+      "source_row": 92
+    },
+    {
+      "country": "Colombia",
+      "iso3": "COL",
+      "official_iso3": true,
+      "region": "Latin America & Caribbean",
+      "source_region": "Latin America & Caribbean (excluding high income)",
+      "source_row": 93
+    },
+    {
+      "country": "Cuba",
+      "iso3": "CUB",
+      "official_iso3": true,
+      "region": "Latin America & Caribbean",
+      "source_region": "Latin America & Caribbean (excluding high income)",
+      "source_row": 94
+    },
+    {
+      "country": "Dominica",
+      "iso3": "DMA",
+      "official_iso3": true,
+      "region": "Latin America & Caribbean",
+      "source_region": "Latin America & Caribbean (excluding high income)",
+      "source_row": 95
+    },
+    {
+      "country": "Dominican Republic",
+      "iso3": "DOM",
+      "official_iso3": true,
+      "region": "Latin America & Caribbean",
+      "source_region": "Latin America & Caribbean (excluding high income)",
+      "source_row": 96
+    },
+    {
+      "country": "Ecuador",
+      "iso3": "ECU",
+      "official_iso3": true,
+      "region": "Latin America & Caribbean",
+      "source_region": "Latin America & Caribbean (excluding high income)",
+      "source_row": 97
+    },
+    {
+      "country": "El Salvador",
+      "iso3": "SLV",
+      "official_iso3": true,
+      "region": "Latin America & Caribbean",
+      "source_region": "Latin America & Caribbean (excluding high income)",
+      "source_row": 98
+    },
+    {
+      "country": "Grenada",
+      "iso3": "GRD",
+      "official_iso3": true,
+      "region": "Latin America & Caribbean",
+      "source_region": "Latin America & Caribbean (excluding high income)",
+      "source_row": 99
+    },
+    {
+      "country": "Guatemala",
+      "iso3": "GTM",
+      "official_iso3": true,
+      "region": "Latin America & Caribbean",
+      "source_region": "Latin America & Caribbean (excluding high income)",
+      "source_row": 100
+    },
+    {
+      "country": "Haiti",
+      "iso3": "HTI",
+      "official_iso3": true,
+      "region": "Latin America & Caribbean",
+      "source_region": "Latin America & Caribbean (excluding high income)",
+      "source_row": 101
+    },
+    {
+      "country": "Honduras",
+      "iso3": "HND",
+      "official_iso3": true,
+      "region": "Latin America & Caribbean",
+      "source_region": "Latin America & Caribbean (excluding high income)",
+      "source_row": 102
+    },
+    {
+      "country": "Jamaica",
+      "iso3": "JAM",
+      "official_iso3": true,
+      "region": "Latin America & Caribbean",
+      "source_region": "Latin America & Caribbean (excluding high income)",
+      "source_row": 103
+    },
+    {
+      "country": "Mexico",
+      "iso3": "MEX",
+      "official_iso3": true,
+      "region": "Latin America & Caribbean",
+      "source_region": "Latin America & Caribbean (excluding high income)",
+      "source_row": 104
+    },
+    {
+      "country": "Nicaragua",
+      "iso3": "NIC",
+      "official_iso3": true,
+      "region": "Latin America & Caribbean",
+      "source_region": "Latin America & Caribbean (excluding high income)",
+      "source_row": 105
+    },
+    {
+      "country": "Paraguay",
+      "iso3": "PRY",
+      "official_iso3": true,
+      "region": "Latin America & Caribbean",
+      "source_region": "Latin America & Caribbean (excluding high income)",
+      "source_row": 106
+    },
+    {
+      "country": "Peru",
+      "iso3": "PER",
+      "official_iso3": true,
+      "region": "Latin America & Caribbean",
+      "source_region": "Latin America & Caribbean (excluding high income)",
+      "source_row": 107
+    },
+    {
+      "country": "St. Lucia",
+      "iso3": "LCA",
+      "official_iso3": true,
+      "region": "Latin America & Caribbean",
+      "source_region": "Latin America & Caribbean (excluding high income)",
+      "source_row": 108
+    },
+    {
+      "country": "St. Vincent and the Grenadines",
+      "iso3": "VCT",
+      "official_iso3": true,
+      "region": "Latin America & Caribbean",
+      "source_region": "Latin America & Caribbean (excluding high income)",
+      "source_row": 109
+    },
+    {
+      "country": "Suriname",
+      "iso3": "SUR",
+      "official_iso3": true,
+      "region": "Latin America & Caribbean",
+      "source_region": "Latin America & Caribbean (excluding high income)",
+      "source_row": 110
+    },
+    {
+      "country": "Venezuela",
+      "iso3": "VEN",
+      "official_iso3": true,
+      "region": "Latin America & Caribbean",
+      "source_region": "Latin America & Caribbean (excluding high income)",
+      "source_row": 111
+    },
+    {
+      "country": "Algeria",
+      "iso3": "DZA",
+      "official_iso3": true,
+      "region": "Middle East & North Africa",
+      "source_region": "Middle East & North Africa(excluding high income)",
+      "source_row": 112
+    },
+    {
+      "country": "Djibouti",
+      "iso3": "DJI",
+      "official_iso3": true,
+      "region": "Middle East & North Africa",
+      "source_region": "Middle East & North Africa(excluding high income)",
+      "source_row": 113
+    },
+    {
+      "country": "Egypt, Arab Rep.",
+      "iso3": "EGY",
+      "official_iso3": true,
+      "region": "Middle East & North Africa",
+      "source_region": "Middle East & North Africa(excluding high income)",
+      "source_row": 114
+    },
+    {
+      "country": "Iran, Islamic Rep.",
+      "iso3": "IRN",
+      "official_iso3": true,
+      "region": "Middle East & North Africa",
+      "source_region": "Middle East & North Africa(excluding high income)",
+      "source_row": 115
+    },
+    {
+      "country": "Iraq",
+      "iso3": "IRQ",
+      "official_iso3": true,
+      "region": "Middle East & North Africa",
+      "source_region": "Middle East & North Africa(excluding high income)",
+      "source_row": 116
+    },
+    {
+      "country": "Jordan",
+      "iso3": "JOR",
+      "official_iso3": true,
+      "region": "Middle East & North Africa",
+      "source_region": "Middle East & North Africa(excluding high income)",
+      "source_row": 117
+    },
+    {
+      "country": "Lebanon",
+      "iso3": "LBN",
+      "official_iso3": true,
+      "region": "Middle East & North Africa",
+      "source_region": "Middle East & North Africa(excluding high income)",
+      "source_row": 118
+    },
+    {
+      "country": "Libya",
+      "iso3": "LBY",
+      "official_iso3": true,
+      "region": "Middle East & North Africa",
+      "source_region": "Middle East & North Africa(excluding high income)",
+      "source_row": 119
+    },
+    {
+      "country": "Morocco",
+      "iso3": "MAR",
+      "official_iso3": true,
+      "region": "Middle East & North Africa",
+      "source_region": "Middle East & North Africa(excluding high income)",
+      "source_row": 120
+    },
+    {
+      "country": "Syrian Arab Republic",
+      "iso3": "SYR",
+      "official_iso3": true,
+      "region": "Middle East & North Africa",
+      "source_region": "Middle East & North Africa(excluding high income)",
+      "source_row": 121
+    },
+    {
+      "country": "Tunisia",
+      "iso3": "TUN",
+      "official_iso3": true,
+      "region": "Middle East & North Africa",
+      "source_region": "Middle East & North Africa(excluding high income)",
+      "source_row": 122
+    },
+    {
+      "country": "West Bank and Gaza",
+      "iso3": "PSE",
+      "official_iso3": true,
+      "region": "Middle East & North Africa",
+      "source_region": "Middle East & North Africa(excluding high income)",
+      "source_row": 123
+    },
+    {
+      "country": "Yemen, Rep.",
+      "iso3": "YEM",
+      "official_iso3": true,
+      "region": "Middle East & North Africa",
+      "source_region": "Middle East & North Africa(excluding high income)",
+      "source_row": 124
+    },
+    {
+      "country": "Afghanistan",
+      "iso3": "AFG",
+      "official_iso3": true,
+      "region": "South Asia (Afghanistan, Bangladesh, Bhutan, India, Maldives, Nepal, Pakistan & Sri Lanka)",
+      "source_region": "South Asia",
+      "source_row": 125
+    },
+    {
+      "country": "Bangladesh",
+      "iso3": "BGD",
+      "official_iso3": true,
+      "region": "South Asia (Afghanistan, Bangladesh, Bhutan, India, Maldives, Nepal, Pakistan & Sri Lanka)",
+      "source_region": "South Asia",
+      "source_row": 126
+    },
+    {
+      "country": "Bhutan",
+      "iso3": "BTN",
+      "official_iso3": true,
+      "region": "South Asia (Afghanistan, Bangladesh, Bhutan, India, Maldives, Nepal, Pakistan & Sri Lanka)",
+      "source_region": "South Asia",
+      "source_row": 127
+    },
+    {
+      "country": "India",
+      "iso3": "IND",
+      "official_iso3": true,
+      "region": "South Asia (Afghanistan, Bangladesh, Bhutan, India, Maldives, Nepal, Pakistan & Sri Lanka)",
+      "source_region": "South Asia",
+      "source_row": 128
+    },
+    {
+      "country": "Maldives",
+      "iso3": "MDV",
+      "official_iso3": true,
+      "region": "South Asia (Afghanistan, Bangladesh, Bhutan, India, Maldives, Nepal, Pakistan & Sri Lanka)",
+      "source_region": "South Asia",
+      "source_row": 129
+    },
+    {
+      "country": "Nepal",
+      "iso3": "NPL",
+      "official_iso3": true,
+      "region": "South Asia (Afghanistan, Bangladesh, Bhutan, India, Maldives, Nepal, Pakistan & Sri Lanka)",
+      "source_region": "South Asia",
+      "source_row": 130
+    },
+    {
+      "country": "Pakistan",
+      "iso3": "PAK",
+      "official_iso3": true,
+      "region": "South Asia (Afghanistan, Bangladesh, Bhutan, India, Maldives, Nepal, Pakistan & Sri Lanka)",
+      "source_region": "South Asia",
+      "source_row": 131
+    },
+    {
+      "country": "Sri Lanka",
+      "iso3": "LKA",
+      "official_iso3": true,
+      "region": "South Asia (Afghanistan, Bangladesh, Bhutan, India, Maldives, Nepal, Pakistan & Sri Lanka)",
+      "source_region": "South Asia",
+      "source_row": 132
+    }
+  ],
+  "excluded_source_rows": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    17,
+    28,
+    29
+  ],
+  "notes": [
+    "Source row 15 contains a section heading plus variable label; only the variable label is used.",
+    "Codebook-specific category spelling and wording retained, including ECONONIC.",
+    "NR means not reported or not determinable from available documents; [] means no selected category, including non-applicable checkbox domains, not proof of absence.",
+    "All model response field keys are present for structured output. Mandatory fields require a code or NR with explanation if unavailable. Optional fields are not required to contain a substantive selection.",
+    "XKX is a project convention, not an officially assigned ISO 3166-1 alpha-3 code."
+  ],
+  "canonical_category_note": "Concise labels are output values; original source_options and source_explanation are retained only for provenance, not model input."
+}
