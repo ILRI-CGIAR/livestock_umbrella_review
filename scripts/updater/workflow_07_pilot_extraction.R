@@ -24,9 +24,55 @@ record <- tryCatch(resp_body_json(req_perform(zreq("https://zenodo.org/api/recor
 if(is.null(record) || !length(record$files)) record <- tryCatch(resp_body_json(req_perform(zreq("https://zenodo.org/api/deposit/depositions/24890856")),simplifyVector=FALSE),error=function(e) NULL)
 stopifnot(!is.null(record),length(record$files)>0)
 files <- record$files
-name_of <- function(f) if(!is.null(f$key)) f$key else f$filename
+if(!is.null(files$entries)) files <- files$entries
+name_of <- function(f) {
+ if(!is.null(f$key)) return(f$key)
+ if(!is.null(f$filename)) return(f$filename)
+ ""
+}
 file_names <- vapply(files,name_of,character(1))
-stopifnot(all(manifest$filename %in% file_names))
+if(any(!nzchar(file_names))) {
+ if(!is.null(names(files)) && all(nzchar(names(files)))) file_names <- names(files)
+}
+stopifnot(length(files)>0L,all(nzchar(file_names)))
+# Match verified bytes, not filenames. Download only files listed by this deposit.
+# Handle ZIP archives without exposing their contents or names in public logs.
+pool <- file.path("w07_inputs","pool")
+dir.create(pool,showWarnings=FALSE)
+candidates <- character()
+for(j in seq_along(files)) {
+ f <- files[[j]]
+ url <- f$links$content
+ if(is.null(url)) url <- f$links$download
+ if(is.null(url)) url <- paste0("https://zenodo.org/api/records/24890856/files/",URLencode(file_names[j],reserved=TRUE),"/content")
+ dest <- file.path(pool,sprintf("deposit_%03d",j))
+ ok <- tryCatch({req_perform(zreq(url),path=dest);TRUE},error=function(e) FALSE)
+ if(!ok && !is.null(f$links$self)) ok <- tryCatch({req_perform(zreq(f$links$self),path=dest);TRUE},error=function(e) FALSE)
+ if(!ok) stop("Deposit file download failed at index ",j,call.=FALSE)
+ magic <- readBin(dest,"raw",n=5L)
+ if(length(magic)>=4L && identical(magic[1:4],as.raw(c(80,75,3,4)))) {
+   entries <- unzip(dest,list=TRUE)
+   # Extract each entry into its own controlled filename via unz, not archive paths.
+   for(k in seq_len(nrow(entries))) {
+     if(entries$Length[k]==0) next
+     target <- file.path(pool,sprintf("deposit_%03d_entry_%04d",j,k))
+     con <- unz(dest,entries$Name[k],open="rb")
+     out <- file(target,open="wb")
+     repeat {
+       buf <- readBin(con,"raw",n=65536L)
+       if(!length(buf)) break
+       writeBin(buf,out)
+     }
+     close(con);close(out)
+     candidates <- c(candidates,target)
+   }
+ } else candidates <- c(candidates,dest)
+}
+hashes <- vapply(candidates,sha,character(1))
+matches <- match(manifest$sha256,hashes)
+write.csv(data.frame(pilot_id=manifest$pilot_id,checksum_matched=!is.na(matches)),"w07_diagnostics/deposit_match.csv",row.names=FALSE)
+cat("Verified manifest hashes:",sum(!is.na(matches)),"of 10; deposit objects:",length(files),"\n")
+stopifnot(all(!is.na(matches)))
 bodies <- vector("list",10)
 pre <- manifest[,c("pilot_id","pages","sha256")]
 pre$extracted_pages <- NA_integer_
@@ -35,15 +81,8 @@ pre$max_cost_usd <- NA_real_
 api <- function(path) request(paste0("https://api.openai.com",path)) |> req_auth_bearer_token(key) |> req_timeout(600)
 maxout <- 16000L
 for(i in seq_len(10)) {
- f <- files[[match(manifest$filename[i],file_names)]]
- url <- f$links$content
- if(is.null(url)) url <- f$links$download
- if(is.null(url)) url <- f$links$self
- if(is.null(url)) url <- paste0("https://zenodo.org/api/records/24890856/files/",URLencode(manifest$filename[i],reserved=TRUE),"/content")
  dest <- file.path("w07_inputs",paste0(manifest$pilot_id[i],".pdf"))
- # Do not log download URLs or document contents.
- tryCatch(req_perform(zreq(url),path=dest),error=function(e) stop("Authenticated PDF download failed for ",manifest$pilot_id[i],call.=FALSE))
- stopifnot(identical(sha(dest),manifest$sha256[i]))
+ stopifnot(file.copy(candidates[matches[i]],dest,overwrite=FALSE),identical(sha(dest),manifest$sha256[i]))
  pages <- pdf_text(dest)
  stopifnot(length(pages)==manifest$pages[i],all(nchar(trimws(pages))>0))
  pre$extracted_pages[i] <- length(pages)
