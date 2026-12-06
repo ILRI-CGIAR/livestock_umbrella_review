@@ -1,4 +1,5 @@
 name: W07 pilot validation (no inference)
+# Retry with the proven authenticated deposit fallback.
 on:
   push:
     branches: [main]
