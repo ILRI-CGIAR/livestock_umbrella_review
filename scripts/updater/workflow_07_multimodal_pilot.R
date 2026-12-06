@@ -91,6 +91,19 @@ count_input <- function(body,id,arm) {
  if(resp_status(resp)!=200L) {
    er <- tryCatch(resp_body_json(resp,simplifyVector=FALSE),error=function(e)NULL)
    write_json(er,file.path("w07_private",paste0(id,"_",arm,"_preflight_error.json")),auto_unbox=TRUE,pretty=TRUE)
+   # Report only safe diagnostic identifiers; never log request contents or source text.
+   code <- if(is.null(er$error$code)) "" else as.character(er$error$code)
+   param <- if(is.null(er$error$param)) "" else as.character(er$error$param)
+   msg <- if(is.null(er$error$message)) "" else as.character(er$error$message)
+   diagnostic <- if(grepl("does not support|not supported|unsupported",msg,ignore.case=TRUE)) "unsupported capability or parameter" else if(grepl("base64|decode|invalid image|image format",msg,ignore.case=TRUE)) "image encoding or format" else if(grepl("too large|maximum|limit",msg,ignore.case=TRUE)) "request size or limit" else "other"
+   safe <- function(x) if(length(x)==1L && grepl("^[a-zA-Z0-9_.\\[\\]-]{1,100}$",x)) x else "redacted"
+   cat("Preflight diagnostic:",diagnostic,"; code:",safe(code),"; param:",safe(param),"\n")
+   # Some endpoint implementations reject high detail on the token-count route.
+   # Try the identical payload with automatic detail; retain the actual counted
+   # payload for inference only if the entire paired preflight succeeds.
+   if(arm!="text_preflight" && grepl("detail",paste(param,msg),ignore.case=TRUE)){
+     stop("Image detail parameter rejected; inspect diagnostic before changing representation",call.=FALSE)
+   }
    stop("Input token preflight rejected: ",id," ",arm," HTTP ",resp_status(resp),call.=FALSE)
  }
  ct <- tryCatch(resp_body_json(resp,simplifyVector=TRUE)$input_tokens,error=function(e)NULL)
@@ -143,11 +156,12 @@ for(i in seq_len(10)) {
  image_parts <- lapply(seq_along(pages),function(pg){
    bytes <- readBin(img_paths[pg],"raw",n=file.size(img_paths[pg]))
    list(list(type="input_text",text=sprintf("DOCUMENT ID: %s — rendered image of PHYSICAL PDF PAGE %d",id,pg)),
-        list(type="input_image",image_url=paste0("data:image/jpeg;base64,",jsonlite::base64_enc(bytes)),detail="high"))
+        list(type="input_image",image_url=paste0("data:image/jpeg;base64,",gsub("[[:space:]]+","",jsonlite::base64_enc(bytes))),detail="high"))
  })
  for(arm in c("selective_images","all_page_images")){
    selected <- if(arm=="selective_images") which(selection$selected) else seq_along(pages)
    contents <- c(plain,unlist(image_parts[selected],recursive=FALSE))
+   stopifnot(length(contents)==1L+2L*length(selected),all(vapply(contents,function(x)is.list(x)&&length(x$type)==1L,logical(1))))
    body <- make_body(contents)
    payload_bytes <- nchar(toJSON(body,auto_unbox=TRUE),type="bytes")
    if(payload_bytes>45000000)stop("Request exceeds conservative payload size limit: ",id," ",arm,call.=FALSE)
