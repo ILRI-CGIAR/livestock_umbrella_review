@@ -1,0 +1,59 @@
+name: W07 multimodal extraction pilot
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/workflow_07_multimodal_pilot.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: livestock-w07-pilot
+  cancel-in-progress: false
+jobs:
+  multimodal:
+    runs-on: ubuntu-latest
+    env:
+      ZENODO_ACCESS_TOKEN: ${{ secrets.ZENODO_ACCESS_TOKEN }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: W07-pilot-47657174432-1
+          run-id: 47657174432
+          github-token: ${{ github.token }}
+          path: prior_archive
+      - name: Verify immutable baseline archive and cost ledger
+        run: |
+          set -euo pipefail
+          (cd prior_archive && sha256sum -c SHA256SUMS)
+          test -s prior_archive/cost_ledger.csv
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - name: Install PDF dependencies
+        run: sudo apt-get update && sudo apt-get install -y libpoppler-cpp-dev poppler-utils
+      - name: Install R dependencies
+        run: Rscript -e 'install.packages(c("httr2","jsonlite","digest","pdftools"))'
+      - name: Execute paired multimodal pilot
+        run: |
+          mkdir -p w07_diagnostics w07_private
+          set -o pipefail
+          Rscript -e 'invisible(parse(file="scripts/updater/workflow_07_multimodal_pilot.R"))'
+          Rscript scripts/updater/workflow_07_multimodal_pilot.R 2>&1 | tee w07_diagnostics/run.log
+      - name: Encrypt restricted outputs
+        if: ${{ always() }}
+        run: |
+          set -euo pipefail
+          mkdir -p w07_private w07_diagnostics
+          if [ -n "$(ls -A w07_private)" ]; then
+            tar -czf - -C w07_private . | openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -out w07_diagnostics/extractions.tar.gz.enc
+            (cd w07_diagnostics && sha256sum extractions.tar.gz.enc > SHA256SUMS)
+          fi
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: W07-multimodal-${{ github.run_id }}-${{ github.run_attempt }}
+          path: w07_diagnostics/
+          retention-days: 90
+          if-no-files-found: error
