@@ -1,4 +1,5 @@
 name: W07 ten-PDF pilot extraction
+# Recovery of run 47656996638: zero inference requests; verified checksum matching.
 on:
   push:
     branches: [main]
