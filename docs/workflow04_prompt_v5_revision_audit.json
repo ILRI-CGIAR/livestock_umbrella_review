@@ -1,0 +1,78 @@
+{
+  "source_prompt": "user_input/workflow04_screening_prompt_v4.txt",
+  "source_commit": "1205fa79d6c4683672a0a4a0da52aa4b479df35d",
+  "version": "v5",
+  "country_source": "Appendix C WorldBank2024_LMIC_list.xlsx, sheet WorldBank2024 LMIC list, 131 data rows, Türkiye row 120 TUR; directly reopened original file 2026-12-06",
+  "country_list_unchanged": true,
+  "changes": [
+    {
+      "before": "This is a fixed geographical eligibility list based on the World Bank classification selected for this review. Do not substitute another income classification or modify this list according to the publication year or subsequent changes in national income status.",
+      "after": "This is the fixed, review-specific geographical eligibility list established for this umbrella review. Do not substitute alternative country classifications or modify this list according to publication year, national income status or external sources."
+    },
+    {
+      "before": "- Horses, donkeys and mules used for agricultural production or draft transport.",
+      "after": "- Horses, donkeys and mules used for agricultural production or draft transport, or where their purpose is unclear."
+    },
+    {
+      "before": "General equine veterinary research is ineligible unless it concerns horses or other equids used for agricultural production or draft transport. Reviews concerning recreational or sporting horses are ineligible.",
+      "after": "General equine research, including veterinary research, is potentially eligible where the purpose for which the animals are kept is unclear. An explicit reference to livestock, agricultural production or draft transport is not required. Exclude reviews explicitly restricted to recreational, sporting, racing or other non-agricultural equids."
+    },
+    {
+      "before": "- General equine veterinary research unrelated to agricultural production or draft transport.",
+      "after": "- Equine research explicitly restricted to animals kept for non-agricultural purposes, including racing and sport; do not exclude where their purpose is unclear."
+    },
+    {
+      "before": "- Plant-only agricultural systems without a credible livestock connection.",
+      "after": "- Explicitly plant-only agricultural systems without a credible livestock connection."
+    },
+    {
+      "before": "Apply the specific One Health interpretation below to disease-related evidence.",
+      "after": "Apply the specific equine and One Health interpretations to research concerning equids and disease-related evidence."
+    },
+    {
+      "before": "Broader dietary reviews are potentially eligible where eligible livestock commodities are identified as an exposure or comparator within the scope of the evidence being reviewed, even when these commodities represent only one of several foods, food groups, dietary patterns or nutritional exposures examined.",
+      "after": "Adopt an inclusive approach to broader dietary reviews involving animal-source foods (ASFs). Retain reviews where the bibliographic information indicates that eligible ASFs may be represented among the foods, food groups, dietary patterns or nutritional exposures examined, even where individual ASF exposures or comparators are not separately identified."
+    },
+    {
+      "before": "Exclude general nutrition, dietary or food system reviews without an identifiable eligible livestock commodity or other livestock-related phenomenon within the scope of the synthesis.",
+      "after": "Exclude general nutrition, dietary or food system reviews without an identifiable eligible livestock-related phenomenon or indication that eligible ASFs may be represented. Do not exclude otherwise potentially eligible dietary reviews merely because ASF-specific findings are not reported."
+    },
+    {
+      "before": "Product quality is not independently an eligible outcome. Reviews of product characteristics are eligible where they explicitly concern nutrient quality, consumability, food safety or significant adverse health, nutritional or economic consequences. Do not infer such consequences solely from sensory, physicochemical or consumer preference measurements.",
+      "after": "Reviews of quality attributes of eligible animal-source foods are potentially eligible, including sensory characteristics, mouthfeel, palatability, physicochemical properties and consumer preferences, recognising their potential relevance to income and market value under Outcome 2. An explicit economic, nutritional or health consequence need not be reported."
+    },
+    {
+      "before": "- Market participation and value addition.",
+      "after": "- Market participation and value addition.\n- Quality attributes of eligible livestock commodities, including sensory characteristics, mouthfeel, palatability and consumer preferences, where these may contribute to market value or income potential."
+    },
+    {
+      "before": "Eligible populations include livestock keepers, input and service suppliers, producers, processors, transporters, traders and retailers.",
+      "after": "Eligible populations include livestock keepers, input and service suppliers, producers, processors, transporters, traders and retailers. Outcomes within the eligible domains among livestock-keeping populations are potentially eligible without requiring a direct causal relationship between livestock keeping and the outcome."
+    },
+    {
+      "before": "Evidence syntheses concerning livestock genomics, genetics, physiology, reproduction or other biological processes are potentially eligible where they address an identifiable applied outcome, such as production, productivity, health, welfare, breeding or adaptation, relevant to livestock systems in LMICs. Fundamental biological research without such an applied connection is ineligible even where the species studied are livestock. Apply the geographical criteria independently; absence of geographical information is not grounds for exclusion.",
+      "after": "Evidence syntheses concerning livestock genomics, genetics, physiology, reproduction or other biological processes are potentially eligible where they address an identifiable applied outcome, such as production, productivity, health, welfare, breeding or adaptation, relevant to livestock systems in LMICs. Genomics concerning livestock breeding or production is potentially eligible under Outcome 2, and genomics addressing livestock health or other eligible One Health outcomes is potentially eligible under Outcome 3. Exclude genomics exclusively concerning laboratory-based animals and fundamental genomics without an eligible applied outcome. Laboratory techniques applied to samples or data originating from livestock animals do not themselves establish laboratory-based animal research. Apply the geographical criteria independently; absence of geographical information is not grounds for exclusion."
+    },
+    {
+      "before": "Reviews of pathogens, infectious diseases, disease vectors, antimicrobial resistance and environmental contamination are potentially eligible where the bibliographic information identifies a livestock-related population, host, reservoir, commodity, exposure or transmission pathway, or explicitly frames the research in a zoonotic or One Health context in which livestock may be represented. An established scientific association between a pathogen and livestock is not sufficient on its own.",
+      "after": "Reviews of pathogens, infectious diseases, disease vectors, antimicrobial resistance and environmental contamination are potentially eligible where the bibliographic information identifies a livestock-related population, host, reservoir, commodity, exposure or transmission pathway. For zoonotic pathogens, references to animal hosts or livestock are sufficient where livestock evidence may be represented; explicit livestock species or livestock transmission pathways are not required. An explicit zoonotic or One Health framing supports potential eligibility where the scope includes animal hosts and livestock evidence may be represented. An established scientific association between a pathogen and livestock is not sufficient on its own."
+    },
+    {
+      "before": "An explicit zoonotic or One Health framing may establish potential livestock relevance where livestock evidence could be represented in the review; a passing mention of these terms outside the scope of the synthesis does not. Other eligibility criteria must still be satisfied.",
+      "after": "An explicit zoonotic or One Health framing together with references to animals or livestock may establish potential livestock relevance where livestock evidence could be represented in the review; a passing mention of these terms outside the scope of the synthesis does not. Other eligibility criteria must still be satisfied."
+    },
+    {
+      "before": "Demonstration of realised environmental or economic benefits is not required for these circularity and bioeconomy outcomes.",
+      "after": "Demonstration of realised environmental or economic benefits is not required for these circularity and bioeconomy outcomes. Err on the side of inclusion where the material or process may credibly involve livestock-derived waste or co-products, and resolve uncertainty about its origin or use at full-text assessment."
+    },
+    {
+      "before": "- Reviews exclusively concerning in vitro animal biology or laboratory-based animal research not involving whole animals. This exclusion does not apply to otherwise eligible evidence syntheses of the management, recycling or utilisation of livestock waste and co-products.",
+      "after": "- Reviews exclusively concerning in vitro animal biology or laboratory-based animal research not involving whole animals, including genomics of laboratory-based animals. Laboratory techniques applied to samples or data from eligible livestock populations do not themselves establish ineligibility. This exclusion does not apply to otherwise eligible evidence syntheses of livestock-derived food quality, pathogen detection, or the management, recycling or utilisation of livestock waste and co-products."
+    },
+    {
+      "before": "Use conceptual knowledge to recognise the livestock relationships and outcomes indicated by the bibliographic information, applying the specific boundaries above. Do not infer that a general agricultural, environmental or health topic includes livestock solely because it could be applicable to livestock.",
+      "after": "Use conceptual knowledge to recognise the livestock relationships and outcomes indicated by the bibliographic information, applying the specific boundaries above, including the precautionary interpretations for equine research, zoonotic pathogens, dietary animal-source foods and circularity. Do not infer that a general agricultural, environmental or health topic includes livestock solely because it could be applicable to livestock."
+    }
+  ],
+  "screening_authorised": false
+}
