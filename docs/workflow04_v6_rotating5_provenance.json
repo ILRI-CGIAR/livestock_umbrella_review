@@ -1,0 +1,12 @@
+{
+  "authorisation": "Additional 500 from existing development reserve",
+  "sample_seed": 20261208,
+  "source_artifact": 15924879166,
+  "source_run": 47501740617,
+  "prior_fixed_run": 47633394937,
+  "base_workflow_commit": "80728a17a54b34c98cc8b76bbeadbbb022cf096f",
+  "base_script": "scripts/updater/workflow_04_prompt_v6_standard.R",
+  "unchanged_prompt": "user_input/workflow04_screening_prompt_v6.txt",
+  "allocation": "Preserve original allocation; append rotating_5 via stratified selection of 500 from development_reserve; no overlap; 1163 reserve remaining",
+  "budget": "Reconcile completed V6 fixed ledger before any paid requests; retain prior reservations; same concurrency group"
+}
