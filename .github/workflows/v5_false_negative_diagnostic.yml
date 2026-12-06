@@ -1,0 +1,44 @@
+name: W04 V5 false negative analysis (no inference)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v5_false_negative_diagnostic.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    env:
+      ZENODO_ACCESS_TOKEN: ${{ secrets.ZENODO_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - name: Install dependency
+        run: Rscript -e 'install.packages("jsonlite")'
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V5-standard-47623520905-1
+          run-id: 47623520905
+          github-token: ${{ github.token }}
+          path: archived
+      - name: Verify and recover prior outputs
+        run: |
+          (cd archived && sha256sum -c SHA256SUMS)
+          mkdir -p recovered diagnostics
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in archived/screening-data.tar.gz.enc | tar -xzf - -C recovered
+      - name: Extract de-identified false negative diagnostics
+        run: |
+          set -o pipefail
+          Rscript scripts/diagnostics/v5_false_negative_diagnostic.R 2>&1 | tee diagnostics/run.log
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: V5-false-negative-diagnostics-${{ github.run_id }}
+          path: diagnostics/
+          retention-days: 90
+          if-no-files-found: error
