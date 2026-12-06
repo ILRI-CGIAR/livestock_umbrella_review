@@ -1,0 +1,14 @@
+{
+  "source_run": 47623520905,
+  "failed_run": 47632773246,
+  "failed_attempts": [
+    1,
+    2
+  ],
+  "reason": "HTTP 504 on source deposit metadata retrieval; no screening submitted",
+  "change": "Reuse SHA256-verified V5 exact archived fixed record requests, reference decisions and allocation. Compare both archived votes and every new request body except system prompt before paid inference. Zenodo draft unavailable is deferred; mandatory artifact retains all outputs.",
+  "prompt_unchanged": true,
+  "model_unchanged": true,
+  "sample_unchanged": true,
+  "budget_unchanged": true
+}

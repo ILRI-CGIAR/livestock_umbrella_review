@@ -1,4 +1,4 @@
-name: W04 V6 Luna fixed-sample adherence test
+name: W04 V6 Luna fixed-sample adherence test (archived inputs)
 on:
   workflow_dispatch:
   push:
