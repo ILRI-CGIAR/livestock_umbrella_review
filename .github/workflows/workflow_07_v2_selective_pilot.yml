@@ -1,5 +1,5 @@
 name: W07 V2 selective multimodal pilot (20 PDFs)
-# Push starts a zero-inference preflight. Paid runs require an explicitly approved budget.
+# Ordinary pushes start preflight only. The single approved triggering commit enables USD 0.24; subsequent pushes default to zero.
 on:
   push:
     branches: [main]
@@ -23,7 +23,7 @@ jobs:
     env:
       ZENODO_ACCESS_TOKEN: ${{ secrets.ZENODO_ACCESS_TOKEN }}
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-      W07_V2_APPROVED_BUDGET_USD: ${{ inputs.approved_budget_usd || '0' }}
+      W07_V2_APPROVED_BUDGET_USD: ${{ github.event_name == 'push' && github.event.head_commit.message == 'Execute approved W07 V2 twenty-document pilot USD 0.24' && '0.24' || inputs.approved_budget_usd || '0' }}
     steps:
       - uses: actions/checkout@v4
       - uses: r-lib/actions/setup-r@v2
