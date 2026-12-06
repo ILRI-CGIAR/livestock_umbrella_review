@@ -18,6 +18,10 @@ jobs:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
     steps:
       - uses: actions/checkout@v4
+      - name: Initialise diagnostics
+        run: |
+          mkdir -p diagnostics
+          echo "V6 rotating sample run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT" > diagnostics/run_identity.txt
       - uses: r-lib/actions/setup-r@v2
         with:
           use-public-rspm: true
@@ -117,7 +121,11 @@ jobs:
           mkdir -p inputs
           set -o pipefail
           openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in enrichment_archive/enrichment-data.tar.gz.enc | tar -xzf - -C inputs
+          # W02 writes the manifest to diagnostics, outside the encrypted tar.
+          test -s enrichment_archive/output_manifest.csv
+          cp enrichment_archive/output_manifest.csv inputs/output_manifest.csv
           test -s inputs/output_manifest.csv
+          echo "PASS: W02 manifest restored from its original diagnostics location"
       - uses: actions/download-artifact@v4
         with:
           name: W04-V6-standard-47633394937-1
