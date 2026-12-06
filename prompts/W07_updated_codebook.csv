@@ -1,0 +1,238 @@
+index,field,mandatory,response_type,scope,permitted_values,codebook_instructions,implementation_notes,source_row
+0,workID,Yes (pipeline),identifier,administrative,,,Existing corpus identifier; assigned programmatically; not extracted by model.,
+1,Source Type,Yes,single,review_wide,"Journal
+Report (e.g. Govt, NGO, Commercial)
+Book/book chapter
+Dissertation/thesis
+Conference abstract/proceeding
+Other","Single choice-must be filled!
+
+ “Other” is selected, please specify the source type in the box provided","Each substantive answer requires its own explicitly linked supporting quotation(s), document identifier and PDF page; section/table if available. NR if not reported, subject to explicit codebook fallback. No invented quotation for missing-information fallback.",9.0
+2,Review type,Yes,single,review_wide,"Aggregative e.g. systematic review of study findings, meta-analysis
+Configurative e.g. evidence map, scoping review, qualitative systematic reviews (often), realist reviews
+Umbrella review- (review of reviews- can be aggregative or configurative)","Single choice- must be filled!
+
+Aggregative= synthesises findings of studies (most reviews will be these)
+
+Configurative= maps the evidence base OR investigates the how and why of a question/intervention/problem. The focus is on understanding a topic- either by using the individual studies to map the evidence and understanding the characteristics of the evidence base, OR by using the individual studies to understand better the concepts around the topic- the how and why of it.(qualitative reviews are often configurative). Realist reviews investigate why homogeneity exists between studies findings and therefore are generally configurative.","Each substantive answer requires its own explicitly linked supporting quotation(s), document identifier and PDF page; section/table if available. NR if not reported, subject to explicit codebook fallback. No invented quotation for missing-information fallback.",10.0
+3,Systematic review validity,No,multi,review_wide,"Protocol registered or in a repository (e.g PROSPERO, OSF, journal) or available as a separate Protocol document
+Does the aggregative review/ aggregative umbrella review assess study validity (each study assessed against a stated list of criteria or authors used an existing critical appraisal/validity tool).","Leave blank if not present
+
+Only answer the 2nd question if review is aggregative ( e.g. systematic review of study findings, meta-analysis)","Each substantive answer requires its own explicitly linked supporting quotation(s), document identifier and PDF page; section/table if available. NR if not reported, subject to explicit codebook fallback. No invented quotation for missing-information fallback.",11.0
+4,Author-stated objective of review,Yes,text,review_wide,,"Must be filled!
+Copy/Paste the relevant text from the records. This should be one sentence max.","Each substantive answer requires its own explicitly linked supporting quotation(s), document identifier and PDF page; section/table if available. NR if not reported, subject to explicit codebook fallback. No invented quotation for missing-information fallback.",12.0
+5,Earliest eligible study publication year,Yes,year,review_wide,,"Must be filled!- Code with ""NR"" if information not provided
+Provide the earliest eligible year of publication included in the review. This is usually in the search methods (date limits of search). Only four digit  (e.g., 2012), dont put day/month, leave blank if not reported","Each substantive answer requires its own explicitly linked supporting quotation(s), document identifier and PDF page; section/table if available. NR if not reported, subject to explicit codebook fallback. No invented quotation for missing-information fallback.",13.0
+6,Latest eligible study publication year,Yes,year,review_wide,,"Must be filled!- Code with ""NR"" if information not provided
+Provide the latest eligible year of publication included in the review. This is usually in the search methods (date limits of search). Only four digit  (e.g., 2024), dont put day/month","Each substantive answer requires its own explicitly linked supporting quotation(s), document identifier and PDF page; section/table if available. NR if not reported, subject to explicit codebook fallback. No invented quotation for missing-information fallback.",14.0
+7,REGIONS (see separate country list),Yes,multi,eligible_LMIC_evidence,"Middle East & North Africa
+Africa- Eastern & Southern
+Africa- Western & Central
+Central Asia & Eastern Europe
+East Asia (including China), SE Asia & Pacific
+South Asia (Afghanistan, Bangladesh, Bhutan, India, Maldives, Nepal, Pakistan & Sri Lanka)
+Latin America & Caribbean
+LMIC context but regions/countries not explicitly stated","Must be filled!
+
+Please see the separate list provided in this spreadsheet, and classify the relevant regions (tick any that are present). 
+The last option is for where the review describes that the studies were undertaken in LMICs but doesnt list them- its unlikely that you will encounter this","Each substantive answer requires its own explicitly linked supporting quotation(s), document identifier and PDF page; section/table if available. NR if not reported, subject to explicit codebook fallback. No invented quotation for missing-information fallback. Code only eligible LMIC evidence.",15.0
+8,Countries (where stated),No,multi,eligible_LMIC_evidence,"AGO — Angola — Africa- Eastern & Southern
+BWA — Botswana — Africa- Eastern & Southern
+BDI — Burundi — Africa- Eastern & Southern
+COM — Comoros — Africa- Eastern & Southern
+COD — Congo, Dem. Rep. — Africa- Eastern & Southern
+ERI — Eritrea — Africa- Eastern & Southern
+SWZ — Eswatini — Africa- Eastern & Southern
+ETH — Ethiopia — Africa- Eastern & Southern
+KEN — Kenya — Africa- Eastern & Southern
+LSO — Lesotho — Africa- Eastern & Southern
+MDG — Madagascar — Africa- Eastern & Southern
+MWI — Malawi — Africa- Eastern & Southern
+MUS — Mauritius — Africa- Eastern & Southern
+MOZ — Mozambique — Africa- Eastern & Southern
+NAM — Namibia — Africa- Eastern & Southern
+RWA — Rwanda — Africa- Eastern & Southern
+STP — São Tomé and Príncipe — Africa- Eastern & Southern
+SOM — Somalia, Fed. Rep. — Africa- Eastern & Southern
+ZAF — South Africa — Africa- Eastern & Southern
+SSD — South Sudan — Africa- Eastern & Southern
+SDN — Sudan — Africa- Eastern & Southern
+TZA — Tanzania — Africa- Eastern & Southern
+UGA — Uganda — Africa- Eastern & Southern
+ZMB — Zambia — Africa- Eastern & Southern
+ZWE — Zimbabwe — Africa- Eastern & Southern
+BEN — Benin — Africa- Western & Central
+BFA — Burkina Faso — Africa- Western & Central
+CPV — Cabo Verde — Africa- Western & Central
+CMR — Cameroon — Africa- Western & Central
+CAF — Central African Republic — Africa- Western & Central
+TCD — Chad — Africa- Western & Central
+COG — Congo, Rep. — Africa- Western & Central
+CIV — Côte d’Ivoire — Africa- Western & Central
+GNQ — Equatorial Guinea — Africa- Western & Central
+GAB — Gabon — Africa- Western & Central
+GMB — Gambia, The — Africa- Western & Central
+GHA — Ghana — Africa- Western & Central
+GIN — Guinea — Africa- Western & Central
+GNB — Guinea-Bissau — Africa- Western & Central
+LBR — Liberia — Africa- Western & Central
+MLI — Mali — Africa- Western & Central
+MRT — Mauritania — Africa- Western & Central
+NER — Niger — Africa- Western & Central
+NGA — Nigeria — Africa- Western & Central
+SEN — Senegal — Africa- Western & Central
+SLE — Sierra Leone — Africa- Western & Central
+TGO — Togo — Africa- Western & Central
+KHM — Cambodia — East Asia (including China), SE Asia & Pacific
+CHN — China — East Asia (including China), SE Asia & Pacific
+FJI — Fiji — East Asia (including China), SE Asia & Pacific
+IDN — Indonesia — East Asia (including China), SE Asia & Pacific
+KIR — Kiribati — East Asia (including China), SE Asia & Pacific
+PRK — Korea, Dem. People's Rep. — East Asia (including China), SE Asia & Pacific
+LAO — Lao PDR — East Asia (including China), SE Asia & Pacific
+MYS — Malaysia — East Asia (including China), SE Asia & Pacific
+MHL — Marshall Islands — East Asia (including China), SE Asia & Pacific
+FSM — Micronesia, Fed. Sts. — East Asia (including China), SE Asia & Pacific
+MNG — Mongolia — East Asia (including China), SE Asia & Pacific
+MMR — Myanmar — East Asia (including China), SE Asia & Pacific
+PNG — Papua New Guinea — East Asia (including China), SE Asia & Pacific
+PHL — Philippines — East Asia (including China), SE Asia & Pacific
+WSM — Samoa — East Asia (including China), SE Asia & Pacific
+SLB — Solomon Islands — East Asia (including China), SE Asia & Pacific
+THA — Thailand — East Asia (including China), SE Asia & Pacific
+TLS — Timor-Leste — East Asia (including China), SE Asia & Pacific
+TON — Tonga — East Asia (including China), SE Asia & Pacific
+TUV — Tuvalu — East Asia (including China), SE Asia & Pacific
+VUT — Vanuatu — East Asia (including China), SE Asia & Pacific
+VNM — Vietnam — East Asia (including China), SE Asia & Pacific
+ALB — Albania — Central Asia & Eastern Europe
+ARM — Armenia — Central Asia & Eastern Europe
+AZE — Azerbaijan — Central Asia & Eastern Europe
+BLR — Belarus — Central Asia & Eastern Europe
+BIH — Bosnia and Herzegovina — Central Asia & Eastern Europe
+GEO — Georgia — Central Asia & Eastern Europe
+KAZ — Kazakhstan — Central Asia & Eastern Europe
+XKX — Kosovo — Central Asia & Eastern Europe
+KGZ — Kyrgyz Republic — Central Asia & Eastern Europe
+MDA — Moldova — Central Asia & Eastern Europe
+MNE — Montenegro — Central Asia & Eastern Europe
+MKD — North Macedonia — Central Asia & Eastern Europe
+SRB — Serbia — Central Asia & Eastern Europe
+TJK — Tajikistan — Central Asia & Eastern Europe
+TUR — Türkiye — Central Asia & Eastern Europe
+TKM — Turkmenistan — Central Asia & Eastern Europe
+UKR — Ukraine — Central Asia & Eastern Europe
+UZB — Uzbekistan — Central Asia & Eastern Europe
+ARG — Argentina — Latin America & Caribbean
+BLZ — Belize — Latin America & Caribbean
+BOL — Bolivia — Latin America & Caribbean
+BRA — Brazil — Latin America & Caribbean
+COL — Colombia — Latin America & Caribbean
+CUB — Cuba — Latin America & Caribbean
+DMA — Dominica — Latin America & Caribbean
+DOM — Dominican Republic — Latin America & Caribbean
+ECU — Ecuador — Latin America & Caribbean
+SLV — El Salvador — Latin America & Caribbean
+GRD — Grenada — Latin America & Caribbean
+GTM — Guatemala — Latin America & Caribbean
+HTI — Haiti — Latin America & Caribbean
+HND — Honduras — Latin America & Caribbean
+JAM — Jamaica — Latin America & Caribbean
+MEX — Mexico — Latin America & Caribbean
+NIC — Nicaragua — Latin America & Caribbean
+PRY — Paraguay — Latin America & Caribbean
+PER — Peru — Latin America & Caribbean
+LCA — St. Lucia — Latin America & Caribbean
+VCT — St. Vincent and the Grenadines — Latin America & Caribbean
+SUR — Suriname — Latin America & Caribbean
+VEN — Venezuela — Latin America & Caribbean
+DZA — Algeria — Middle East & North Africa
+DJI — Djibouti — Middle East & North Africa
+EGY — Egypt, Arab Rep. — Middle East & North Africa
+IRN — Iran, Islamic Rep. — Middle East & North Africa
+IRQ — Iraq — Middle East & North Africa
+JOR — Jordan — Middle East & North Africa
+LBN — Lebanon — Middle East & North Africa
+LBY — Libya — Middle East & North Africa
+MAR — Morocco — Middle East & North Africa
+SYR — Syrian Arab Republic — Middle East & North Africa
+TUN — Tunisia — Middle East & North Africa
+PSE — West Bank and Gaza — Middle East & North Africa
+YEM — Yemen, Rep. — Middle East & North Africa
+AFG — Afghanistan — South Asia (Afghanistan, Bangladesh, Bhutan, India, Maldives, Nepal, Pakistan & Sri Lanka)
+BGD — Bangladesh — South Asia (Afghanistan, Bangladesh, Bhutan, India, Maldives, Nepal, Pakistan & Sri Lanka)
+BTN — Bhutan — South Asia (Afghanistan, Bangladesh, Bhutan, India, Maldives, Nepal, Pakistan & Sri Lanka)
+IND — India — South Asia (Afghanistan, Bangladesh, Bhutan, India, Maldives, Nepal, Pakistan & Sri Lanka)
+MDV — Maldives — South Asia (Afghanistan, Bangladesh, Bhutan, India, Maldives, Nepal, Pakistan & Sri Lanka)
+NPL — Nepal — South Asia (Afghanistan, Bangladesh, Bhutan, India, Maldives, Nepal, Pakistan & Sri Lanka)
+PAK — Pakistan — South Asia (Afghanistan, Bangladesh, Bhutan, India, Maldives, Nepal, Pakistan & Sri Lanka)
+LKA — Sri Lanka — South Asia (Afghanistan, Bangladesh, Bhutan, India, Maldives, Nepal, Pakistan & Sri Lanka)","Code with ""NR"" if information not provided
+These must be LMIC countries
+Separate each country name with a semicolon (;). Example: India; Ghana;  Kenya
+There needs to be eligible outcome data  associated with each country listed here, e.g. If the study from Ghana did not report on any of the 4 outcomes but India and Kenya did, only write ""India; Kenya"".","Each substantive answer requires its own explicitly linked supporting quotation(s), document identifier and PDF page; section/table if available. NR if not reported, subject to explicit codebook fallback. No invented quotation for missing-information fallback. Code only eligible LMIC evidence. Use ISO-3 only; XKX is a non-official project code for Kosovo. Country-region mapping is authoritative.",16.0
+9,SYSTEM SCALE,Yes,multi,eligible_LMIC_evidence,"Pastoral/ extensive
+Intensive/ industrial
+Backyard/ smallholder
+Unclear/ not reported/ not relevant"," Must be filled! 
+You can select more than one scale
+ (e.g. a review that looked at AMR in chickens kept in smallholdings and also kept in larger commercial farms).","Each substantive answer requires its own explicitly linked supporting quotation(s), document identifier and PDF page; section/table if available. NR if not reported, subject to explicit codebook fallback. No invented quotation for missing-information fallback. Code only eligible LMIC evidence.",18.0
+10,Livestock in urban/ peri-urban area?,No,multi,eligible_LMIC_evidence,"Yes, livestock kept in urban/ peri-urban setting","NEW FIELD!
+Select this if the review mentions that this is an included setting e.g. a review about poultry, kept in urban setting for household consumption. Note that this box should be checked even if rural settings are alos part of the same review.","Each substantive answer requires its own explicitly linked supporting quotation(s), document identifier and PDF page; section/table if available. NR if not reported, subject to explicit codebook fallback. No invented quotation for missing-information fallback. Code only eligible LMIC evidence.",19.0
+11,Mixed system (livestock with crop and/or tree)?,No,multi,eligible_LMIC_evidence,"Yes, clearly described as livestock with crop and/or trees","
+Check to see if the review inclued mixed systems (if there were some mixed and some just livestock, still tick this box). Also, where livestock are with trees (any tree- could be crop trees or shade trees) tick the box, as we assume there is still an interaction between animal and tree.
+Leave blank if not reported, or not mixed system","Each substantive answer requires its own explicitly linked supporting quotation(s), document identifier and PDF page; section/table if available. NR if not reported, subject to explicit codebook fallback. No invented quotation for missing-information fallback. Code only eligible LMIC evidence.",20.0
+12,VALUE CHAIN STAGE,Yes,multi,eligible_LMIC_evidence,"Inputs - feed, fodder & forage (including feed generated from ASF waste, crop residues used as feed, feed supplements/additives e.g. feed supplements #4902 Mahawan 2025)
+Inputs - livestock animal (including genetics & breedstock e.g. comparing growth rate of different goat breeds #8140 Makgopa 2024)
+Inputs - veterinary products & services (livestock vaccines- including impact of AMR, livestock medicines, livestock care, also including veterinary workers e.g. health of vetinary workers #6077 Mohammed 2024)
+Inputs - all other inputs (fertiliser for fodder, water, animal housing and equipment e.g. hen housing #8042 Pires 2021)
+Production system- animal rearing / ASF production environment & context (including impacts on environment, biodiversity, water e.g. #5483 DaSilveiraBueno 2021, C sequestration and GHG e.g. #7417 SolarteErazo 2026, impacts on livestock workers e.g. #6077 Mohammed 2024, also including most epidemological studies (disease prevalence in livestock), and anything occuring during livestock rearing stage)
+Processing  & distribution  (processing is predominantly on-farm, hides & skin preparation, milk & egg collection, slaughter, slaughterhouse workers e.g. #6077 Mohammed 2024, pathogens in abbatoirs e.g. #5872 Abudllahi 2025, live animal/meat trade,  transport and storage)
+Retail & consumption of products /ASF by humans (traders, retail butchers, mini-markets, stalls/open markets e.g access to markets & diet diversity #4958 - Nandi 2021, restaurants, hotels,  schools, institutions, households,  also human diet/health benefit or risk/ASF safety)
+Recycling & co-products e.g. livestock manure, biogas (livestock manure to soil and crop, biogas from livestock manure, savings from co-products,  ASF food waste for animal consumption e.g. leftover meat consumed by pigs #6376 Danzetta 2020)
+Not explicitly stated/ not relevant (only use if clearly not categorisable- contact the core team for advice if needed!)","
+EDITED FIELD! 
+There are now more categories- please look carefully and ask the core team if you have any doubts
+Must be filled! 
+Note that we are trying to capture the stage/s in the value chain where the review is focused, i.e. the stage/s which the collected data relates to. 
+You should not tick a box if there is only a mention/tangential link e.g. in the discussion/conclusion 
+You can select >1 
+e.g. a review that looked at how providing refrigeration- ""Processing and distribution"" improves the food safety of milk- ""Retail and consumption""). ","Each substantive answer requires its own explicitly linked supporting quotation(s), document identifier and PDF page; section/table if available. NR if not reported, subject to explicit codebook fallback. No invented quotation for missing-information fallback. Code only eligible LMIC evidence.",21.0
+13,"Policy, finance & governance?",No,multi,eligible_LMIC_evidence,"Yes, focus in on policy, finance & governance intervention/s within livestock system (e.g. #8365 - Zurba 2025 (Community engagement in nature-positive food systems programming and research in East and Southern Africa: a review)","
+NEW!!
+Select this only if the review is on policy, finance or governance interventions related to the Outcomes of interest e.g. policy related to food security/ nutrition, financial aid for livestock farmers, policies on disease management, governance regarding environmental impact of waste from livestock 
+","Each substantive answer requires its own explicitly linked supporting quotation(s), document identifier and PDF page; section/table if available. NR if not reported, subject to explicit codebook fallback. No invented quotation for missing-information fallback. Code only eligible LMIC evidence.",22.0
+14,LIVESTOCK ANIMALS,Yes,multi,eligible_LMIC_evidence,"Cattle
+Small ruminant (e.g. goat, sheep)
+Pigs
+Poultry
+Not explicitly stated/data not separated/not relevant
+Other"," Must be filled! 
+You can select more than one
+If “Other” is selected, please specify the species name in the box provided species, and separate by a semicolon (;) if multiple (e.g. camel; horse; rabbit). ","Each substantive answer requires its own explicitly linked supporting quotation(s), document identifier and PDF page; section/table if available. NR if not reported, subject to explicit codebook fallback. No invented quotation for missing-information fallback. Code only eligible LMIC evidence.",23.0
+15,OUTCOME 1: FOOD SECURITY AND NUTRITION,No,multi,eligible_LMIC_evidence,"Availability, access, frequency, affordability of ASF (single scores/individual measures)
+Consumer's nutritional adequacy, diet diversity, nutrition-related NCDs/ nutritional value of ASF
+Food safety of ASF
+Food (in)security score/ measurement related to ASF (composite score, including e.g. ‘number of days without food’)","You can select more than one
+""Consumer's nutritional adequacy/ nutritional value of ASF "" includes 
+- stunting, wasting and underweight (anthropometric indicators) 
+- nutrition related NCD including obesity, diabetes and hypertension 
+- diet diversity ","Each substantive answer requires its own explicitly linked supporting quotation(s), document identifier and PDF page; section/table if available. NR if not reported, subject to explicit codebook fallback. No invented quotation for missing-information fallback. Code only eligible LMIC evidence.",24.0
+16,OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH,No,multi,eligible_LMIC_evidence,"Income for livestock keepers and other value chain actors
+Livestock or livestock system productivity/ efficiency
+Job creation and employment
+Participation of and benefits for women, youth, (e.g. women empowerment, youth participation, gender equity/inclusion)
+Participation of and benefits for other marginalized groups, (e.g. pastoralist)
+Resilience, including assets/savings (resilience composite indicator; or individual measures e.g. livestock explicitly described as an asset)",You can select more than one,"Each substantive answer requires its own explicitly linked supporting quotation(s), document identifier and PDF page; section/table if available. NR if not reported, subject to explicit codebook fallback. No invented quotation for missing-information fallback. Code only eligible LMIC evidence.",25.0
+17,OUTCOME 3: ONE HEALTH (not including environmental health),No,multi,eligible_LMIC_evidence,"Livestock AMR/antimicrobial use
+Livestock health, disease and welfare
+Human health (not related to nutrition) including (not restricted to) AMR and zoonoses, also cancers","You can select more than one
+""Human health (not related to nutrition) including AMR and zoonoses""- this includes other human health outcomes too, e.g. includes all cancers e.g. bowel cancer
+Note: we are extracting data for the suboutcome of environmental health within outcome 4, not outcome 3, to avoid dupication, as there is some cross-over between the two outcomes for this suboutcome.","Each substantive answer requires its own explicitly linked supporting quotation(s), document identifier and PDF page; section/table if available. NR if not reported, subject to explicit codebook fallback. No invented quotation for missing-information fallback. Code only eligible LMIC evidence.",26.0
+18,"OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE",No,multi,eligible_LMIC_evidence,"Biodiversity-related impacts
+Water (quality and quantity) related impacts
+Air-related impacts (e.g. pollution, quality)
+Land and soil (quality) related impacts
+Impact of livestock on climate (through GHG emissions e.g. enteric, manure)
+Impact of climate change on livestock
+Climate adaptation and resilience
+Climate mitigation (reduction in GHG absolute emissions, emissions intensity, C sequestration e.g. SOC)",You can select more than one,"Each substantive answer requires its own explicitly linked supporting quotation(s), document identifier and PDF page; section/table if available. NR if not reported, subject to explicit codebook fallback. No invented quotation for missing-information fallback. Code only eligible LMIC evidence.",27.0
