@@ -1,0 +1,51 @@
+{
+  "source_prompt": "user_input/workflow04_screening_prompt_v5.txt",
+  "source_commit": "21b96dbd3ce1fc3e952492169674174f9ec9f103",
+  "version": "v6",
+  "changes": [
+    {
+      "before": "A livestock connection must be evident in the title, abstract or other supplied bibliographic information. It may be indicated by references to eligible livestock species, animal-source foods, pastoralism, grazing, pasture management, animal feed, livestock-derived manure or co-products, veterinary services concerning eligible animals, or other relevant phenomena. The term livestock itself is not required. Apply the specific equine and One Health interpretations to research concerning equids and disease-related evidence.",
+      "after": "Potential livestock relevance must be established from the title, abstract or other supplied bibliographic information, applying the specific eligibility rules in this document. Relevant indications include livestock species, animal-source foods, pastoralism, grazing, pasture management, animal feed, livestock-derived manure or co-products, and veterinary services. The term livestock itself is not required. Apply the specific interpretations for equine research, zoonotic pathogens, dietary animal-source foods and circularity in preference to general requirements for an explicit livestock connection."
+    },
+    {
+      "before": "General equine research, including veterinary research, is potentially eligible where the purpose for which the animals are kept is unclear. An explicit reference to livestock, agricultural production or draft transport is not required. Exclude reviews explicitly restricted to recreational, sporting, racing or other non-agricultural equids.",
+      "after": "References to horses, donkeys or mules establish potential livestock relevance unless the animals are explicitly restricted to recreational, sporting, racing or other non-agricultural use. Absence of information about their agricultural use is not grounds for exclusion."
+    },
+    {
+      "before": "Exclude on geographical grounds only where the available information establishes that evidence from eligible countries is outside the scope of the review. Where geographical information is missing, incomplete or global, retain otherwise potentially eligible reviews if separately extractable evidence from eligible countries may be present. Do not infer geographical ineligibility from assumptions about the accessibility or feasibility of an intervention.",
+      "after": "Exclude on geographical grounds only after establishing that the reported geographical scope precludes evidence from every country in the specified eligibility list. Do not equate geographical regions with income classifications: Europe and North America, for example, contain eligible countries. Where geographical coverage is regional, global, missing or incomplete, retain otherwise potentially eligible reviews unless eligible-country evidence is explicitly ruled out. Do not infer geographical ineligibility from disease endemicity or assumptions about intervention accessibility or feasibility."
+    },
+    {
+      "before": "Reviews of pathogens, infectious diseases, disease vectors, antimicrobial resistance and environmental contamination are potentially eligible where the bibliographic information identifies a livestock-related population, host, reservoir, commodity, exposure or transmission pathway. For zoonotic pathogens, references to animal hosts or livestock are sufficient where livestock evidence may be represented; explicit livestock species or livestock transmission pathways are not required. An explicit zoonotic or One Health framing supports potential eligibility where the scope includes animal hosts and livestock evidence may be represented. An established scientific association between a pathogen and livestock is not sufficient on its own.",
+      "after": "Reviews of pathogens, infectious diseases, disease vectors, antimicrobial resistance and environmental contamination are potentially eligible where the evidence being reviewed concerns a livestock-related population, host, reservoir, commodity, exposure or transmission pathway. For zoonotic pathogens or reviews explicitly framed within One Health, references to animal hosts, reservoirs or livestock establish potential livestock relevance unless the evidence is explicitly restricted to non-livestock contexts. Particular livestock species or transmission pathways need not be identified. An established scientific association between a pathogen and livestock, or an incidental reference to animals or One Health outside the scope of the synthesis, is insufficient on its own."
+    },
+    {
+      "before": "\nAn explicit zoonotic or One Health framing together with references to animals or livestock may establish potential livestock relevance where livestock evidence could be represented in the review; a passing mention of these terms outside the scope of the synthesis does not. Other eligibility criteria must still be satisfied.\n",
+      "after": ""
+    },
+    {
+      "before": "Adopt an inclusive approach to broader dietary reviews involving animal-source foods (ASFs). Retain reviews where the bibliographic information indicates that eligible ASFs may be represented among the foods, food groups, dietary patterns or nutritional exposures examined, even where individual ASF exposures or comparators are not separately identified.",
+      "after": "The livestock relevance criterion is potentially satisfied where eligible animal-source foods (ASFs) are represented as exposures, comparators, intervention components or outcomes. Retain broader dietary reviews where eligible ASFs may be represented among the foods, food groups, dietary patterns or nutritional exposures examined, even where ASF-specific evidence is not separately reported."
+    },
+    {
+      "before": "Reviews of the health and nutritional consequences of consuming eligible livestock commodities may be included irrespective of whether the outcomes are beneficial or detrimental. Reviews exclusively concerned with athletic performance or performance enhancement, rather than human health or nutritional outcomes, are ineligible.",
+      "after": "Reviews of the health and nutritional consequences of consuming eligible livestock commodities are potentially eligible irrespective of whether outcomes are beneficial or detrimental or participants are athletes. Exclude reviews concerned exclusively with athletic performance or performance enhancement, not reviews of eligible health or nutritional outcomes among athletic populations."
+    },
+    {
+      "before": "In vitro research includes research using cell growth media or isolated tissues rather than whole animals.\n\nReviews involving both eligible whole-animal research and in vitro animal research may be potentially eligible where relevant whole-animal evidence is represented.",
+      "after": "The laboratory-based animal research exclusion applies to the origin and nature of the evidence, not simply the use of laboratory techniques. Where a review encompasses both eligible livestock research and laboratory-based or other ineligible research, assess the potentially eligible component independently and defer confirmation of separately extractable evidence until full-text assessment."
+    },
+    {
+      "before": "Exclude articles where a mandatory eligibility criterion is clearly not satisfied, or where the bibliographic information does not identify a review or synthesis of existing research or knowledge, a livestock-related phenomenon under the applicable criteria, or a potentially eligible outcome.\n\nDo not infer that systematic methods or eligible geographical evidence are absent merely because they are not reported. Apply the positive indications required for the phenomenon, outcome and evidence synthesis design as specified above.",
+      "after": "Before excluding an article, establish that at least one eligibility criterion is not satisfied after applying its specific interpretations and exceptions. Distinguish evidence of ineligibility from incomplete reporting. Where the criteria permit uncertainty, do not treat missing information as grounds for exclusion. Assess potentially eligible components of broader or mixed reviews independently. Positive indications of an evidence synthesis, livestock-related phenomenon and eligible outcome remain necessary, as defined by the specific criteria above."
+    }
+  ],
+  "approved": "Eight localised revisions, one includes deletion of duplicate paragraph",
+  "old_chars": 42040,
+  "new_chars": 42147,
+  "country_list_unchanged": true,
+  "test_scope": "500 fixed only; no rotating or validation records",
+  "source_workflow_commit": "93c5fdde879b313b97ea112e174e193a1c93901f",
+  "source_workflow": "scripts/updater/workflow_04_prompt_v5_standard.R",
+  "source_run": 47623520905
+}
