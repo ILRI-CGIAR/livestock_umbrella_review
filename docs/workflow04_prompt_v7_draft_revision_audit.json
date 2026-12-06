@@ -1,0 +1,19 @@
+{
+  "status": "draft; not authorised for screening",
+  "base_prompt": "user_input/workflow04_screening_prompt_v6.txt",
+  "base_commit": "ff1d20c2bb528711cfc65f781b04df64c787b946",
+  "changes": [
+    {
+      "before": "- Theses or dissertations that are not themselves potentially eligible evidence syntheses.",
+      "after": ""
+    },
+    {
+      "before": "Publication format alone does not determine eligibility. Journal articles, reports, theses, dissertations, books, book chapters and conference publications may be eligible if they meet the methodological requirements.",
+      "after": "Publication format does not determine methodological eligibility. Apply the same study-design criteria to journal articles, reports, theses, dissertations, books, book chapters and conference publications. Where a publication contains a potentially eligible evidence synthesis component, retain it for full-text assessment even if it also contains primary research."
+    }
+  ],
+  "old_chars": 42147,
+  "new_chars": 42204,
+  "country_list_unchanged": true,
+  "note": "Preserve tested V6 verbatim; pending V7 draft for colleague feedback. No workflow changes or API calls."
+}
