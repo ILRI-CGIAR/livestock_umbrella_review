@@ -11,25 +11,68 @@ zt <- Sys.getenv("ZENODO_ACCESS_TOKEN")
 stopifnot(nzchar(zt))
 norm <- function(x) trimws(gsub("[[:space:]]+"," ",gsub("\u00ad","",enc2utf8(x),fixed=TRUE)))
 norm_obj <- function(x) trimws(gsub("[^[:alnum:]]+"," ",tolower(enc2utf8(x))))
-zreq <- function(url) {stopifnot(grepl("^https://zenodo[.]org/api/",url));request(url)|>req_auth_bearer_token(zt)|>req_retry(max_tries=3)|>req_timeout(180)}
-rec <- resp_body_json(req_perform(zreq("https://zenodo.org/api/records/24890856")),simplifyVector=FALSE)
-files <- rec$files
-if(!is.null(files$entries)) files <- files$entries
-stopifnot(length(files)==10L)
 dir.create("validation_pdfs",showWarnings=FALSE)
-paths <- character(length(files))
-for(i in seq_along(files)){
- f <- files[[i]]
- nm <- if(!is.null(f$key)) f$key else if(!is.null(f$filename)) f$filename else names(files)[i]
- url <- if(!is.null(f$links$content)) f$links$content else if(!is.null(f$links$download)) f$links$download else paste0("https://zenodo.org/api/records/24890856/files/",URLencode(nm,reserved=TRUE),"/content")
- paths[i] <- file.path("validation_pdfs",sprintf("%02d.pdf",i))
- ok <- tryCatch({req_perform(zreq(url),path=paths[i]);TRUE},error=function(e) FALSE)
- if(!ok && !is.null(f$links$self)) ok <- tryCatch({req_perform(zreq(f$links$self),path=paths[i]);TRUE},error=function(e) FALSE)
- stopifnot(ok)
+sha <- function(p) digest(p,algo="sha256",file=TRUE,serialize=FALSE)
+zreq <- function(url) {
+ stopifnot(grepl("^https://zenodo[.]org/api/",url))
+ request(url) |> req_auth_bearer_token(zt) |> req_retry(max_tries=3) |> req_timeout(180)
 }
-hashes <- vapply(paths,function(p)digest(p,algo="sha256",file=TRUE,serialize=FALSE),character(1))
+# Use authenticated file endpoints, with the deposit listing as a fallback.
+record <- tryCatch(resp_body_json(req_perform(zreq("https://zenodo.org/api/records/24890856")),simplifyVector=FALSE),error=function(e) NULL)
+if(is.null(record) || !length(record$files)) record <- tryCatch(resp_body_json(req_perform(zreq("https://zenodo.org/api/deposit/depositions/24890856")),simplifyVector=FALSE),error=function(e) NULL)
+stopifnot(!is.null(record),length(record$files)>0)
+files <- record$files
+if(!is.null(files$entries)) files <- files$entries
+name_of <- function(f) {
+ if(!is.null(f$key)) return(f$key)
+ if(!is.null(f$filename)) return(f$filename)
+ ""
+}
+file_names <- vapply(files,name_of,character(1))
+if(any(!nzchar(file_names))) {
+ if(!is.null(names(files)) && all(nzchar(names(files)))) file_names <- names(files)
+}
+stopifnot(length(files)>0L,all(nzchar(file_names)))
+# Match verified bytes, not filenames. Download only files listed by this deposit.
+# Handle ZIP archives without exposing their contents or names in public logs.
+pool <- file.path("validation_pdfs","pool")
+dir.create(pool,showWarnings=FALSE)
+candidates <- character()
+for(j in seq_along(files)) {
+ f <- files[[j]]
+ url <- f$links$content
+ if(is.null(url)) url <- f$links$download
+ if(is.null(url)) url <- paste0("https://zenodo.org/api/records/24890856/files/",URLencode(file_names[j],reserved=TRUE),"/content")
+ dest <- file.path(pool,sprintf("deposit_%03d",j))
+ ok <- tryCatch({req_perform(zreq(url),path=dest);TRUE},error=function(e) FALSE)
+ if(!ok && !is.null(f$links$self)) ok <- tryCatch({req_perform(zreq(f$links$self),path=dest);TRUE},error=function(e) FALSE)
+ if(!ok) stop("Deposit file download failed at index ",j,call.=FALSE)
+ magic <- readBin(dest,"raw",n=5L)
+ if(length(magic)>=4L && identical(magic[1:4],as.raw(c(80,75,3,4)))) {
+   entries <- unzip(dest,list=TRUE)
+   # Extract each entry into its own controlled filename via unz, not archive paths.
+   for(k in seq_len(nrow(entries))) {
+     if(entries$Length[k]==0) next
+     target <- file.path(pool,sprintf("deposit_%03d_entry_%04d",j,k))
+     con <- unz(dest,entries$Name[k],open="rb")
+     out <- file(target,open="wb")
+     repeat {
+       buf <- readBin(con,"raw",n=65536L)
+       if(!length(buf)) break
+       writeBin(buf,out)
+     }
+     close(con);close(out)
+     candidates <- c(candidates,target)
+   }
+ } else candidates <- c(candidates,dest)
+}
+hashes <- vapply(candidates,sha,character(1))
 matches <- match(man$sha256,hashes)
+write.csv(data.frame(pilot_id=man$pilot_id,checksum_matched=!is.na(matches)),"validation/deposit_match.csv",row.names=FALSE)
+cat("Verified man hashes:",sum(!is.na(matches)),"of 10; deposit objects:",length(files),"\n")
 stopifnot(all(!is.na(matches)))
+
+paths <- candidates
 rows <- list(); evidence <- list(); public <- list()
 for(i in seq_len(nrow(man))){
  id <- man$pilot_id[i]
