@@ -1,0 +1,2072 @@
+{
+  "type": "object",
+  "properties": {
+    "extraction": {
+      "type": "object",
+      "properties": {
+        "Source Type": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string",
+              "enum": [
+                "Journal",
+                "Report",
+                "Book/book chapter",
+                "Dissertation/thesis",
+                "Conference abstract/proceeding",
+                "Other",
+                "NR"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "Journal",
+                      "Report",
+                      "Book/book chapter",
+                      "Dissertation/thesis",
+                      "Conference abstract/proceeding",
+                      "Other"
+                    ]
+                  },
+                  "locations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "document": {
+                          "type": "string"
+                        },
+                        "page": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "NR"
+                              ]
+                            }
+                          ]
+                        },
+                        "section_or_table": {
+                          "type": "string"
+                        },
+                        "quotation": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "document",
+                        "page",
+                        "section_or_table",
+                        "quotation"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "code",
+                  "locations"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "note": {
+              "type": "string"
+            },
+            "other_specification": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "evidence",
+            "note",
+            "other_specification"
+          ],
+          "additionalProperties": false
+        },
+        "Review type": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string",
+              "enum": [
+                "Aggregative",
+                "Configurative",
+                "Umbrella review",
+                "NR"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "Aggregative",
+                      "Configurative",
+                      "Umbrella review"
+                    ]
+                  },
+                  "locations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "document": {
+                          "type": "string"
+                        },
+                        "page": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "NR"
+                              ]
+                            }
+                          ]
+                        },
+                        "section_or_table": {
+                          "type": "string"
+                        },
+                        "quotation": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "document",
+                        "page",
+                        "section_or_table",
+                        "quotation"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "code",
+                  "locations"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "evidence",
+            "note"
+          ],
+          "additionalProperties": false
+        },
+        "Protocol registered or available": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string",
+              "enum": [
+                "Yes",
+                "No"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "Yes",
+                      "No"
+                    ]
+                  },
+                  "locations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "document": {
+                          "type": "string"
+                        },
+                        "page": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "NR"
+                              ]
+                            }
+                          ]
+                        },
+                        "section_or_table": {
+                          "type": "string"
+                        },
+                        "quotation": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "document",
+                        "page",
+                        "section_or_table",
+                        "quotation"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "code",
+                  "locations"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "evidence",
+            "note"
+          ],
+          "additionalProperties": false
+        },
+        "Study validity assessed": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string",
+              "enum": [
+                "Yes",
+                "No"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "Yes",
+                      "No"
+                    ]
+                  },
+                  "locations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "document": {
+                          "type": "string"
+                        },
+                        "page": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "NR"
+                              ]
+                            }
+                          ]
+                        },
+                        "section_or_table": {
+                          "type": "string"
+                        },
+                        "quotation": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "document",
+                        "page",
+                        "section_or_table",
+                        "quotation"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "code",
+                  "locations"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "evidence",
+            "note"
+          ],
+          "additionalProperties": false
+        },
+        "Author-stated objective of review": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "locations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "document": {
+                          "type": "string"
+                        },
+                        "page": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "NR"
+                              ]
+                            }
+                          ]
+                        },
+                        "section_or_table": {
+                          "type": "string"
+                        },
+                        "quotation": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "document",
+                        "page",
+                        "section_or_table",
+                        "quotation"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "code",
+                  "locations"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "evidence",
+            "note"
+          ],
+          "additionalProperties": false
+        },
+        "Earliest eligible study publication year": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string",
+              "pattern": "^(?:[0-9]{4}|NR)$"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "locations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "document": {
+                          "type": "string"
+                        },
+                        "page": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "NR"
+                              ]
+                            }
+                          ]
+                        },
+                        "section_or_table": {
+                          "type": "string"
+                        },
+                        "quotation": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "document",
+                        "page",
+                        "section_or_table",
+                        "quotation"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "code",
+                  "locations"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "evidence",
+            "note"
+          ],
+          "additionalProperties": false
+        },
+        "Latest eligible study publication year": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string",
+              "pattern": "^(?:[0-9]{4}|NR)$"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "locations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "document": {
+                          "type": "string"
+                        },
+                        "page": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "NR"
+                              ]
+                            }
+                          ]
+                        },
+                        "section_or_table": {
+                          "type": "string"
+                        },
+                        "quotation": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "document",
+                        "page",
+                        "section_or_table",
+                        "quotation"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "code",
+                  "locations"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "evidence",
+            "note"
+          ],
+          "additionalProperties": false
+        },
+        "REGIONS (see separate country list)": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "Middle East & North Africa",
+                      "Africa- Eastern & Southern",
+                      "Africa- Western & Central",
+                      "Central Asia & Eastern Europe",
+                      "East Asia, SE Asia & Pacific",
+                      "South Asia",
+                      "Latin America & Caribbean",
+                      "LMIC context but regions/countries not explicitly stated"
+                    ]
+                  }
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "NR"
+                  ]
+                }
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "Middle East & North Africa",
+                      "Africa- Eastern & Southern",
+                      "Africa- Western & Central",
+                      "Central Asia & Eastern Europe",
+                      "East Asia, SE Asia & Pacific",
+                      "South Asia",
+                      "Latin America & Caribbean",
+                      "LMIC context but regions/countries not explicitly stated"
+                    ]
+                  },
+                  "locations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "document": {
+                          "type": "string"
+                        },
+                        "page": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "NR"
+                              ]
+                            }
+                          ]
+                        },
+                        "section_or_table": {
+                          "type": "string"
+                        },
+                        "quotation": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "document",
+                        "page",
+                        "section_or_table",
+                        "quotation"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "code",
+                  "locations"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "evidence",
+            "note"
+          ],
+          "additionalProperties": false
+        },
+        "Countries (where stated)": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "AGO",
+                      "BWA",
+                      "BDI",
+                      "COM",
+                      "COD",
+                      "ERI",
+                      "SWZ",
+                      "ETH",
+                      "KEN",
+                      "LSO",
+                      "MDG",
+                      "MWI",
+                      "MUS",
+                      "MOZ",
+                      "NAM",
+                      "RWA",
+                      "STP",
+                      "SOM",
+                      "ZAF",
+                      "SSD",
+                      "SDN",
+                      "TZA",
+                      "UGA",
+                      "ZMB",
+                      "ZWE",
+                      "BEN",
+                      "BFA",
+                      "CPV",
+                      "CMR",
+                      "CAF",
+                      "TCD",
+                      "COG",
+                      "CIV",
+                      "GNQ",
+                      "GAB",
+                      "GMB",
+                      "GHA",
+                      "GIN",
+                      "GNB",
+                      "LBR",
+                      "MLI",
+                      "MRT",
+                      "NER",
+                      "NGA",
+                      "SEN",
+                      "SLE",
+                      "TGO",
+                      "KHM",
+                      "CHN",
+                      "FJI",
+                      "IDN",
+                      "KIR",
+                      "PRK",
+                      "LAO",
+                      "MYS",
+                      "MHL",
+                      "FSM",
+                      "MNG",
+                      "MMR",
+                      "PNG",
+                      "PHL",
+                      "WSM",
+                      "SLB",
+                      "THA",
+                      "TLS",
+                      "TON",
+                      "TUV",
+                      "VUT",
+                      "VNM",
+                      "ALB",
+                      "ARM",
+                      "AZE",
+                      "BLR",
+                      "BIH",
+                      "GEO",
+                      "KAZ",
+                      "XKX",
+                      "KGZ",
+                      "MDA",
+                      "MNE",
+                      "MKD",
+                      "SRB",
+                      "TJK",
+                      "TUR",
+                      "TKM",
+                      "UKR",
+                      "UZB",
+                      "ARG",
+                      "BLZ",
+                      "BOL",
+                      "BRA",
+                      "COL",
+                      "CUB",
+                      "DMA",
+                      "DOM",
+                      "ECU",
+                      "SLV",
+                      "GRD",
+                      "GTM",
+                      "HTI",
+                      "HND",
+                      "JAM",
+                      "MEX",
+                      "NIC",
+                      "PRY",
+                      "PER",
+                      "LCA",
+                      "VCT",
+                      "SUR",
+                      "VEN",
+                      "DZA",
+                      "DJI",
+                      "EGY",
+                      "IRN",
+                      "IRQ",
+                      "JOR",
+                      "LBN",
+                      "LBY",
+                      "MAR",
+                      "SYR",
+                      "TUN",
+                      "PSE",
+                      "YEM",
+                      "AFG",
+                      "BGD",
+                      "BTN",
+                      "IND",
+                      "MDV",
+                      "NPL",
+                      "PAK",
+                      "LKA"
+                    ]
+                  }
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "NR"
+                  ]
+                }
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "AGO",
+                      "BWA",
+                      "BDI",
+                      "COM",
+                      "COD",
+                      "ERI",
+                      "SWZ",
+                      "ETH",
+                      "KEN",
+                      "LSO",
+                      "MDG",
+                      "MWI",
+                      "MUS",
+                      "MOZ",
+                      "NAM",
+                      "RWA",
+                      "STP",
+                      "SOM",
+                      "ZAF",
+                      "SSD",
+                      "SDN",
+                      "TZA",
+                      "UGA",
+                      "ZMB",
+                      "ZWE",
+                      "BEN",
+                      "BFA",
+                      "CPV",
+                      "CMR",
+                      "CAF",
+                      "TCD",
+                      "COG",
+                      "CIV",
+                      "GNQ",
+                      "GAB",
+                      "GMB",
+                      "GHA",
+                      "GIN",
+                      "GNB",
+                      "LBR",
+                      "MLI",
+                      "MRT",
+                      "NER",
+                      "NGA",
+                      "SEN",
+                      "SLE",
+                      "TGO",
+                      "KHM",
+                      "CHN",
+                      "FJI",
+                      "IDN",
+                      "KIR",
+                      "PRK",
+                      "LAO",
+                      "MYS",
+                      "MHL",
+                      "FSM",
+                      "MNG",
+                      "MMR",
+                      "PNG",
+                      "PHL",
+                      "WSM",
+                      "SLB",
+                      "THA",
+                      "TLS",
+                      "TON",
+                      "TUV",
+                      "VUT",
+                      "VNM",
+                      "ALB",
+                      "ARM",
+                      "AZE",
+                      "BLR",
+                      "BIH",
+                      "GEO",
+                      "KAZ",
+                      "XKX",
+                      "KGZ",
+                      "MDA",
+                      "MNE",
+                      "MKD",
+                      "SRB",
+                      "TJK",
+                      "TUR",
+                      "TKM",
+                      "UKR",
+                      "UZB",
+                      "ARG",
+                      "BLZ",
+                      "BOL",
+                      "BRA",
+                      "COL",
+                      "CUB",
+                      "DMA",
+                      "DOM",
+                      "ECU",
+                      "SLV",
+                      "GRD",
+                      "GTM",
+                      "HTI",
+                      "HND",
+                      "JAM",
+                      "MEX",
+                      "NIC",
+                      "PRY",
+                      "PER",
+                      "LCA",
+                      "VCT",
+                      "SUR",
+                      "VEN",
+                      "DZA",
+                      "DJI",
+                      "EGY",
+                      "IRN",
+                      "IRQ",
+                      "JOR",
+                      "LBN",
+                      "LBY",
+                      "MAR",
+                      "SYR",
+                      "TUN",
+                      "PSE",
+                      "YEM",
+                      "AFG",
+                      "BGD",
+                      "BTN",
+                      "IND",
+                      "MDV",
+                      "NPL",
+                      "PAK",
+                      "LKA"
+                    ]
+                  },
+                  "locations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "document": {
+                          "type": "string"
+                        },
+                        "page": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "NR"
+                              ]
+                            }
+                          ]
+                        },
+                        "section_or_table": {
+                          "type": "string"
+                        },
+                        "quotation": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "document",
+                        "page",
+                        "section_or_table",
+                        "quotation"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "code",
+                  "locations"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "evidence",
+            "note"
+          ],
+          "additionalProperties": false
+        },
+        "SYSTEM SCALE": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "Pastoral/ extensive",
+                      "Intensive/ industrial",
+                      "Backyard/ smallholder",
+                      "Unclear/ not reported/ not relevant"
+                    ]
+                  }
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "NR"
+                  ]
+                }
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "Pastoral/ extensive",
+                      "Intensive/ industrial",
+                      "Backyard/ smallholder",
+                      "Unclear/ not reported/ not relevant"
+                    ]
+                  },
+                  "locations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "document": {
+                          "type": "string"
+                        },
+                        "page": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "NR"
+                              ]
+                            }
+                          ]
+                        },
+                        "section_or_table": {
+                          "type": "string"
+                        },
+                        "quotation": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "document",
+                        "page",
+                        "section_or_table",
+                        "quotation"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "code",
+                  "locations"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "evidence",
+            "note"
+          ],
+          "additionalProperties": false
+        },
+        "Livestock in urban/ peri-urban area?": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "Yes"
+                    ]
+                  }
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "NR"
+                  ]
+                }
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "Yes"
+                    ]
+                  },
+                  "locations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "document": {
+                          "type": "string"
+                        },
+                        "page": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "NR"
+                              ]
+                            }
+                          ]
+                        },
+                        "section_or_table": {
+                          "type": "string"
+                        },
+                        "quotation": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "document",
+                        "page",
+                        "section_or_table",
+                        "quotation"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "code",
+                  "locations"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "evidence",
+            "note"
+          ],
+          "additionalProperties": false
+        },
+        "Mixed system (livestock with crop and/or tree)?": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "Yes"
+                    ]
+                  }
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "NR"
+                  ]
+                }
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "Yes"
+                    ]
+                  },
+                  "locations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "document": {
+                          "type": "string"
+                        },
+                        "page": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "NR"
+                              ]
+                            }
+                          ]
+                        },
+                        "section_or_table": {
+                          "type": "string"
+                        },
+                        "quotation": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "document",
+                        "page",
+                        "section_or_table",
+                        "quotation"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "code",
+                  "locations"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "evidence",
+            "note"
+          ],
+          "additionalProperties": false
+        },
+        "VALUE CHAIN STAGE": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "Inputs - feed, fodder & forage",
+                      "Inputs - livestock animal",
+                      "Inputs - veterinary products & services",
+                      "Inputs - all other inputs",
+                      "Production system- animal rearing / ASF production environment & context",
+                      "Processing & distribution",
+                      "Retail & consumption of products /ASF by humans",
+                      "Recycling & co-products",
+                      "Not explicitly stated/ not relevant"
+                    ]
+                  }
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "NR"
+                  ]
+                }
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "Inputs - feed, fodder & forage",
+                      "Inputs - livestock animal",
+                      "Inputs - veterinary products & services",
+                      "Inputs - all other inputs",
+                      "Production system- animal rearing / ASF production environment & context",
+                      "Processing & distribution",
+                      "Retail & consumption of products /ASF by humans",
+                      "Recycling & co-products",
+                      "Not explicitly stated/ not relevant"
+                    ]
+                  },
+                  "locations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "document": {
+                          "type": "string"
+                        },
+                        "page": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "NR"
+                              ]
+                            }
+                          ]
+                        },
+                        "section_or_table": {
+                          "type": "string"
+                        },
+                        "quotation": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "document",
+                        "page",
+                        "section_or_table",
+                        "quotation"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "code",
+                  "locations"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "evidence",
+            "note"
+          ],
+          "additionalProperties": false
+        },
+        "Policy, finance & governance?": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "Yes"
+                    ]
+                  }
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "NR"
+                  ]
+                }
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "Yes"
+                    ]
+                  },
+                  "locations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "document": {
+                          "type": "string"
+                        },
+                        "page": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "NR"
+                              ]
+                            }
+                          ]
+                        },
+                        "section_or_table": {
+                          "type": "string"
+                        },
+                        "quotation": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "document",
+                        "page",
+                        "section_or_table",
+                        "quotation"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "code",
+                  "locations"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "evidence",
+            "note"
+          ],
+          "additionalProperties": false
+        },
+        "LIVESTOCK ANIMALS": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "Cattle",
+                      "Small ruminant",
+                      "Pigs",
+                      "Poultry",
+                      "Not explicitly stated/data not separated/not relevant",
+                      "Other"
+                    ]
+                  }
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "NR"
+                  ]
+                }
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "Cattle",
+                      "Small ruminant",
+                      "Pigs",
+                      "Poultry",
+                      "Not explicitly stated/data not separated/not relevant",
+                      "Other"
+                    ]
+                  },
+                  "locations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "document": {
+                          "type": "string"
+                        },
+                        "page": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "NR"
+                              ]
+                            }
+                          ]
+                        },
+                        "section_or_table": {
+                          "type": "string"
+                        },
+                        "quotation": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "document",
+                        "page",
+                        "section_or_table",
+                        "quotation"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "code",
+                  "locations"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "note": {
+              "type": "string"
+            },
+            "other_specification": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "species_evidence": {
+              "type": "array",
+              "description": "One evidence-linked entry per distinct explicitly identified eligible livestock species or type; additional to the existing category-level evidence. Empty if none is identified. Each Other specification must match a species entry coded Other.",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "species": {
+                    "type": "string",
+                    "description": "Explicitly identified livestock species or type, not an inferred species."
+                  },
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "Cattle",
+                      "Small ruminant",
+                      "Pigs",
+                      "Poultry",
+                      "Other"
+                    ]
+                  },
+                  "locations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "document": {
+                          "type": "string"
+                        },
+                        "page": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "NR"
+                              ]
+                            }
+                          ]
+                        },
+                        "section_or_table": {
+                          "type": "string"
+                        },
+                        "quotation": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "document",
+                        "page",
+                        "section_or_table",
+                        "quotation"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "species",
+                  "code",
+                  "locations"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "value",
+            "evidence",
+            "note",
+            "other_specification",
+            "species_evidence"
+          ],
+          "additionalProperties": false
+        },
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "Availability, access, frequency, affordability of ASF",
+                      "Consumer's nutritional adequacy, diet diversity, nutrition-related NCDs/ nutritional value of ASF",
+                      "Food safety of ASF",
+                      "Food (in)security score/ measurement related to ASF"
+                    ]
+                  }
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "NR"
+                  ]
+                }
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "Availability, access, frequency, affordability of ASF",
+                      "Consumer's nutritional adequacy, diet diversity, nutrition-related NCDs/ nutritional value of ASF",
+                      "Food safety of ASF",
+                      "Food (in)security score/ measurement related to ASF"
+                    ]
+                  },
+                  "locations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "document": {
+                          "type": "string"
+                        },
+                        "page": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "NR"
+                              ]
+                            }
+                          ]
+                        },
+                        "section_or_table": {
+                          "type": "string"
+                        },
+                        "quotation": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "document",
+                        "page",
+                        "section_or_table",
+                        "quotation"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "code",
+                  "locations"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "evidence",
+            "note"
+          ],
+          "additionalProperties": false
+        },
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "Income for livestock keepers and other value chain actors",
+                      "Livestock or livestock system productivity/ efficiency",
+                      "Job creation and employment",
+                      "Participation of and benefits for women, youth",
+                      "Participation of and benefits for other marginalized groups",
+                      "Resilience, including assets/savings"
+                    ]
+                  }
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "NR"
+                  ]
+                }
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "Income for livestock keepers and other value chain actors",
+                      "Livestock or livestock system productivity/ efficiency",
+                      "Job creation and employment",
+                      "Participation of and benefits for women, youth",
+                      "Participation of and benefits for other marginalized groups",
+                      "Resilience, including assets/savings"
+                    ]
+                  },
+                  "locations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "document": {
+                          "type": "string"
+                        },
+                        "page": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "NR"
+                              ]
+                            }
+                          ]
+                        },
+                        "section_or_table": {
+                          "type": "string"
+                        },
+                        "quotation": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "document",
+                        "page",
+                        "section_or_table",
+                        "quotation"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "code",
+                  "locations"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "evidence",
+            "note"
+          ],
+          "additionalProperties": false
+        },
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "Livestock AMR/antimicrobial use",
+                      "Livestock health, disease and welfare",
+                      "Human health (not related to nutrition)"
+                    ]
+                  }
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "NR"
+                  ]
+                }
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "Livestock AMR/antimicrobial use",
+                      "Livestock health, disease and welfare",
+                      "Human health (not related to nutrition)"
+                    ]
+                  },
+                  "locations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "document": {
+                          "type": "string"
+                        },
+                        "page": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "NR"
+                              ]
+                            }
+                          ]
+                        },
+                        "section_or_table": {
+                          "type": "string"
+                        },
+                        "quotation": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "document",
+                        "page",
+                        "section_or_table",
+                        "quotation"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "code",
+                  "locations"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "evidence",
+            "note"
+          ],
+          "additionalProperties": false
+        },
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "Biodiversity-related impacts",
+                      "Water (quality and quantity) related impacts",
+                      "Air-related impacts",
+                      "Land and soil (quality) related impacts",
+                      "Impact of livestock on climate",
+                      "Impact of climate change on livestock",
+                      "Climate adaptation and resilience",
+                      "Climate mitigation"
+                    ]
+                  }
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "NR"
+                  ]
+                }
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "Biodiversity-related impacts",
+                      "Water (quality and quantity) related impacts",
+                      "Air-related impacts",
+                      "Land and soil (quality) related impacts",
+                      "Impact of livestock on climate",
+                      "Impact of climate change on livestock",
+                      "Climate adaptation and resilience",
+                      "Climate mitigation"
+                    ]
+                  },
+                  "locations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "document": {
+                          "type": "string"
+                        },
+                        "page": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "NR"
+                              ]
+                            }
+                          ]
+                        },
+                        "section_or_table": {
+                          "type": "string"
+                        },
+                        "quotation": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "document",
+                        "page",
+                        "section_or_table",
+                        "quotation"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "code",
+                  "locations"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "evidence",
+            "note"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "Source Type",
+        "Review type",
+        "Protocol registered or available",
+        "Study validity assessed",
+        "Author-stated objective of review",
+        "Earliest eligible study publication year",
+        "Latest eligible study publication year",
+        "REGIONS (see separate country list)",
+        "Countries (where stated)",
+        "SYSTEM SCALE",
+        "Livestock in urban/ peri-urban area?",
+        "Mixed system (livestock with crop and/or tree)?",
+        "VALUE CHAIN STAGE",
+        "Policy, finance & governance?",
+        "LIVESTOCK ANIMALS",
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION",
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH",
+        "OUTCOME 3: ONE HEALTH (not including environmental health)",
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE"
+      ],
+      "additionalProperties": false
+    },
+    "supplementary_materials_status": {
+      "type": "string",
+      "enum": [
+        "available and examined",
+        "none identified",
+        "identified but unavailable",
+        "NR"
+      ]
+    },
+    "extraction_note": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "extraction",
+    "supplementary_materials_status",
+    "extraction_note"
+  ],
+  "additionalProperties": false
+}
