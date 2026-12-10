@@ -20,7 +20,8 @@ jobs:
         with:
           use-public-rspm: true
       - name: Install dependencies
-        run: Rscript -e 'install.packages("httr2")'
+        run: |
+          Rscript -e 'install.packages(c("httr2","jsonlite")); stopifnot(requireNamespace("httr2",quietly=TRUE),requireNamespace("jsonlite",quietly=TRUE)); invisible(httr2::req_body_json(httr2::request("https://example.com"),list(test=TRUE)))'
       - uses: actions/download-artifact@v4
         with:
           name: W04-V8-final-validation-48526793208-1
