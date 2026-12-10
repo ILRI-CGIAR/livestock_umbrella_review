@@ -1,4 +1,4 @@
-name: W04 interim RIS export
+name: W04 final and incremental RIS export
 on:
   push:
     branches: [main]
@@ -26,16 +26,24 @@ jobs:
           path: enrichment_archive
       - uses: actions/download-artifact@v4
         with:
+          name: W04-V8-production-stage8-48584138576-1
+          run-id: 48584138576
+          github-token: ${{ github.token }}
+          path: checkpoint_archive
+      - uses: actions/download-artifact@v4
+        with:
           name: W04-V8-production-stage2-48569654473-1
           run-id: 48569654473
           github-token: ${{ github.token }}
-          path: checkpoint_archive
+          path: previous_archive
       - name: Verify and restore inputs
         run: |
           set -o pipefail
-          mkdir -p inputs checkpoint diagnostics restricted
+          mkdir -p inputs checkpoint diagnostics restricted previous
           (cd enrichment_archive && sha256sum -c SHA256SUMS)
           (cd checkpoint_archive && sha256sum -c SHA256SUMS)
+          (cd previous_archive && sha256sum -c SHA256SUMS)
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in previous_archive/screening-data.tar.gz.enc | tar -xzf - -C previous
           openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in enrichment_archive/enrichment-data.tar.gz.enc | tar -xzf - -C inputs
           cp enrichment_archive/output_manifest.csv inputs/output_manifest.csv
           openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in checkpoint_archive/screening-data.tar.gz.enc | tar -xzf - -C checkpoint
@@ -56,6 +64,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: W04-interim-RIS-${{ github.run_id }}-${{ github.run_attempt }}
+          name: W04-final-RIS-${{ github.run_id }}-${{ github.run_attempt }}
           path: diagnostics/
           retention-days: 90
