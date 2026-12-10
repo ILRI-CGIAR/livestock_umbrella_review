@@ -87,9 +87,11 @@ target<-which(!idx$record_id %in% existing$record_id)
 stopifnot(length(target)==37641L,sum(idx$block[target]=="human_1")==3163L,sum(idx$block[target]=="human_2")==1177L,sum(idx$decision[target]=="unscreened")==33301L)
 write.csv(allocation_extended,"outputs/allocation_extended.csv",row.names=FALSE)
 cat("PASS: exact frozen V8; 4000 existing V8 records reused; 37641 remaining\n")
+target<-target[idx$block[target] %in% c("human_1","human_2")]
+stopifnot(length(target)==4340L)
 target_enriched<-target
 records<-list()
-for(dec in c("include","exclude","unscreened")){
+for(dec in c("include","exclude")){
  ix<-which(idx$decision==dec)
  orig<-read_ris(file.path("inputs",paste0(dec,"_original.ris")))
  enr<-read_ris(file.path("inputs",paste0(dec,"_enriched.ris")))
@@ -99,10 +101,10 @@ for(dec in c("include","exclude","unscreened")){
  }
 
 }
-stopifnot(length(records)==37641L,!anyDuplicated(vapply(records,function(x)x$id,character(1))),setequal(vapply(records,function(x)x$id,character(1)),idx$record_id[target]),all(vapply(records,function(x)x$view=="enriched",logical(1))))
+stopifnot(length(records)==4340L,!anyDuplicated(vapply(records,function(x)x$id,character(1))),setequal(vapply(records,function(x)x$id,character(1)),idx$record_id[target]),all(vapply(records,function(x)x$view=="enriched",logical(1))))
 set.seed(cfg$seed+1L)
 record_blocks<-idx$block[match(vapply(records,function(x)x$id,character(1)),idx$record_id)]
-groups<-list(which(record_blocks=="human_1"),which(record_blocks=="human_2"),which(!record_blocks %in% c("human_1","human_2")))
+groups<-list(which(record_blocks=="human_1"),which(record_blocks=="human_2"))
 records<-records[unlist(lapply(groups,function(g)g[sample.int(length(g))]),use.names=FALSE)]
 fields<-c("title","abstract","keywords","journal")
 stopifnot(all(vapply(records,function(r)identical(names(r$data),fields),logical(1))))
@@ -364,10 +366,10 @@ cost<-sum((usage$input-usage$cached)*cfg$pricing$cache_write_per_million+usage$c
  u<-do.call(rbind,all_usage)
  ledger<-list(completed_waves=wave,completed_records=length(all_rows),requests=nrow(u),input_tokens=sum(u$input),cached_tokens=sum(u$cached),output_tokens=sum(u$output),cached_fraction_all_input=sum(u$cached)/sum(u$input),estimated_cost_upper_usd=total_cost,prior_spend_usd=prior_total,remaining_budget_usd=cfg$budget_usd-prior_total-cfg$outstanding_batch_reserve_usd-total_cost,third_votes=total_third,missing_usage_requests=sum(u$missing_usage),maximum_reserved_usd=max_reserved)
  writeLines(toJSON(ledger,auto_unbox=TRUE,pretty=TRUE),"diagnostics/cost_ledger.json")
- cat("Wave",wave,"completed; cumulative validation estimated cost USD:",total_cost,"\n")
+ cat("Wave",wave,"completed; cumulative production estimated cost USD:",total_cost,"\n")
 }
 records<-all_records;bounds<-all_bounds;rows<-all_rows
-stopifnot(length(rows)>0L,length(rows)<=37641L)
+stopifnot(length(rows)>0L,length(rows)<=4340L)
 results<-rows
 df<-do.call(rbind,lapply(results,function(v)data.frame(record_id=v$record_id,view=v$view,llm_decision=if(is.null(v$decision))NA_character_ else v$decision,justification=if(is.null(v$justification))NA_character_ else v$justification,relevant_protocol=v$relevant_protocol)))
 j<-match(df$record_id,idx$record_id)
@@ -393,8 +395,10 @@ cat("Canonical coverage:",nrow(combined),"/",nrow(idx),"; pending:",nrow(idx)-nr
 flags<-df[!is.na(df$relevant_protocol)&df$relevant_protocol,]
 flags$title<-vapply(flags$record_id,function(id)records[[match(id,vapply(records,function(x)x$id,character(1)))]]$data$title,character(1))
 flags$journal<-vapply(flags$record_id,function(id)records[[match(id,vapply(records,function(x)x$id,character(1)))]]$data$journal,character(1))
-write.csv(flags,"outputs/relevant_protocols.csv",row.names=FALSE)
-write.csv(data.frame(flagged=nrow(flags),unresolved_flags=sum(is.na(df$relevant_protocol)),flagged_with_include=sum(flags$llm_decision=="include",na.rm=TRUE)),"diagnostics/protocol_counts.csv",row.names=FALSE)
+flags_all<-rbind(read.csv("prior_v8/relevant_protocols.csv",stringsAsFactors=FALSE),read.csv("prior_final/relevant_protocols.csv",stringsAsFactors=FALSE),flags)
+stopifnot(!anyDuplicated(flags_all$record_id),setequal(flags_all$record_id,combined$record_id[!is.na(combined$relevant_protocol)&combined$relevant_protocol]))
+write.csv(flags_all,"outputs/relevant_protocols.csv",row.names=FALSE)
+write.csv(data.frame(flagged=nrow(flags_all),unresolved_flags=sum(is.na(combined$relevant_protocol)),flagged_with_include=sum(flags_all$llm_decision=="include",na.rm=TRUE)),"diagnostics/protocol_counts.csv",row.names=FALSE)
 cat("Production stage:",sum(!is.na(df$llm_decision)),"new resolved;",sum(is.na(df$llm_decision)),"new unresolved; pending:",nrow(idx)-nrow(combined),"\n")
 print(ledger)
 print(read.csv("diagnostics/protocol_counts.csv"))
