@@ -1,0 +1,41 @@
+name: W12 first block reference audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/w12_first_block_audit.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ZENODO_ACCESS_TOKEN: ${{ secrets.ZENODO_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - name: Install and verify dependencies
+        run: |
+          Rscript -e 'install.packages(c("httr2","jsonlite","digest","readxl")); stopifnot(all(vapply(c("httr2","jsonlite","digest","readxl"),requireNamespace,logical(1),quietly=TRUE)))'
+      - name: Check syntax and audit
+        run: |
+          mkdir -p diagnostics
+          Rscript -e 'invisible(parse(file="scripts/diagnostics/w12_first_block_audit.R"))'
+          set -o pipefail
+          Rscript scripts/diagnostics/w12_first_block_audit.R 2>&1 | tee diagnostics/audit.log
+      - name: Encrypt restricted reference materials
+        if: always()
+        run: |
+          set -o pipefail
+          if [ -d restricted ]; then
+            tar -czf - -C restricted . | openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -out diagnostics/reference-audit.tar.gz.enc
+            (cd diagnostics && sha256sum reference-audit.tar.gz.enc > SHA256SUMS)
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: W12-reference-audit-${{ github.run_id }}-${{ github.run_attempt }}
+          path: diagnostics/
+          retention-days: 90
