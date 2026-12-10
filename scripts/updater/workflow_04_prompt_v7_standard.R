@@ -191,17 +191,21 @@ writeLines(if(is.null(new))"DEFERRED" else as.character(new$id),"diagnostics/zen
 upload<-function(p){
  stopifnot(file.exists(p))
  if(is.null(new)){cat(basename(p),"\n",file="diagnostics/deferred_archive_uploads.log",append=TRUE);return(invisible(FALSE))}
- src<-p
- if(file.info(p)$size>5*1024^2){
-  # Lossless gzip avoids retransmitting thousands of identical prompt copies.
-  src<-paste0(p,".gz")
-  if(!file.exists(src)||file.mtime(src)<file.mtime(p)){
-   con<-file(p,"rb");out<-gzfile(src,"wb",compression=6)
-   repeat{chunk<-readBin(con,"raw",n=1024^2);if(!length(chunk))break;writeBin(chunk,out)}
-   close(con);close(out)
-  }
- }
  tryCatch({
+  src<-p
+  if(file.info(p)$size>5*1024^2 && !grepl("\\.gz$",p)){
+   src<-paste0(p,".gz")
+   if(!file.exists(src)||file.mtime(src)<file.mtime(p)){
+    tmp<-tempfile(tmpdir=dirname(p))
+    # Local compression is isolated from network connections; atomic rename.
+    local({
+     input_conn<-file(p,"rb");on.exit(close(input_conn),add=TRUE)
+     output_conn<-gzfile(tmp,"wb",compression=6);on.exit(close(output_conn),add=TRUE)
+     repeat{chunk<-readBin(input_conn,"raw",n=1024^2);if(!length(chunk))break;writeBin(chunk,output_conn)}
+    })
+    stopifnot(file.rename(tmp,src))
+   }
+  }
   req_perform(zreq(paste0(new$links$bucket,"/",basename(src)))|>req_method("PUT")|>req_body_file(src)|>req_retry(max_tries=3,retry_on_failure=TRUE))
   invisible(TRUE)
  },error=function(e){
@@ -411,6 +415,6 @@ for(i in seq_len(nrow(df))){
 }
 write.csv(dout,"diagnostics/v7_decisions_deidentified.csv",row.names=FALSE,fileEncoding="UTF-8")
 
-for(p in c(list.files("outputs",full.names=TRUE),list.files("diagnostics",full.names=TRUE)))if(basename(p)!="run.log"&&!grepl("\\.gz$",p))upload(p)
+for(p in c(list.files("outputs",full.names=TRUE),list.files("diagnostics",full.names=TRUE)))if(!basename(p) %in% c("run.log","deferred_archive_uploads.log")&&!grepl("\\.gz$",p))upload(p)
 cat("V7 screening:",sum(!is.na(df$llm_decision)),"resolved;",sum(is.na(df$llm_decision)),"unresolved; validation and holdout untouched\n")
 if(anyNA(df$llm_decision))cat("NOTE: unresolved records retained separately; performance based only on resolved records, not final validation.\n")
