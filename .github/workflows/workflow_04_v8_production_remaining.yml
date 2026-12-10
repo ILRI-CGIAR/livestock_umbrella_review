@@ -1,0 +1,1782 @@
+name: W04 V8 production remaining corpus
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/workflow_04_v8_production_remaining.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: livestock-w04-prompt-development
+  cancel-in-progress: false
+jobs:
+  stage2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      PRODUCTION_STAGE: 2
+      ZENODO_ACCESS_TOKEN: ${{ secrets.ZENODO_ACCESS_TOKEN }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Initialise diagnostics
+        run: |
+          mkdir -p diagnostics
+          echo "V8 remaining corpus run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT" > diagnostics/run_identity.txt
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - name: Install dependencies
+        run: Rscript -e 'install.packages(c("httr2","jsonlite","digest"))'
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V1-47510791274-1
+          run-id: 47510791274
+          github-token: ${{ github.token }}
+          path: prior_diagnostics
+      - name: Verify prior allocation and expenditure archive
+        run: |
+          (cd prior_diagnostics && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v1
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_diagnostics/screening-data.tar.gz.enc | tar -xzf - -C prior_v1
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V2-standard-47525139855-1
+          run-id: 47525139855
+          github-token: ${{ github.token }}
+          path: prior_v2_archive
+      - name: Recover completed V2 results and expenditure ledger
+        run: |
+          (cd prior_v2_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v2
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v2_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v2
+          test -s prior_v2/initial_votes_requests.jsonl
+          test -s prior_v2/decisions.csv
+          test -s prior_v2_archive/cost_ledger.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V3-standard-47529905569-1
+          run-id: 47529905569
+          github-token: ${{ github.token }}
+          path: prior_v3_archive
+      - name: Recover completed V3 results and expenditure ledger
+        run: |
+          (cd prior_v3_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v3
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v3_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v3
+          test -s prior_v3/initial_votes_requests.jsonl
+          test -s prior_v3/decisions.csv
+          test -s prior_v3_archive/cost_ledger.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V4-standard-47536030313-1
+          run-id: 47536030313
+          github-token: ${{ github.token }}
+          path: cancelled_v4_archive
+      - name: Verify cancelled run archive and budget
+        run: |
+          (cd cancelled_v4_archive && sha256sum -c SHA256SUMS)
+          test -s cancelled_v4_archive/budget_preflight.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V4-standard-47536690752-1
+          run-id: 47536690752
+          github-token: ${{ github.token }}
+          path: prior_v4_archive
+      - name: Recover completed corrected V4 results and expenditure ledger
+        run: |
+          (cd prior_v4_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v4
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v4_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v4
+          test -s prior_v4/initial_votes_requests.jsonl
+          test -s prior_v4/decisions.csv
+          test -s prior_v4_archive/cost_ledger.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V5-standard-47623520905-1
+          run-id: 47623520905
+          github-token: ${{ github.token }}
+          path: prior_v5_archive
+      - name: Recover completed V5 results and expenditure ledger
+        run: |
+          (cd prior_v5_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v5
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v5_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v5
+          test -s prior_v5/decisions.csv
+          test -s prior_v5/initial_votes_requests.jsonl
+          test -s prior_v5_archive/cost_ledger.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: W02-abstract-enrichment-47501740617-1
+          run-id: 47501740617
+          github-token: ${{ github.token }}
+          path: enrichment_archive
+      - name: Recover immutable enriched source corpus
+        run: |
+          (cd enrichment_archive && sha256sum -c SHA256SUMS)
+          mkdir -p inputs
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in enrichment_archive/enrichment-data.tar.gz.enc | tar -xzf - -C inputs
+          # W02 writes the manifest to diagnostics, outside the encrypted tar.
+          test -s enrichment_archive/output_manifest.csv
+          cp enrichment_archive/output_manifest.csv inputs/output_manifest.csv
+          test -s inputs/output_manifest.csv
+          echo "PASS: W02 manifest restored from its original diagnostics location"
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V6-standard-47633394937-1
+          run-id: 47633394937
+          github-token: ${{ github.token }}
+          path: prior_v6_fixed_archive
+      - name: Recover fixed V6 results and expenditure ledger
+        run: |
+          (cd prior_v6_fixed_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v6_fixed
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v6_fixed_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v6_fixed
+          test -s prior_v6_fixed_archive/cost_ledger.json
+          test -s prior_v6_fixed/decisions.csv
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V6-rotating5-47645100991-1
+          run-id: 47645100991
+          github-token: ${{ github.token }}
+          path: prior_v6_rotating_archive
+      - name: Recover rotating V6 results and expenditure ledger
+        run: |
+          (cd prior_v6_rotating_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v6_rotating
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v6_rotating_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v6_rotating
+          test -s prior_v6_rotating_archive/cost_ledger.json
+          test -s prior_v6_rotating/v6_combined_decisions.csv
+          test -s prior_v6_rotating/allocation_extended.csv
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V7-standard-48495116147-1
+          run-id: 48495116147
+          github-token: ${{ github.token }}
+          path: prior_v7_archive
+      - name: Recover V7 completed screening results and expenditure ledger
+        run: |
+          (cd prior_v7_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v7
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v7_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v7
+          test -s prior_v7_archive/cost_ledger.json
+          test -s prior_v7/decisions.csv
+          test -s prior_v7/allocation_extended.csv
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V8-standard-48519650877-1
+          run-id: 48519650877
+          github-token: ${{ github.token }}
+          path: prior_v8_archive
+      - name: Recover V8 frozen prompt and expenditure ledger
+        run: |
+          (cd prior_v8_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v8
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v8_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v8
+          test -s prior_v8_archive/cost_ledger.json
+          test -s prior_v8/decisions.csv
+          test -s prior_v8/allocation_extended.csv
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V8-final-validation-48526793208-1
+          run-id: 48526793208
+          github-token: ${{ github.token }}
+          path: prior_final_archive
+      - name: Recover completed independent validation
+        run: |
+          (cd prior_final_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_final
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_final_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_final
+          test -s prior_final_archive/cost_ledger.json
+          test -s prior_final/decisions.csv
+          test -s prior_final/relevant_protocols.csv
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V8-production-stage1-48556976978-1
+          run-id: 48556976978
+          github-token: ${{ github.token }}
+          path: prior_stage1_archive
+      - name: Recover verified baseline
+        run: |
+          (cd prior_stage1_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_stage1
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_stage1_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_stage1
+          test -s prior_stage1/canonical_v8_decisions.csv
+          test -s prior_stage1_archive/cost_ledger.json
+      - name: Determine preceding stage
+        id: predecessor
+        run: echo "stage=$((PRODUCTION_STAGE-1))" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        if: ${{ 2 > 2 }}
+        with:
+          name: W04-V8-production-stage${{ steps.predecessor.outputs.stage }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: prior_stage_archive
+      - name: Restore preceding canonical checkpoint
+        run: |
+          set -o pipefail
+          if [ "$PRODUCTION_STAGE" = 2 ]; then
+            cp -a prior_stage1_archive prior_stage_archive
+            cp -a prior_stage1 prior_stage
+          else
+            (cd prior_stage_archive && sha256sum -c SHA256SUMS)
+            mkdir -p prior_stage
+            openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_stage_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_stage
+          fi
+          test -s prior_stage/canonical_v8_decisions.csv
+          test -s prior_stage_archive/cost_ledger.json
+      - name: Verify installed R dependencies
+        run: Rscript -e 'stopifnot(all(vapply(c("httr2","jsonlite","digest"),requireNamespace,logical(1),quietly=TRUE))); invisible(httr2::req_body_json(httr2::request("https://example.com"),list(test=TRUE)))'
+      - name: Syntax check
+        run: Rscript -e 'invisible(parse(file="scripts/updater/workflow_04_v8_production_remaining.R"))'
+      - name: Screen next 5000 records with frozen V8
+        run: |
+          mkdir -p outputs diagnostics
+          set -o pipefail
+          Rscript scripts/updater/workflow_04_v8_production_remaining.R 2>&1 | tee diagnostics/run.log
+      - name: Package restricted outputs
+        if: ${{ always() }}
+        run: |
+          mkdir -p outputs diagnostics
+          if [ -n "$(ls -A outputs)" ]; then
+            tar -czf - -C outputs . | openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -out diagnostics/screening-data.tar.gz.enc
+            (cd diagnostics && sha256sum screening-data.tar.gz.enc > SHA256SUMS)
+          fi
+      - name: Upload GitHub Actions artifacts
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: W04-V8-production-stage2-${{ github.run_id }}-${{ github.run_attempt }}
+          path: diagnostics/
+          retention-days: 90
+          if-no-files-found: error
+
+  stage3:
+    needs: stage2
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      PRODUCTION_STAGE: 3
+      ZENODO_ACCESS_TOKEN: ${{ secrets.ZENODO_ACCESS_TOKEN }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Initialise diagnostics
+        run: |
+          mkdir -p diagnostics
+          echo "V8 remaining corpus run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT" > diagnostics/run_identity.txt
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - name: Install dependencies
+        run: Rscript -e 'install.packages(c("httr2","jsonlite","digest"))'
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V1-47510791274-1
+          run-id: 47510791274
+          github-token: ${{ github.token }}
+          path: prior_diagnostics
+      - name: Verify prior allocation and expenditure archive
+        run: |
+          (cd prior_diagnostics && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v1
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_diagnostics/screening-data.tar.gz.enc | tar -xzf - -C prior_v1
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V2-standard-47525139855-1
+          run-id: 47525139855
+          github-token: ${{ github.token }}
+          path: prior_v2_archive
+      - name: Recover completed V2 results and expenditure ledger
+        run: |
+          (cd prior_v2_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v2
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v2_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v2
+          test -s prior_v2/initial_votes_requests.jsonl
+          test -s prior_v2/decisions.csv
+          test -s prior_v2_archive/cost_ledger.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V3-standard-47529905569-1
+          run-id: 47529905569
+          github-token: ${{ github.token }}
+          path: prior_v3_archive
+      - name: Recover completed V3 results and expenditure ledger
+        run: |
+          (cd prior_v3_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v3
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v3_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v3
+          test -s prior_v3/initial_votes_requests.jsonl
+          test -s prior_v3/decisions.csv
+          test -s prior_v3_archive/cost_ledger.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V4-standard-47536030313-1
+          run-id: 47536030313
+          github-token: ${{ github.token }}
+          path: cancelled_v4_archive
+      - name: Verify cancelled run archive and budget
+        run: |
+          (cd cancelled_v4_archive && sha256sum -c SHA256SUMS)
+          test -s cancelled_v4_archive/budget_preflight.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V4-standard-47536690752-1
+          run-id: 47536690752
+          github-token: ${{ github.token }}
+          path: prior_v4_archive
+      - name: Recover completed corrected V4 results and expenditure ledger
+        run: |
+          (cd prior_v4_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v4
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v4_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v4
+          test -s prior_v4/initial_votes_requests.jsonl
+          test -s prior_v4/decisions.csv
+          test -s prior_v4_archive/cost_ledger.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V5-standard-47623520905-1
+          run-id: 47623520905
+          github-token: ${{ github.token }}
+          path: prior_v5_archive
+      - name: Recover completed V5 results and expenditure ledger
+        run: |
+          (cd prior_v5_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v5
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v5_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v5
+          test -s prior_v5/decisions.csv
+          test -s prior_v5/initial_votes_requests.jsonl
+          test -s prior_v5_archive/cost_ledger.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: W02-abstract-enrichment-47501740617-1
+          run-id: 47501740617
+          github-token: ${{ github.token }}
+          path: enrichment_archive
+      - name: Recover immutable enriched source corpus
+        run: |
+          (cd enrichment_archive && sha256sum -c SHA256SUMS)
+          mkdir -p inputs
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in enrichment_archive/enrichment-data.tar.gz.enc | tar -xzf - -C inputs
+          # W02 writes the manifest to diagnostics, outside the encrypted tar.
+          test -s enrichment_archive/output_manifest.csv
+          cp enrichment_archive/output_manifest.csv inputs/output_manifest.csv
+          test -s inputs/output_manifest.csv
+          echo "PASS: W02 manifest restored from its original diagnostics location"
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V6-standard-47633394937-1
+          run-id: 47633394937
+          github-token: ${{ github.token }}
+          path: prior_v6_fixed_archive
+      - name: Recover fixed V6 results and expenditure ledger
+        run: |
+          (cd prior_v6_fixed_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v6_fixed
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v6_fixed_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v6_fixed
+          test -s prior_v6_fixed_archive/cost_ledger.json
+          test -s prior_v6_fixed/decisions.csv
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V6-rotating5-47645100991-1
+          run-id: 47645100991
+          github-token: ${{ github.token }}
+          path: prior_v6_rotating_archive
+      - name: Recover rotating V6 results and expenditure ledger
+        run: |
+          (cd prior_v6_rotating_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v6_rotating
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v6_rotating_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v6_rotating
+          test -s prior_v6_rotating_archive/cost_ledger.json
+          test -s prior_v6_rotating/v6_combined_decisions.csv
+          test -s prior_v6_rotating/allocation_extended.csv
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V7-standard-48495116147-1
+          run-id: 48495116147
+          github-token: ${{ github.token }}
+          path: prior_v7_archive
+      - name: Recover V7 completed screening results and expenditure ledger
+        run: |
+          (cd prior_v7_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v7
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v7_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v7
+          test -s prior_v7_archive/cost_ledger.json
+          test -s prior_v7/decisions.csv
+          test -s prior_v7/allocation_extended.csv
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V8-standard-48519650877-1
+          run-id: 48519650877
+          github-token: ${{ github.token }}
+          path: prior_v8_archive
+      - name: Recover V8 frozen prompt and expenditure ledger
+        run: |
+          (cd prior_v8_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v8
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v8_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v8
+          test -s prior_v8_archive/cost_ledger.json
+          test -s prior_v8/decisions.csv
+          test -s prior_v8/allocation_extended.csv
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V8-final-validation-48526793208-1
+          run-id: 48526793208
+          github-token: ${{ github.token }}
+          path: prior_final_archive
+      - name: Recover completed independent validation
+        run: |
+          (cd prior_final_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_final
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_final_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_final
+          test -s prior_final_archive/cost_ledger.json
+          test -s prior_final/decisions.csv
+          test -s prior_final/relevant_protocols.csv
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V8-production-stage1-48556976978-1
+          run-id: 48556976978
+          github-token: ${{ github.token }}
+          path: prior_stage1_archive
+      - name: Recover verified baseline
+        run: |
+          (cd prior_stage1_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_stage1
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_stage1_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_stage1
+          test -s prior_stage1/canonical_v8_decisions.csv
+          test -s prior_stage1_archive/cost_ledger.json
+      - name: Determine preceding stage
+        id: predecessor
+        run: echo "stage=$((PRODUCTION_STAGE-1))" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        if: ${{ 3 > 2 }}
+        with:
+          name: W04-V8-production-stage${{ steps.predecessor.outputs.stage }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: prior_stage_archive
+      - name: Restore preceding canonical checkpoint
+        run: |
+          set -o pipefail
+          if [ "$PRODUCTION_STAGE" = 2 ]; then
+            cp -a prior_stage1_archive prior_stage_archive
+            cp -a prior_stage1 prior_stage
+          else
+            (cd prior_stage_archive && sha256sum -c SHA256SUMS)
+            mkdir -p prior_stage
+            openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_stage_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_stage
+          fi
+          test -s prior_stage/canonical_v8_decisions.csv
+          test -s prior_stage_archive/cost_ledger.json
+      - name: Verify installed R dependencies
+        run: Rscript -e 'stopifnot(all(vapply(c("httr2","jsonlite","digest"),requireNamespace,logical(1),quietly=TRUE))); invisible(httr2::req_body_json(httr2::request("https://example.com"),list(test=TRUE)))'
+      - name: Syntax check
+        run: Rscript -e 'invisible(parse(file="scripts/updater/workflow_04_v8_production_remaining.R"))'
+      - name: Screen next 5000 records with frozen V8
+        run: |
+          mkdir -p outputs diagnostics
+          set -o pipefail
+          Rscript scripts/updater/workflow_04_v8_production_remaining.R 2>&1 | tee diagnostics/run.log
+      - name: Package restricted outputs
+        if: ${{ always() }}
+        run: |
+          mkdir -p outputs diagnostics
+          if [ -n "$(ls -A outputs)" ]; then
+            tar -czf - -C outputs . | openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -out diagnostics/screening-data.tar.gz.enc
+            (cd diagnostics && sha256sum screening-data.tar.gz.enc > SHA256SUMS)
+          fi
+      - name: Upload GitHub Actions artifacts
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: W04-V8-production-stage3-${{ github.run_id }}-${{ github.run_attempt }}
+          path: diagnostics/
+          retention-days: 90
+          if-no-files-found: error
+
+  stage4:
+    needs: stage3
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      PRODUCTION_STAGE: 4
+      ZENODO_ACCESS_TOKEN: ${{ secrets.ZENODO_ACCESS_TOKEN }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Initialise diagnostics
+        run: |
+          mkdir -p diagnostics
+          echo "V8 remaining corpus run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT" > diagnostics/run_identity.txt
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - name: Install dependencies
+        run: Rscript -e 'install.packages(c("httr2","jsonlite","digest"))'
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V1-47510791274-1
+          run-id: 47510791274
+          github-token: ${{ github.token }}
+          path: prior_diagnostics
+      - name: Verify prior allocation and expenditure archive
+        run: |
+          (cd prior_diagnostics && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v1
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_diagnostics/screening-data.tar.gz.enc | tar -xzf - -C prior_v1
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V2-standard-47525139855-1
+          run-id: 47525139855
+          github-token: ${{ github.token }}
+          path: prior_v2_archive
+      - name: Recover completed V2 results and expenditure ledger
+        run: |
+          (cd prior_v2_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v2
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v2_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v2
+          test -s prior_v2/initial_votes_requests.jsonl
+          test -s prior_v2/decisions.csv
+          test -s prior_v2_archive/cost_ledger.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V3-standard-47529905569-1
+          run-id: 47529905569
+          github-token: ${{ github.token }}
+          path: prior_v3_archive
+      - name: Recover completed V3 results and expenditure ledger
+        run: |
+          (cd prior_v3_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v3
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v3_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v3
+          test -s prior_v3/initial_votes_requests.jsonl
+          test -s prior_v3/decisions.csv
+          test -s prior_v3_archive/cost_ledger.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V4-standard-47536030313-1
+          run-id: 47536030313
+          github-token: ${{ github.token }}
+          path: cancelled_v4_archive
+      - name: Verify cancelled run archive and budget
+        run: |
+          (cd cancelled_v4_archive && sha256sum -c SHA256SUMS)
+          test -s cancelled_v4_archive/budget_preflight.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V4-standard-47536690752-1
+          run-id: 47536690752
+          github-token: ${{ github.token }}
+          path: prior_v4_archive
+      - name: Recover completed corrected V4 results and expenditure ledger
+        run: |
+          (cd prior_v4_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v4
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v4_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v4
+          test -s prior_v4/initial_votes_requests.jsonl
+          test -s prior_v4/decisions.csv
+          test -s prior_v4_archive/cost_ledger.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V5-standard-47623520905-1
+          run-id: 47623520905
+          github-token: ${{ github.token }}
+          path: prior_v5_archive
+      - name: Recover completed V5 results and expenditure ledger
+        run: |
+          (cd prior_v5_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v5
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v5_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v5
+          test -s prior_v5/decisions.csv
+          test -s prior_v5/initial_votes_requests.jsonl
+          test -s prior_v5_archive/cost_ledger.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: W02-abstract-enrichment-47501740617-1
+          run-id: 47501740617
+          github-token: ${{ github.token }}
+          path: enrichment_archive
+      - name: Recover immutable enriched source corpus
+        run: |
+          (cd enrichment_archive && sha256sum -c SHA256SUMS)
+          mkdir -p inputs
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in enrichment_archive/enrichment-data.tar.gz.enc | tar -xzf - -C inputs
+          # W02 writes the manifest to diagnostics, outside the encrypted tar.
+          test -s enrichment_archive/output_manifest.csv
+          cp enrichment_archive/output_manifest.csv inputs/output_manifest.csv
+          test -s inputs/output_manifest.csv
+          echo "PASS: W02 manifest restored from its original diagnostics location"
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V6-standard-47633394937-1
+          run-id: 47633394937
+          github-token: ${{ github.token }}
+          path: prior_v6_fixed_archive
+      - name: Recover fixed V6 results and expenditure ledger
+        run: |
+          (cd prior_v6_fixed_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v6_fixed
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v6_fixed_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v6_fixed
+          test -s prior_v6_fixed_archive/cost_ledger.json
+          test -s prior_v6_fixed/decisions.csv
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V6-rotating5-47645100991-1
+          run-id: 47645100991
+          github-token: ${{ github.token }}
+          path: prior_v6_rotating_archive
+      - name: Recover rotating V6 results and expenditure ledger
+        run: |
+          (cd prior_v6_rotating_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v6_rotating
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v6_rotating_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v6_rotating
+          test -s prior_v6_rotating_archive/cost_ledger.json
+          test -s prior_v6_rotating/v6_combined_decisions.csv
+          test -s prior_v6_rotating/allocation_extended.csv
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V7-standard-48495116147-1
+          run-id: 48495116147
+          github-token: ${{ github.token }}
+          path: prior_v7_archive
+      - name: Recover V7 completed screening results and expenditure ledger
+        run: |
+          (cd prior_v7_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v7
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v7_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v7
+          test -s prior_v7_archive/cost_ledger.json
+          test -s prior_v7/decisions.csv
+          test -s prior_v7/allocation_extended.csv
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V8-standard-48519650877-1
+          run-id: 48519650877
+          github-token: ${{ github.token }}
+          path: prior_v8_archive
+      - name: Recover V8 frozen prompt and expenditure ledger
+        run: |
+          (cd prior_v8_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v8
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v8_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v8
+          test -s prior_v8_archive/cost_ledger.json
+          test -s prior_v8/decisions.csv
+          test -s prior_v8/allocation_extended.csv
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V8-final-validation-48526793208-1
+          run-id: 48526793208
+          github-token: ${{ github.token }}
+          path: prior_final_archive
+      - name: Recover completed independent validation
+        run: |
+          (cd prior_final_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_final
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_final_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_final
+          test -s prior_final_archive/cost_ledger.json
+          test -s prior_final/decisions.csv
+          test -s prior_final/relevant_protocols.csv
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V8-production-stage1-48556976978-1
+          run-id: 48556976978
+          github-token: ${{ github.token }}
+          path: prior_stage1_archive
+      - name: Recover verified baseline
+        run: |
+          (cd prior_stage1_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_stage1
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_stage1_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_stage1
+          test -s prior_stage1/canonical_v8_decisions.csv
+          test -s prior_stage1_archive/cost_ledger.json
+      - name: Determine preceding stage
+        id: predecessor
+        run: echo "stage=$((PRODUCTION_STAGE-1))" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        if: ${{ 4 > 2 }}
+        with:
+          name: W04-V8-production-stage${{ steps.predecessor.outputs.stage }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: prior_stage_archive
+      - name: Restore preceding canonical checkpoint
+        run: |
+          set -o pipefail
+          if [ "$PRODUCTION_STAGE" = 2 ]; then
+            cp -a prior_stage1_archive prior_stage_archive
+            cp -a prior_stage1 prior_stage
+          else
+            (cd prior_stage_archive && sha256sum -c SHA256SUMS)
+            mkdir -p prior_stage
+            openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_stage_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_stage
+          fi
+          test -s prior_stage/canonical_v8_decisions.csv
+          test -s prior_stage_archive/cost_ledger.json
+      - name: Verify installed R dependencies
+        run: Rscript -e 'stopifnot(all(vapply(c("httr2","jsonlite","digest"),requireNamespace,logical(1),quietly=TRUE))); invisible(httr2::req_body_json(httr2::request("https://example.com"),list(test=TRUE)))'
+      - name: Syntax check
+        run: Rscript -e 'invisible(parse(file="scripts/updater/workflow_04_v8_production_remaining.R"))'
+      - name: Screen next 5000 records with frozen V8
+        run: |
+          mkdir -p outputs diagnostics
+          set -o pipefail
+          Rscript scripts/updater/workflow_04_v8_production_remaining.R 2>&1 | tee diagnostics/run.log
+      - name: Package restricted outputs
+        if: ${{ always() }}
+        run: |
+          mkdir -p outputs diagnostics
+          if [ -n "$(ls -A outputs)" ]; then
+            tar -czf - -C outputs . | openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -out diagnostics/screening-data.tar.gz.enc
+            (cd diagnostics && sha256sum screening-data.tar.gz.enc > SHA256SUMS)
+          fi
+      - name: Upload GitHub Actions artifacts
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: W04-V8-production-stage4-${{ github.run_id }}-${{ github.run_attempt }}
+          path: diagnostics/
+          retention-days: 90
+          if-no-files-found: error
+
+  stage5:
+    needs: stage4
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      PRODUCTION_STAGE: 5
+      ZENODO_ACCESS_TOKEN: ${{ secrets.ZENODO_ACCESS_TOKEN }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Initialise diagnostics
+        run: |
+          mkdir -p diagnostics
+          echo "V8 remaining corpus run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT" > diagnostics/run_identity.txt
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - name: Install dependencies
+        run: Rscript -e 'install.packages(c("httr2","jsonlite","digest"))'
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V1-47510791274-1
+          run-id: 47510791274
+          github-token: ${{ github.token }}
+          path: prior_diagnostics
+      - name: Verify prior allocation and expenditure archive
+        run: |
+          (cd prior_diagnostics && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v1
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_diagnostics/screening-data.tar.gz.enc | tar -xzf - -C prior_v1
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V2-standard-47525139855-1
+          run-id: 47525139855
+          github-token: ${{ github.token }}
+          path: prior_v2_archive
+      - name: Recover completed V2 results and expenditure ledger
+        run: |
+          (cd prior_v2_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v2
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v2_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v2
+          test -s prior_v2/initial_votes_requests.jsonl
+          test -s prior_v2/decisions.csv
+          test -s prior_v2_archive/cost_ledger.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V3-standard-47529905569-1
+          run-id: 47529905569
+          github-token: ${{ github.token }}
+          path: prior_v3_archive
+      - name: Recover completed V3 results and expenditure ledger
+        run: |
+          (cd prior_v3_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v3
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v3_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v3
+          test -s prior_v3/initial_votes_requests.jsonl
+          test -s prior_v3/decisions.csv
+          test -s prior_v3_archive/cost_ledger.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V4-standard-47536030313-1
+          run-id: 47536030313
+          github-token: ${{ github.token }}
+          path: cancelled_v4_archive
+      - name: Verify cancelled run archive and budget
+        run: |
+          (cd cancelled_v4_archive && sha256sum -c SHA256SUMS)
+          test -s cancelled_v4_archive/budget_preflight.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V4-standard-47536690752-1
+          run-id: 47536690752
+          github-token: ${{ github.token }}
+          path: prior_v4_archive
+      - name: Recover completed corrected V4 results and expenditure ledger
+        run: |
+          (cd prior_v4_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v4
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v4_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v4
+          test -s prior_v4/initial_votes_requests.jsonl
+          test -s prior_v4/decisions.csv
+          test -s prior_v4_archive/cost_ledger.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V5-standard-47623520905-1
+          run-id: 47623520905
+          github-token: ${{ github.token }}
+          path: prior_v5_archive
+      - name: Recover completed V5 results and expenditure ledger
+        run: |
+          (cd prior_v5_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v5
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v5_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v5
+          test -s prior_v5/decisions.csv
+          test -s prior_v5/initial_votes_requests.jsonl
+          test -s prior_v5_archive/cost_ledger.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: W02-abstract-enrichment-47501740617-1
+          run-id: 47501740617
+          github-token: ${{ github.token }}
+          path: enrichment_archive
+      - name: Recover immutable enriched source corpus
+        run: |
+          (cd enrichment_archive && sha256sum -c SHA256SUMS)
+          mkdir -p inputs
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in enrichment_archive/enrichment-data.tar.gz.enc | tar -xzf - -C inputs
+          # W02 writes the manifest to diagnostics, outside the encrypted tar.
+          test -s enrichment_archive/output_manifest.csv
+          cp enrichment_archive/output_manifest.csv inputs/output_manifest.csv
+          test -s inputs/output_manifest.csv
+          echo "PASS: W02 manifest restored from its original diagnostics location"
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V6-standard-47633394937-1
+          run-id: 47633394937
+          github-token: ${{ github.token }}
+          path: prior_v6_fixed_archive
+      - name: Recover fixed V6 results and expenditure ledger
+        run: |
+          (cd prior_v6_fixed_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v6_fixed
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v6_fixed_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v6_fixed
+          test -s prior_v6_fixed_archive/cost_ledger.json
+          test -s prior_v6_fixed/decisions.csv
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V6-rotating5-47645100991-1
+          run-id: 47645100991
+          github-token: ${{ github.token }}
+          path: prior_v6_rotating_archive
+      - name: Recover rotating V6 results and expenditure ledger
+        run: |
+          (cd prior_v6_rotating_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v6_rotating
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v6_rotating_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v6_rotating
+          test -s prior_v6_rotating_archive/cost_ledger.json
+          test -s prior_v6_rotating/v6_combined_decisions.csv
+          test -s prior_v6_rotating/allocation_extended.csv
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V7-standard-48495116147-1
+          run-id: 48495116147
+          github-token: ${{ github.token }}
+          path: prior_v7_archive
+      - name: Recover V7 completed screening results and expenditure ledger
+        run: |
+          (cd prior_v7_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v7
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v7_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v7
+          test -s prior_v7_archive/cost_ledger.json
+          test -s prior_v7/decisions.csv
+          test -s prior_v7/allocation_extended.csv
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V8-standard-48519650877-1
+          run-id: 48519650877
+          github-token: ${{ github.token }}
+          path: prior_v8_archive
+      - name: Recover V8 frozen prompt and expenditure ledger
+        run: |
+          (cd prior_v8_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v8
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v8_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v8
+          test -s prior_v8_archive/cost_ledger.json
+          test -s prior_v8/decisions.csv
+          test -s prior_v8/allocation_extended.csv
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V8-final-validation-48526793208-1
+          run-id: 48526793208
+          github-token: ${{ github.token }}
+          path: prior_final_archive
+      - name: Recover completed independent validation
+        run: |
+          (cd prior_final_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_final
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_final_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_final
+          test -s prior_final_archive/cost_ledger.json
+          test -s prior_final/decisions.csv
+          test -s prior_final/relevant_protocols.csv
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V8-production-stage1-48556976978-1
+          run-id: 48556976978
+          github-token: ${{ github.token }}
+          path: prior_stage1_archive
+      - name: Recover verified baseline
+        run: |
+          (cd prior_stage1_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_stage1
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_stage1_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_stage1
+          test -s prior_stage1/canonical_v8_decisions.csv
+          test -s prior_stage1_archive/cost_ledger.json
+      - name: Determine preceding stage
+        id: predecessor
+        run: echo "stage=$((PRODUCTION_STAGE-1))" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        if: ${{ 5 > 2 }}
+        with:
+          name: W04-V8-production-stage${{ steps.predecessor.outputs.stage }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: prior_stage_archive
+      - name: Restore preceding canonical checkpoint
+        run: |
+          set -o pipefail
+          if [ "$PRODUCTION_STAGE" = 2 ]; then
+            cp -a prior_stage1_archive prior_stage_archive
+            cp -a prior_stage1 prior_stage
+          else
+            (cd prior_stage_archive && sha256sum -c SHA256SUMS)
+            mkdir -p prior_stage
+            openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_stage_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_stage
+          fi
+          test -s prior_stage/canonical_v8_decisions.csv
+          test -s prior_stage_archive/cost_ledger.json
+      - name: Verify installed R dependencies
+        run: Rscript -e 'stopifnot(all(vapply(c("httr2","jsonlite","digest"),requireNamespace,logical(1),quietly=TRUE))); invisible(httr2::req_body_json(httr2::request("https://example.com"),list(test=TRUE)))'
+      - name: Syntax check
+        run: Rscript -e 'invisible(parse(file="scripts/updater/workflow_04_v8_production_remaining.R"))'
+      - name: Screen next 5000 records with frozen V8
+        run: |
+          mkdir -p outputs diagnostics
+          set -o pipefail
+          Rscript scripts/updater/workflow_04_v8_production_remaining.R 2>&1 | tee diagnostics/run.log
+      - name: Package restricted outputs
+        if: ${{ always() }}
+        run: |
+          mkdir -p outputs diagnostics
+          if [ -n "$(ls -A outputs)" ]; then
+            tar -czf - -C outputs . | openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -out diagnostics/screening-data.tar.gz.enc
+            (cd diagnostics && sha256sum screening-data.tar.gz.enc > SHA256SUMS)
+          fi
+      - name: Upload GitHub Actions artifacts
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: W04-V8-production-stage5-${{ github.run_id }}-${{ github.run_attempt }}
+          path: diagnostics/
+          retention-days: 90
+          if-no-files-found: error
+
+  stage6:
+    needs: stage5
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      PRODUCTION_STAGE: 6
+      ZENODO_ACCESS_TOKEN: ${{ secrets.ZENODO_ACCESS_TOKEN }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Initialise diagnostics
+        run: |
+          mkdir -p diagnostics
+          echo "V8 remaining corpus run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT" > diagnostics/run_identity.txt
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - name: Install dependencies
+        run: Rscript -e 'install.packages(c("httr2","jsonlite","digest"))'
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V1-47510791274-1
+          run-id: 47510791274
+          github-token: ${{ github.token }}
+          path: prior_diagnostics
+      - name: Verify prior allocation and expenditure archive
+        run: |
+          (cd prior_diagnostics && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v1
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_diagnostics/screening-data.tar.gz.enc | tar -xzf - -C prior_v1
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V2-standard-47525139855-1
+          run-id: 47525139855
+          github-token: ${{ github.token }}
+          path: prior_v2_archive
+      - name: Recover completed V2 results and expenditure ledger
+        run: |
+          (cd prior_v2_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v2
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v2_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v2
+          test -s prior_v2/initial_votes_requests.jsonl
+          test -s prior_v2/decisions.csv
+          test -s prior_v2_archive/cost_ledger.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V3-standard-47529905569-1
+          run-id: 47529905569
+          github-token: ${{ github.token }}
+          path: prior_v3_archive
+      - name: Recover completed V3 results and expenditure ledger
+        run: |
+          (cd prior_v3_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v3
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v3_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v3
+          test -s prior_v3/initial_votes_requests.jsonl
+          test -s prior_v3/decisions.csv
+          test -s prior_v3_archive/cost_ledger.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V4-standard-47536030313-1
+          run-id: 47536030313
+          github-token: ${{ github.token }}
+          path: cancelled_v4_archive
+      - name: Verify cancelled run archive and budget
+        run: |
+          (cd cancelled_v4_archive && sha256sum -c SHA256SUMS)
+          test -s cancelled_v4_archive/budget_preflight.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V4-standard-47536690752-1
+          run-id: 47536690752
+          github-token: ${{ github.token }}
+          path: prior_v4_archive
+      - name: Recover completed corrected V4 results and expenditure ledger
+        run: |
+          (cd prior_v4_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v4
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v4_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v4
+          test -s prior_v4/initial_votes_requests.jsonl
+          test -s prior_v4/decisions.csv
+          test -s prior_v4_archive/cost_ledger.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V5-standard-47623520905-1
+          run-id: 47623520905
+          github-token: ${{ github.token }}
+          path: prior_v5_archive
+      - name: Recover completed V5 results and expenditure ledger
+        run: |
+          (cd prior_v5_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v5
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v5_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v5
+          test -s prior_v5/decisions.csv
+          test -s prior_v5/initial_votes_requests.jsonl
+          test -s prior_v5_archive/cost_ledger.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: W02-abstract-enrichment-47501740617-1
+          run-id: 47501740617
+          github-token: ${{ github.token }}
+          path: enrichment_archive
+      - name: Recover immutable enriched source corpus
+        run: |
+          (cd enrichment_archive && sha256sum -c SHA256SUMS)
+          mkdir -p inputs
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in enrichment_archive/enrichment-data.tar.gz.enc | tar -xzf - -C inputs
+          # W02 writes the manifest to diagnostics, outside the encrypted tar.
+          test -s enrichment_archive/output_manifest.csv
+          cp enrichment_archive/output_manifest.csv inputs/output_manifest.csv
+          test -s inputs/output_manifest.csv
+          echo "PASS: W02 manifest restored from its original diagnostics location"
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V6-standard-47633394937-1
+          run-id: 47633394937
+          github-token: ${{ github.token }}
+          path: prior_v6_fixed_archive
+      - name: Recover fixed V6 results and expenditure ledger
+        run: |
+          (cd prior_v6_fixed_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v6_fixed
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v6_fixed_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v6_fixed
+          test -s prior_v6_fixed_archive/cost_ledger.json
+          test -s prior_v6_fixed/decisions.csv
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V6-rotating5-47645100991-1
+          run-id: 47645100991
+          github-token: ${{ github.token }}
+          path: prior_v6_rotating_archive
+      - name: Recover rotating V6 results and expenditure ledger
+        run: |
+          (cd prior_v6_rotating_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v6_rotating
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v6_rotating_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v6_rotating
+          test -s prior_v6_rotating_archive/cost_ledger.json
+          test -s prior_v6_rotating/v6_combined_decisions.csv
+          test -s prior_v6_rotating/allocation_extended.csv
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V7-standard-48495116147-1
+          run-id: 48495116147
+          github-token: ${{ github.token }}
+          path: prior_v7_archive
+      - name: Recover V7 completed screening results and expenditure ledger
+        run: |
+          (cd prior_v7_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v7
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v7_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v7
+          test -s prior_v7_archive/cost_ledger.json
+          test -s prior_v7/decisions.csv
+          test -s prior_v7/allocation_extended.csv
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V8-standard-48519650877-1
+          run-id: 48519650877
+          github-token: ${{ github.token }}
+          path: prior_v8_archive
+      - name: Recover V8 frozen prompt and expenditure ledger
+        run: |
+          (cd prior_v8_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v8
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v8_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v8
+          test -s prior_v8_archive/cost_ledger.json
+          test -s prior_v8/decisions.csv
+          test -s prior_v8/allocation_extended.csv
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V8-final-validation-48526793208-1
+          run-id: 48526793208
+          github-token: ${{ github.token }}
+          path: prior_final_archive
+      - name: Recover completed independent validation
+        run: |
+          (cd prior_final_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_final
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_final_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_final
+          test -s prior_final_archive/cost_ledger.json
+          test -s prior_final/decisions.csv
+          test -s prior_final/relevant_protocols.csv
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V8-production-stage1-48556976978-1
+          run-id: 48556976978
+          github-token: ${{ github.token }}
+          path: prior_stage1_archive
+      - name: Recover verified baseline
+        run: |
+          (cd prior_stage1_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_stage1
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_stage1_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_stage1
+          test -s prior_stage1/canonical_v8_decisions.csv
+          test -s prior_stage1_archive/cost_ledger.json
+      - name: Determine preceding stage
+        id: predecessor
+        run: echo "stage=$((PRODUCTION_STAGE-1))" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        if: ${{ 6 > 2 }}
+        with:
+          name: W04-V8-production-stage${{ steps.predecessor.outputs.stage }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: prior_stage_archive
+      - name: Restore preceding canonical checkpoint
+        run: |
+          set -o pipefail
+          if [ "$PRODUCTION_STAGE" = 2 ]; then
+            cp -a prior_stage1_archive prior_stage_archive
+            cp -a prior_stage1 prior_stage
+          else
+            (cd prior_stage_archive && sha256sum -c SHA256SUMS)
+            mkdir -p prior_stage
+            openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_stage_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_stage
+          fi
+          test -s prior_stage/canonical_v8_decisions.csv
+          test -s prior_stage_archive/cost_ledger.json
+      - name: Verify installed R dependencies
+        run: Rscript -e 'stopifnot(all(vapply(c("httr2","jsonlite","digest"),requireNamespace,logical(1),quietly=TRUE))); invisible(httr2::req_body_json(httr2::request("https://example.com"),list(test=TRUE)))'
+      - name: Syntax check
+        run: Rscript -e 'invisible(parse(file="scripts/updater/workflow_04_v8_production_remaining.R"))'
+      - name: Screen next 5000 records with frozen V8
+        run: |
+          mkdir -p outputs diagnostics
+          set -o pipefail
+          Rscript scripts/updater/workflow_04_v8_production_remaining.R 2>&1 | tee diagnostics/run.log
+      - name: Package restricted outputs
+        if: ${{ always() }}
+        run: |
+          mkdir -p outputs diagnostics
+          if [ -n "$(ls -A outputs)" ]; then
+            tar -czf - -C outputs . | openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -out diagnostics/screening-data.tar.gz.enc
+            (cd diagnostics && sha256sum screening-data.tar.gz.enc > SHA256SUMS)
+          fi
+      - name: Upload GitHub Actions artifacts
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: W04-V8-production-stage6-${{ github.run_id }}-${{ github.run_attempt }}
+          path: diagnostics/
+          retention-days: 90
+          if-no-files-found: error
+
+  stage7:
+    needs: stage6
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      PRODUCTION_STAGE: 7
+      ZENODO_ACCESS_TOKEN: ${{ secrets.ZENODO_ACCESS_TOKEN }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Initialise diagnostics
+        run: |
+          mkdir -p diagnostics
+          echo "V8 remaining corpus run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT" > diagnostics/run_identity.txt
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - name: Install dependencies
+        run: Rscript -e 'install.packages(c("httr2","jsonlite","digest"))'
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V1-47510791274-1
+          run-id: 47510791274
+          github-token: ${{ github.token }}
+          path: prior_diagnostics
+      - name: Verify prior allocation and expenditure archive
+        run: |
+          (cd prior_diagnostics && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v1
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_diagnostics/screening-data.tar.gz.enc | tar -xzf - -C prior_v1
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V2-standard-47525139855-1
+          run-id: 47525139855
+          github-token: ${{ github.token }}
+          path: prior_v2_archive
+      - name: Recover completed V2 results and expenditure ledger
+        run: |
+          (cd prior_v2_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v2
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v2_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v2
+          test -s prior_v2/initial_votes_requests.jsonl
+          test -s prior_v2/decisions.csv
+          test -s prior_v2_archive/cost_ledger.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V3-standard-47529905569-1
+          run-id: 47529905569
+          github-token: ${{ github.token }}
+          path: prior_v3_archive
+      - name: Recover completed V3 results and expenditure ledger
+        run: |
+          (cd prior_v3_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v3
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v3_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v3
+          test -s prior_v3/initial_votes_requests.jsonl
+          test -s prior_v3/decisions.csv
+          test -s prior_v3_archive/cost_ledger.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V4-standard-47536030313-1
+          run-id: 47536030313
+          github-token: ${{ github.token }}
+          path: cancelled_v4_archive
+      - name: Verify cancelled run archive and budget
+        run: |
+          (cd cancelled_v4_archive && sha256sum -c SHA256SUMS)
+          test -s cancelled_v4_archive/budget_preflight.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V4-standard-47536690752-1
+          run-id: 47536690752
+          github-token: ${{ github.token }}
+          path: prior_v4_archive
+      - name: Recover completed corrected V4 results and expenditure ledger
+        run: |
+          (cd prior_v4_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v4
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v4_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v4
+          test -s prior_v4/initial_votes_requests.jsonl
+          test -s prior_v4/decisions.csv
+          test -s prior_v4_archive/cost_ledger.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V5-standard-47623520905-1
+          run-id: 47623520905
+          github-token: ${{ github.token }}
+          path: prior_v5_archive
+      - name: Recover completed V5 results and expenditure ledger
+        run: |
+          (cd prior_v5_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v5
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v5_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v5
+          test -s prior_v5/decisions.csv
+          test -s prior_v5/initial_votes_requests.jsonl
+          test -s prior_v5_archive/cost_ledger.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: W02-abstract-enrichment-47501740617-1
+          run-id: 47501740617
+          github-token: ${{ github.token }}
+          path: enrichment_archive
+      - name: Recover immutable enriched source corpus
+        run: |
+          (cd enrichment_archive && sha256sum -c SHA256SUMS)
+          mkdir -p inputs
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in enrichment_archive/enrichment-data.tar.gz.enc | tar -xzf - -C inputs
+          # W02 writes the manifest to diagnostics, outside the encrypted tar.
+          test -s enrichment_archive/output_manifest.csv
+          cp enrichment_archive/output_manifest.csv inputs/output_manifest.csv
+          test -s inputs/output_manifest.csv
+          echo "PASS: W02 manifest restored from its original diagnostics location"
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V6-standard-47633394937-1
+          run-id: 47633394937
+          github-token: ${{ github.token }}
+          path: prior_v6_fixed_archive
+      - name: Recover fixed V6 results and expenditure ledger
+        run: |
+          (cd prior_v6_fixed_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v6_fixed
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v6_fixed_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v6_fixed
+          test -s prior_v6_fixed_archive/cost_ledger.json
+          test -s prior_v6_fixed/decisions.csv
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V6-rotating5-47645100991-1
+          run-id: 47645100991
+          github-token: ${{ github.token }}
+          path: prior_v6_rotating_archive
+      - name: Recover rotating V6 results and expenditure ledger
+        run: |
+          (cd prior_v6_rotating_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v6_rotating
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v6_rotating_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v6_rotating
+          test -s prior_v6_rotating_archive/cost_ledger.json
+          test -s prior_v6_rotating/v6_combined_decisions.csv
+          test -s prior_v6_rotating/allocation_extended.csv
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V7-standard-48495116147-1
+          run-id: 48495116147
+          github-token: ${{ github.token }}
+          path: prior_v7_archive
+      - name: Recover V7 completed screening results and expenditure ledger
+        run: |
+          (cd prior_v7_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v7
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v7_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v7
+          test -s prior_v7_archive/cost_ledger.json
+          test -s prior_v7/decisions.csv
+          test -s prior_v7/allocation_extended.csv
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V8-standard-48519650877-1
+          run-id: 48519650877
+          github-token: ${{ github.token }}
+          path: prior_v8_archive
+      - name: Recover V8 frozen prompt and expenditure ledger
+        run: |
+          (cd prior_v8_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v8
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v8_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v8
+          test -s prior_v8_archive/cost_ledger.json
+          test -s prior_v8/decisions.csv
+          test -s prior_v8/allocation_extended.csv
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V8-final-validation-48526793208-1
+          run-id: 48526793208
+          github-token: ${{ github.token }}
+          path: prior_final_archive
+      - name: Recover completed independent validation
+        run: |
+          (cd prior_final_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_final
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_final_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_final
+          test -s prior_final_archive/cost_ledger.json
+          test -s prior_final/decisions.csv
+          test -s prior_final/relevant_protocols.csv
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V8-production-stage1-48556976978-1
+          run-id: 48556976978
+          github-token: ${{ github.token }}
+          path: prior_stage1_archive
+      - name: Recover verified baseline
+        run: |
+          (cd prior_stage1_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_stage1
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_stage1_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_stage1
+          test -s prior_stage1/canonical_v8_decisions.csv
+          test -s prior_stage1_archive/cost_ledger.json
+      - name: Determine preceding stage
+        id: predecessor
+        run: echo "stage=$((PRODUCTION_STAGE-1))" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        if: ${{ 7 > 2 }}
+        with:
+          name: W04-V8-production-stage${{ steps.predecessor.outputs.stage }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: prior_stage_archive
+      - name: Restore preceding canonical checkpoint
+        run: |
+          set -o pipefail
+          if [ "$PRODUCTION_STAGE" = 2 ]; then
+            cp -a prior_stage1_archive prior_stage_archive
+            cp -a prior_stage1 prior_stage
+          else
+            (cd prior_stage_archive && sha256sum -c SHA256SUMS)
+            mkdir -p prior_stage
+            openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_stage_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_stage
+          fi
+          test -s prior_stage/canonical_v8_decisions.csv
+          test -s prior_stage_archive/cost_ledger.json
+      - name: Verify installed R dependencies
+        run: Rscript -e 'stopifnot(all(vapply(c("httr2","jsonlite","digest"),requireNamespace,logical(1),quietly=TRUE))); invisible(httr2::req_body_json(httr2::request("https://example.com"),list(test=TRUE)))'
+      - name: Syntax check
+        run: Rscript -e 'invisible(parse(file="scripts/updater/workflow_04_v8_production_remaining.R"))'
+      - name: Screen next 5000 records with frozen V8
+        run: |
+          mkdir -p outputs diagnostics
+          set -o pipefail
+          Rscript scripts/updater/workflow_04_v8_production_remaining.R 2>&1 | tee diagnostics/run.log
+      - name: Package restricted outputs
+        if: ${{ always() }}
+        run: |
+          mkdir -p outputs diagnostics
+          if [ -n "$(ls -A outputs)" ]; then
+            tar -czf - -C outputs . | openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -out diagnostics/screening-data.tar.gz.enc
+            (cd diagnostics && sha256sum screening-data.tar.gz.enc > SHA256SUMS)
+          fi
+      - name: Upload GitHub Actions artifacts
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: W04-V8-production-stage7-${{ github.run_id }}-${{ github.run_attempt }}
+          path: diagnostics/
+          retention-days: 90
+          if-no-files-found: error
+
+  stage8:
+    needs: stage7
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      PRODUCTION_STAGE: 8
+      ZENODO_ACCESS_TOKEN: ${{ secrets.ZENODO_ACCESS_TOKEN }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Initialise diagnostics
+        run: |
+          mkdir -p diagnostics
+          echo "V8 remaining corpus run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT" > diagnostics/run_identity.txt
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - name: Install dependencies
+        run: Rscript -e 'install.packages(c("httr2","jsonlite","digest"))'
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V1-47510791274-1
+          run-id: 47510791274
+          github-token: ${{ github.token }}
+          path: prior_diagnostics
+      - name: Verify prior allocation and expenditure archive
+        run: |
+          (cd prior_diagnostics && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v1
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_diagnostics/screening-data.tar.gz.enc | tar -xzf - -C prior_v1
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V2-standard-47525139855-1
+          run-id: 47525139855
+          github-token: ${{ github.token }}
+          path: prior_v2_archive
+      - name: Recover completed V2 results and expenditure ledger
+        run: |
+          (cd prior_v2_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v2
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v2_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v2
+          test -s prior_v2/initial_votes_requests.jsonl
+          test -s prior_v2/decisions.csv
+          test -s prior_v2_archive/cost_ledger.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V3-standard-47529905569-1
+          run-id: 47529905569
+          github-token: ${{ github.token }}
+          path: prior_v3_archive
+      - name: Recover completed V3 results and expenditure ledger
+        run: |
+          (cd prior_v3_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v3
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v3_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v3
+          test -s prior_v3/initial_votes_requests.jsonl
+          test -s prior_v3/decisions.csv
+          test -s prior_v3_archive/cost_ledger.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V4-standard-47536030313-1
+          run-id: 47536030313
+          github-token: ${{ github.token }}
+          path: cancelled_v4_archive
+      - name: Verify cancelled run archive and budget
+        run: |
+          (cd cancelled_v4_archive && sha256sum -c SHA256SUMS)
+          test -s cancelled_v4_archive/budget_preflight.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V4-standard-47536690752-1
+          run-id: 47536690752
+          github-token: ${{ github.token }}
+          path: prior_v4_archive
+      - name: Recover completed corrected V4 results and expenditure ledger
+        run: |
+          (cd prior_v4_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v4
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v4_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v4
+          test -s prior_v4/initial_votes_requests.jsonl
+          test -s prior_v4/decisions.csv
+          test -s prior_v4_archive/cost_ledger.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V5-standard-47623520905-1
+          run-id: 47623520905
+          github-token: ${{ github.token }}
+          path: prior_v5_archive
+      - name: Recover completed V5 results and expenditure ledger
+        run: |
+          (cd prior_v5_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v5
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v5_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v5
+          test -s prior_v5/decisions.csv
+          test -s prior_v5/initial_votes_requests.jsonl
+          test -s prior_v5_archive/cost_ledger.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: W02-abstract-enrichment-47501740617-1
+          run-id: 47501740617
+          github-token: ${{ github.token }}
+          path: enrichment_archive
+      - name: Recover immutable enriched source corpus
+        run: |
+          (cd enrichment_archive && sha256sum -c SHA256SUMS)
+          mkdir -p inputs
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in enrichment_archive/enrichment-data.tar.gz.enc | tar -xzf - -C inputs
+          # W02 writes the manifest to diagnostics, outside the encrypted tar.
+          test -s enrichment_archive/output_manifest.csv
+          cp enrichment_archive/output_manifest.csv inputs/output_manifest.csv
+          test -s inputs/output_manifest.csv
+          echo "PASS: W02 manifest restored from its original diagnostics location"
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V6-standard-47633394937-1
+          run-id: 47633394937
+          github-token: ${{ github.token }}
+          path: prior_v6_fixed_archive
+      - name: Recover fixed V6 results and expenditure ledger
+        run: |
+          (cd prior_v6_fixed_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v6_fixed
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v6_fixed_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v6_fixed
+          test -s prior_v6_fixed_archive/cost_ledger.json
+          test -s prior_v6_fixed/decisions.csv
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V6-rotating5-47645100991-1
+          run-id: 47645100991
+          github-token: ${{ github.token }}
+          path: prior_v6_rotating_archive
+      - name: Recover rotating V6 results and expenditure ledger
+        run: |
+          (cd prior_v6_rotating_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v6_rotating
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v6_rotating_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v6_rotating
+          test -s prior_v6_rotating_archive/cost_ledger.json
+          test -s prior_v6_rotating/v6_combined_decisions.csv
+          test -s prior_v6_rotating/allocation_extended.csv
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V7-standard-48495116147-1
+          run-id: 48495116147
+          github-token: ${{ github.token }}
+          path: prior_v7_archive
+      - name: Recover V7 completed screening results and expenditure ledger
+        run: |
+          (cd prior_v7_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v7
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v7_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v7
+          test -s prior_v7_archive/cost_ledger.json
+          test -s prior_v7/decisions.csv
+          test -s prior_v7/allocation_extended.csv
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V8-standard-48519650877-1
+          run-id: 48519650877
+          github-token: ${{ github.token }}
+          path: prior_v8_archive
+      - name: Recover V8 frozen prompt and expenditure ledger
+        run: |
+          (cd prior_v8_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_v8
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_v8_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_v8
+          test -s prior_v8_archive/cost_ledger.json
+          test -s prior_v8/decisions.csv
+          test -s prior_v8/allocation_extended.csv
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V8-final-validation-48526793208-1
+          run-id: 48526793208
+          github-token: ${{ github.token }}
+          path: prior_final_archive
+      - name: Recover completed independent validation
+        run: |
+          (cd prior_final_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_final
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_final_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_final
+          test -s prior_final_archive/cost_ledger.json
+          test -s prior_final/decisions.csv
+          test -s prior_final/relevant_protocols.csv
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V8-production-stage1-48556976978-1
+          run-id: 48556976978
+          github-token: ${{ github.token }}
+          path: prior_stage1_archive
+      - name: Recover verified baseline
+        run: |
+          (cd prior_stage1_archive && sha256sum -c SHA256SUMS)
+          mkdir -p prior_stage1
+          set -o pipefail
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_stage1_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_stage1
+          test -s prior_stage1/canonical_v8_decisions.csv
+          test -s prior_stage1_archive/cost_ledger.json
+      - name: Determine preceding stage
+        id: predecessor
+        run: echo "stage=$((PRODUCTION_STAGE-1))" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        if: ${{ 8 > 2 }}
+        with:
+          name: W04-V8-production-stage${{ steps.predecessor.outputs.stage }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: prior_stage_archive
+      - name: Restore preceding canonical checkpoint
+        run: |
+          set -o pipefail
+          if [ "$PRODUCTION_STAGE" = 2 ]; then
+            cp -a prior_stage1_archive prior_stage_archive
+            cp -a prior_stage1 prior_stage
+          else
+            (cd prior_stage_archive && sha256sum -c SHA256SUMS)
+            mkdir -p prior_stage
+            openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in prior_stage_archive/screening-data.tar.gz.enc | tar -xzf - -C prior_stage
+          fi
+          test -s prior_stage/canonical_v8_decisions.csv
+          test -s prior_stage_archive/cost_ledger.json
+      - name: Verify installed R dependencies
+        run: Rscript -e 'stopifnot(all(vapply(c("httr2","jsonlite","digest"),requireNamespace,logical(1),quietly=TRUE))); invisible(httr2::req_body_json(httr2::request("https://example.com"),list(test=TRUE)))'
+      - name: Syntax check
+        run: Rscript -e 'invisible(parse(file="scripts/updater/workflow_04_v8_production_remaining.R"))'
+      - name: Screen next 5000 records with frozen V8
+        run: |
+          mkdir -p outputs diagnostics
+          set -o pipefail
+          Rscript scripts/updater/workflow_04_v8_production_remaining.R 2>&1 | tee diagnostics/run.log
+      - name: Package restricted outputs
+        if: ${{ always() }}
+        run: |
+          mkdir -p outputs diagnostics
+          if [ -n "$(ls -A outputs)" ]; then
+            tar -czf - -C outputs . | openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -out diagnostics/screening-data.tar.gz.enc
+            (cd diagnostics && sha256sum screening-data.tar.gz.enc > SHA256SUMS)
+          fi
+      - name: Upload GitHub Actions artifacts
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: W04-V8-production-stage8-${{ github.run_id }}-${{ github.run_attempt }}
+          path: diagnostics/
+          retention-days: 90
+          if-no-files-found: error
+
