@@ -1,0 +1,39 @@
+{
+  "prompt_version": "v8",
+  "prompt_path": "user_input/workflow04_screening_prompt_v8.txt",
+  "model": "gpt-6-luna",
+  "reasoning_effort": "low",
+  "seed": 20261205,
+  "source_deposit": 24857825,
+  "abstract_view": "enriched",
+  "fixed_n": 500,
+  "rotating_n": 500,
+  "rotating_sets": 4,
+  "intermediate_n": 1177,
+  "holdout_n": 3000,
+  "records_per_request": 1,
+  "api": "standard",
+  "cache_target": 0.9,
+  "votes": "two_independent_then_third_only_if_disagree",
+  "budget_usd": 26,
+  "max_output_tokens": 2048,
+  "prior_screening_spend_usd": 3.756,
+  "pricing": {
+    "input_per_million": 0.1,
+    "cached_input_per_million": 0.01,
+    "cache_write_per_million": 0.125,
+    "output_per_million": 0.5
+  },
+  "paired_abstract_comparison": false,
+  "concurrency": 10,
+  "outstanding_batch_reserve_usd": 9.025,
+  "cancelled_v4_initial_reserve_usd": 4.5,
+  "rotating_5_seed": 20261208,
+  "rotating_6_seed": 20261210,
+  "v8_test_sets": [
+    "fixed",
+    "rotating_7"
+  ],
+  "v8_test_n": 1000,
+  "rotating_7_seed": 20261211
+}
