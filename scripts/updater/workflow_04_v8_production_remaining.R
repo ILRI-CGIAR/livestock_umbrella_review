@@ -189,8 +189,8 @@ stopifnot(stage1_ledger$completed_records==4340L,stage1_ledger$requests==8898L,i
 prior_total<-prior_total+stage1_ledger$estimated_cost_upper_usd
 if(stage>2L){
  previous<-fromJSON("prior_stage_archive/cost_ledger.json")
- stopifnot(previous$completed_records==5000L,is.finite(previous$prior_spend_usd),is.finite(previous$estimated_cost_upper_usd),previous$prior_spend_usd>=prior_total,previous$estimated_cost_upper_usd>=0,previous$maximum_reserved_usd<=35)
- prior_total<-previous$prior_spend_usd+previous$estimated_cost_upper_usd
+ stopifnot(previous$completed_records==5000L,is.finite(previous$prior_spend_usd),is.finite(previous$estimated_cost_upper_usd),previous$prior_spend_usd>=prior_total-0.0001,previous$estimated_cost_upper_usd>=0,previous$maximum_reserved_usd<=35)
+ prior_total<-max(prior_total,previous$prior_spend_usd)+previous$estimated_cost_upper_usd+0.0001
 }
 cat("Remaining before production USD:",cfg$budget_usd-prior_total-cfg$outstanding_batch_reserve_usd,"\n")
 cat("Completed V7 conservative cost estimate USD:",v7_ledger$estimated_cost_upper_usd,"\n")
@@ -369,7 +369,7 @@ cost<-sum((usage$input-usage$cached)*cfg$pricing$cache_write_per_million+usage$c
  all_rows<-c(all_rows,rows);all_usage[[wave]]<-usage
  u<-do.call(rbind,all_usage)
  ledger<-list(completed_waves=wave,completed_records=length(all_rows),requests=nrow(u),input_tokens=sum(u$input),cached_tokens=sum(u$cached),output_tokens=sum(u$output),cached_fraction_all_input=sum(u$cached)/sum(u$input),estimated_cost_upper_usd=total_cost,prior_spend_usd=prior_total,remaining_budget_usd=cfg$budget_usd-prior_total-cfg$outstanding_batch_reserve_usd-total_cost,third_votes=total_third,missing_usage_requests=sum(u$missing_usage),maximum_reserved_usd=max_reserved)
- writeLines(toJSON(ledger,auto_unbox=TRUE,pretty=TRUE),"diagnostics/cost_ledger.json")
+ writeLines(toJSON(ledger,auto_unbox=TRUE,pretty=TRUE,digits=NA),"diagnostics/cost_ledger.json")
  cat("Wave",wave,"completed; cumulative production estimated cost USD:",total_cost,"\n")
 }
 records<-all_records;bounds<-all_bounds;rows<-all_rows
