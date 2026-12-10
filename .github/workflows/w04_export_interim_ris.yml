@@ -1,0 +1,61 @@
+name: W04 interim RIS export
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/w04_export_interim_ris.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    env:
+      ZENODO_ACCESS_TOKEN: ${{ secrets.ZENODO_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - name: Install dependencies
+        run: Rscript -e 'install.packages(c("digest","httr2","jsonlite")); stopifnot(all(vapply(c("digest","httr2","jsonlite"),requireNamespace,logical(1),quietly=TRUE)))'
+      - uses: actions/download-artifact@v4
+        with:
+          name: W02-abstract-enrichment-47501740617-1
+          run-id: 47501740617
+          github-token: ${{ github.token }}
+          path: enrichment_archive
+      - uses: actions/download-artifact@v4
+        with:
+          name: W04-V8-production-stage2-48569654473-1
+          run-id: 48569654473
+          github-token: ${{ github.token }}
+          path: checkpoint_archive
+      - name: Verify and restore inputs
+        run: |
+          set -o pipefail
+          mkdir -p inputs checkpoint diagnostics restricted
+          (cd enrichment_archive && sha256sum -c SHA256SUMS)
+          (cd checkpoint_archive && sha256sum -c SHA256SUMS)
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in enrichment_archive/enrichment-data.tar.gz.enc | tar -xzf - -C inputs
+          cp enrichment_archive/output_manifest.csv inputs/output_manifest.csv
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in checkpoint_archive/screening-data.tar.gz.enc | tar -xzf - -C checkpoint
+      - name: Export and deliver restricted RIS
+        run: |
+          set -o pipefail
+          Rscript -e 'invisible(parse(file="scripts/diagnostics/w04_interim_ris_export.R"))'
+          Rscript scripts/diagnostics/w04_interim_ris_export.R 2>&1 | tee diagnostics/export.log
+      - name: Encrypt restricted outputs
+        if: always()
+        run: |
+          set -o pipefail
+          mkdir -p diagnostics
+          if [ -d restricted ]; then
+            tar -czf - -C restricted . | openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -out diagnostics/ris-export.tar.gz.enc
+            (cd diagnostics && sha256sum ris-export.tar.gz.enc > SHA256SUMS)
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: W04-interim-RIS-${{ github.run_id }}-${{ github.run_attempt }}
+          path: diagnostics/
+          retention-days: 90
