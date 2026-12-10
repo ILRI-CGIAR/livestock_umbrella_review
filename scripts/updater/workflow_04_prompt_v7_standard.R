@@ -198,11 +198,11 @@ upload<-function(p){
    if(!file.exists(src)||file.mtime(src)<file.mtime(p)){
     tmp<-tempfile(tmpdir=dirname(p))
     # Local compression is isolated from network connections; atomic rename.
-    local({
+    (function(){
      input_conn<-file(p,"rb");on.exit(close(input_conn),add=TRUE)
      output_conn<-gzfile(tmp,"wb",compression=6);on.exit(close(output_conn),add=TRUE)
      repeat{chunk<-readBin(input_conn,"raw",n=1024^2);if(!length(chunk))break;writeBin(chunk,output_conn)}
-    })
+    })()
     stopifnot(file.rename(tmp,src))
    }
   }
