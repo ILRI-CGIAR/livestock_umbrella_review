@@ -52,3 +52,15 @@ R only for processing; GitHub Actions orchestration; reuse approved baseline cod
 Report ROSES counts, date exclusions, retrieval failures, initial and verification screening outcomes, extraction-stage exclusions and final inclusion counts without double counting. Document deviations from protocol (AI-assisted rather than single human full-text screening after consistency checks; full-corpus title/abstract screening rather than sequential 10% end-to-end blocks). Preserve original human decisions and report validation limitations.
 
 **Next gate:** verify reference RIS labels and PDF coverage, allocate reproducible development sets, obtain approval of full-text V1 and structured schema and run a costed pilot. No production full-text inference is launched by this document.
+
+## 7. Full-text retrieval intake: external deduplication (10 December 2026)
+
+User-reported PDF retrieval tool intake, based on the final V8 title/abstract inclusion RIS (restricted Zenodo draft 25072271; export run 48655567926):
+
+| Quantity | Records |
+|---|---:|
+| Final V8 title/abstract inclusions | 12,442 |
+| Unique records identified by retrieval tool | 12,070 |
+| Records removed as duplicates by retrieval tool | 372 (2.99% of inclusions) |
+
+The retrieval tool is automatically downloading PDFs for the 12,070 unique records. These counts are user-reported, not independently reproduced. The exact duplicate identities, grouping/matching rules, survivor identifiers, and retrieval success counts are not yet available. Obtain the tool's deduplication/export manifest and reconcile it against the canonical V8 inclusion identifiers before treating these as verified bibliographic duplicates or finalising ROSES counts. Preserve all original V8 decisions and source records; do not count the 372 as full-text eligibility exclusions or missing PDFs. Distinguish duplicate removal from subsequent date filtering and retrieval failures; ensure no double counting and reconcile date-prefilter ordering against the actual external retrieval process. Use the 12,070 as a provisional unique retrieval denominator, not as the number of PDFs obtained.
