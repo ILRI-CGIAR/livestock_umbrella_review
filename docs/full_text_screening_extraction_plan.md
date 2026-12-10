@@ -6,9 +6,9 @@
 
 ## 1. Scope and workflow crosswalk
 
-Use one consistent model-based eligibility procedure for the entire evidence base, regardless of previous human decisions. Retain original human decisions and extraction data unchanged as reference data, not as automatic overrides of model eligibility. This reflects the later user instruction on W04 and the agreed full-text approach. Keep source records, original decisions, derived decisions and provenance separately.
+W04 uses canonical model decisions across the entire corpus regardless of previous human decisions, as explicitly approved on 10 December 2026. The downstream design likewise aims for consistent eligibility and extraction procedures across the evidence base, subject to validation and production approval. Preserve original human decisions and extractions unchanged; confirm how existing human extractions will enter the final integrated dataset before production. Keep source records, original decisions, derived decisions and provenance separately.
 
-The current README uses W05 retrieval, W06 full-text screening, W07 extraction and W08 reporting; recent discussions and the reference audit use W11–W14 labels (retrieval, screening, extraction, validation). These are functional equivalents, not authorisation to renumber existing workflows. Reconcile naming before implementation. Earlier README/AGENTS restrictions on the 80% corpus, W04 budget, API and voting are historical or stage-specific and must be explicitly reconciled with later approvals before production; do not silently apply W04 rules to the full-text stages.
+Canonical numbering follows the README: W05 retrieval/date prefilter, W06 full-text screening, W07 extraction and post-extraction validation, W08 reporting. Earlier discussion labels W11–W14 correspond respectively to W05, W06, W07 and the W07 validation substage. Existing legacy names (including the W12 reference audit) remain unchanged. The updated AGENTS.md defines stage-specific execution controls: W04 frozen V8, standard Responses API, best-two-of-three and US$35 cumulative ceiling; downstream asymmetric screening, US$250 provisional planning envelope, and API/execution approval still required. W04 restrictions do not automatically apply downstream.
 
 ## 2. Sequential processing and asymmetric screening
 
