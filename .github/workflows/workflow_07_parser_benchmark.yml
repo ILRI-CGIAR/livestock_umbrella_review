@@ -8,12 +8,12 @@ permissions:
   contents: read
 jobs:
   parse:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        parser: [mineru, grobid]
+        parser: [mineru]
     steps:
       - uses: actions/checkout@v4
       - uses: r-lib/actions/setup-r@v2
@@ -32,9 +32,10 @@ jobs:
         run: pip install docling
       - name: Install MinerU
         if: matrix.parser == 'mineru'
-        run: pip install 'mineru[pipeline]==2.5.4'
-          mineru --help > /tmp/mineru-help.txt
-          grep -q pipeline /tmp/mineru-help.txt
+        run: |
+          pip install 'mineru[core]==2.5.4' reportlab
+          mineru --help
+          python -c 'import torch; print(torch.__version__)'
       - name: Start local GROBID
         if: matrix.parser == 'grobid'
         run: |
@@ -48,6 +49,14 @@ jobs:
           done
           docker logs grobid > w07_diagnostics/grobid_startup.log 2>&1
           exit 1
+      - name: Test MinerU on synthetic PDF before restricted inputs
+        if: matrix.parser == 'mineru'
+        env:
+          MINERU_DEVICE_MODE: cpu
+          MINERU_MODEL_SOURCE: huggingface
+        run: |
+          python -c 'from reportlab.pdfgen import canvas; c=canvas.Canvas("/tmp/parser-test.pdf"); c.drawString(72,720,"Synthetic parser test. No restricted content."); c.save()'
+          mineru -p /tmp/parser-test.pdf -o /tmp/parser-test-output -b pipeline -m auto
       - name: Verify original PDFs
         env:
           ZENODO_ACCESS_TOKEN: ${{ secrets.ZENODO_ACCESS_TOKEN }}
