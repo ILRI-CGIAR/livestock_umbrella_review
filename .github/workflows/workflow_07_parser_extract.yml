@@ -1,0 +1,88 @@
+name: W07 paired parser extraction (Docling GROBID versus Poppler)
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/workflow_07_parser_extract.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: livestock-w07-parser-extract
+  cancel-in-progress: false
+jobs:
+  extract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: e3430aefd9422d7f3d35deb5f31c349e9394da63
+          path: baseline_repo
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libpoppler-cpp-dev poppler-utils
+          Rscript -e 'install.packages(c("httr2","jsonlite","digest","pdftools"))'
+      - uses: actions/download-artifact@v4
+        with:
+          name: W07-parser-docling-49012396386-1
+          run-id: 49012396386
+          github-token: ${{ github.token }}
+          path: archive/docling
+      - uses: actions/download-artifact@v4
+        with:
+          name: W07-parser-grobid-49013948249-1
+          run-id: 49013948249
+          github-token: ${{ github.token }}
+          path: archive/grobid
+      - uses: actions/download-artifact@v4
+        with:
+          name: W07-V2-selective-47673305340-1
+          run-id: 47673305340
+          github-token: ${{ github.token }}
+          path: baseline
+      - name: Verify original PDFs and archived parsing
+        env:
+          ZENODO_ACCESS_TOKEN: ${{ secrets.ZENODO_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          Rscript scripts/diagnostics/w07_parser_benchmark_inputs.R
+          for arm in docling grobid; do
+            (cd archive/$arm && sha256sum -c SHA256SUMS)
+            mkdir -p parsed/$arm
+            openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in archive/$arm/parser_outputs.tar.gz.enc | tar -xzf - -C parsed/$arm
+            test "$(find parsed/$arm -maxdepth 1 -name 'PILOT*.txt' | wc -l)" -eq 10
+            Rscript -e 'a<-jsonlite::fromJSON(commandArgs(TRUE)[1]); stopifnot(nrow(a)==10,all(a$status=="ok"))' archive/$arm/parser_audit.json
+            Rscript -e 'a<-read.csv(commandArgs(TRUE)[1]); b<-read.csv("w07_diagnostics/verified_manifest.csv"); stopifnot(identical(a$sha256[match(b$pilot_id,a$pilot_id)],b$sha256))' archive/$arm/verified_manifest.csv
+          done
+      - name: Paired extraction using unchanged V2 configuration
+        env:
+          ZENODO_ACCESS_TOKEN: ${{ secrets.ZENODO_ACCESS_TOKEN }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          W07_V2_APPROVED_BUDGET_USD: ${{ github.run_attempt == 1 && github.event_name == 'push' && '2' || '0' }}
+        run: |
+          set -o pipefail
+          Rscript -e 'invisible(parse(file="scripts/diagnostics/w07_parser_benchmark_extract.R"))'
+          Rscript scripts/diagnostics/w07_parser_benchmark_extract.R 2>&1 | tee w07_diagnostics/run.log
+      - name: Encrypt restricted outputs
+        if: always()
+        env:
+          ZENODO_ACCESS_TOKEN: ${{ secrets.ZENODO_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p w07_private w07_diagnostics
+          if [ -n "$(ls -A w07_private)" ]; then
+            tar -czf - -C w07_private . | openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -out w07_diagnostics/extractions.tar.gz.enc
+            (cd w07_diagnostics && sha256sum extractions.tar.gz.enc > SHA256SUMS)
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: W07-parser-extract-${{ github.run_id }}-${{ github.run_attempt }}
+          path: w07_diagnostics/
+          retention-days: 90
