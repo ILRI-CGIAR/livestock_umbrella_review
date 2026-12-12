@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parser: [docling, mineru, grobid]
+        parser: [mineru, grobid]
     steps:
       - uses: actions/checkout@v4
       - uses: r-lib/actions/setup-r@v2
@@ -32,13 +32,21 @@ jobs:
         run: pip install docling
       - name: Install MinerU
         if: matrix.parser == 'mineru'
-        run: pip install 'mineru[pipeline]'
+        run: pip install 'mineru[pipeline]==2.5.4'
+          mineru --help > /tmp/mineru-help.txt
+          grep -q pipeline /tmp/mineru-help.txt
       - name: Start local GROBID
         if: matrix.parser == 'grobid'
         run: |
           pip install requests
-          docker run -d --name grobid -p 127.0.0.1:8070:8070 lfoppiano/grobid:0.8.2
-          for i in $(seq 1 90); do curl -fsS http://127.0.0.1:8070/api/isalive && exit 0; sleep 5; done
+          mkdir -p w07_diagnostics
+          docker run -d --init --ulimit core=0 --name grobid -p 127.0.0.1:8070:8070 grobid/grobid:0.9.1-crf
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:8070/api/isalive; then exit 0; fi
+            if [ "$(docker inspect -f '{{.State.Running}}' grobid)" != true ]; then break; fi
+            sleep 5
+          done
+          docker logs grobid > w07_diagnostics/grobid_startup.log 2>&1
           exit 1
       - name: Verify original PDFs
         env:
@@ -47,6 +55,7 @@ jobs:
       - name: Run parser locally
         env:
           MINERU_DEVICE_MODE: cpu
+          MINERU_MODEL_SOURCE: huggingface
           OMP_NUM_THREADS: '2'
           HF_HUB_DISABLE_TELEMETRY: '1'
         run: |
