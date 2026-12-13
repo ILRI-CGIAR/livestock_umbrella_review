@@ -360,6 +360,7 @@ Availability, access, frequency and affordability comprise individual ASF measur
 score/measurement category refers to composite food security measures related to ASF, including days without
 food. Nutritional adequacy includes diet diversity, nutrition-related non-communicable disease and nutritional
 value of ASF.
+Do not infer food safety outcomes solely from pathogen prevalence or carriage in live animals, even where the authors discuss implications for foodborne disease. Select food safety only where eligible evidence substantively investigates the safety of animal-source foods.
 Nutritional adequacy includes stunting, wasting, underweight, diet diversity and nutrition-related non-
 communicable diseases, including obesity, diabetes and hypertension.
 For all four outcome families, code only outcomes represented in actual eligible included evidence, not intended
