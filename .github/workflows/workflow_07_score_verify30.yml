@@ -1,0 +1,74 @@
+name: W07 score V5 verification all 30
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/workflow_07_score_verify30.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: W07-v5-medium-development-49125651333
+          run-id: 49125651333
+          github-token: ${{ github.token }}
+          path: initial_dev
+      - uses: actions/download-artifact@v4
+        with:
+          name: W07-v5-medium-earlier_validation-49125651333
+          run-id: 49125651333
+          github-token: ${{ github.token }}
+          path: initial_mid
+      - uses: actions/download-artifact@v4
+        with:
+          name: W07-v5-medium-latest_validation-recovery-49126990998
+          run-id: 49126990998
+          github-token: ${{ github.token }}
+          path: initial_last
+      - uses: actions/download-artifact@v4
+        with:
+          name: W07-v5-verified-development-49132127838
+          run-id: 49132127838
+          github-token: ${{ github.token }}
+          path: verified_dev
+      - uses: actions/download-artifact@v4
+        with:
+          name: W07-v5-verified-earlier_validation-49134205227
+          run-id: 49134205227
+          github-token: ${{ github.token }}
+          path: verified_mid
+      - uses: actions/download-artifact@v4
+        with:
+          name: W07-v5-verified-latest_validation-49134205227
+          run-id: 49134205227
+          github-token: ${{ github.token }}
+          path: verified_last
+      - name: Score existing outputs
+        env:
+          ZENODO_ACCESS_TOKEN: ${{ secrets.ZENODO_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          for arm in initial verified; do
+            mkdir "$arm" "${arm}_private"
+            for batch in dev mid last; do
+              d="${arm}_${batch}"
+              (cd "$d" && sha256sum -c SHA256SUMS)
+              openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in "$d/extractions.tar.gz.enc" | tar -xzf - -C "${arm}_private"
+              for csv in cost_ledger.csv verified_manifest.csv preflight.csv; do
+                if [ "$batch" = dev ]; then cp "$d/$csv" "$arm/$csv"; else tail -n +2 "$d/$csv" >> "$arm/$csv"; fi
+              done
+            done
+          done
+          Rscript -e 'install.packages(c("jsonlite","digest"))'
+          Rscript scripts/diagnostics/w07_score_verify30.R
+      - uses: actions/upload-artifact@v4
+        with:
+          name: W07-verification-comparison-all30
+          path: comparison/
