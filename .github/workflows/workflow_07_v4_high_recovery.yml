@@ -88,7 +88,9 @@ jobs:
           replace('stopifnot(nrow(baseline)==10L,!anyDuplicated(baseline$pilot_id))','stopifnot(nrow(baseline)==3L,!anyDuplicated(baseline$pilot_id))')
           replace('stopifnot(nrow(pre)==10L,all(table(pre$arm)==10L))','stopifnot(nrow(pre)==3L,all(table(pre$arm)==3L))')
           replace('maxout <- 12149L','maxout <- 24000L')
-          replace('budget <- list(requests=10L,output_cap=maxout,estimated_max_cost_usd=reserve,approved_new_budget_usd=ceiling,cost_by_set=as.list(tapply(pre$max_cost_usd,pre$sample_set,sum)),images_by_set=as.list(tapply(pre$images,pre$sample_set,sum)),decision=if(ceiling>=reserve&&ceiling>0)"approved" else "preflight_only_no_paid_calls")','budget <- list(requests=3L,output_cap=maxout,estimated_max_cost_usd=reserve,prior_spend=prior_spend,approved_total_budget_usd=ceiling,decision=if(ceiling>=reserve+prior_spend)"approved" else "preflight_only_no_paid_calls")')
+          replace('budget <- list(requests=10L,output_cap=maxout,estimated_max_cost_usd=reserve,approved_new_budget_usd=ceiling,cost_by_set=as.list(tapply(pre$max_cost_usd,pre$sample_set,sum)),images_by_set=as.list(tapply(pre$images,pre$sample_set,sum)),input_tokens_by_set=as.list(tapply(pre$input_tokens,pre$sample_set,sum)),decision=if(ceiling>=reserve&&ceiling>0)"approved" else "preflight_only_no_paid_calls")','budget <- list(requests=3L,output_cap=maxout,estimated_max_cost_usd=reserve,prior_spend=prior_spend,approved_total_budget_usd=ceiling,decision=if(ceiling>=reserve+prior_spend)"approved" else "preflight_only_no_paid_calls")')
+          replace('if(ceiling<=0||reserve>ceiling) {','if(ceiling<=0||reserve+prior_spend>ceiling) {')
+          replace('stopifnot(is.finite(reserve),reserve<=ceiling+1e-9)','stopifnot(is.finite(reserve),reserve+prior_spend<=ceiling+1e-9)')
           writeLines(x,p)
           RS
           grep -q 'reasoning=list(effort="high")' scripts/diagnostics/w07_v4_poppler_pilot.R
