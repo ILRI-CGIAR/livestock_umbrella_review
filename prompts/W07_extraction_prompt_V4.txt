@@ -302,6 +302,7 @@ Coding definitions (not output values):
   stage.
 Select all stages substantively represented in eligible included evidence, including adaptation strategies. Stages
 are not mutually exclusive; justify each independently.
+Do not automatically code the production system simply because an input is evaluated using livestock production or health outcomes. Select production system additionally only where livestock rearing, husbandry, management or the production environment is itself substantively investigated.
 Do not automatically assign downstream or upstream stages simply because they are connected to the stage
 being investigated, or because they are mentioned as potential consequences in discussion or conclusions.
 Where eligible livestock evidence is collected at slaughterhouses or processing facilities, code the Processing &
