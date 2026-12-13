@@ -27,3 +27,19 @@ w07_add_derived_regions <- function(extraction, mapping_path="user_input/w07_cou
 }
 # Symmetric score: use this on model and human country lists for the derived-region diagnostic.
 # Exclude derived regions from primary extraction performance to avoid double-counting countries.
+
+# Country-first rule: country-derived regions override model regions whenever countries exist.
+# Where no country is established, retain valid model regions; this is not independent semantic verification.
+w07_resolve_regions <- function(countries, reported_regions=character(),
+ mapping_path="user_input/w07_country_region_mapping.csv", lmic_established=FALSE) {
+  d <- w07_derive_regions(countries,mapping_path,FALSE)
+  if(length(d)) return(d)
+  m <- read.csv(mapping_path,stringsAsFactors=FALSE)
+  fallback <- "LMIC context but regions/countries not explicitly stated"
+  r <- unique(as.character(unlist(reported_regions,use.names=FALSE)))
+  r <- r[!is.na(r) & nzchar(r) & r!="NR"]
+  if(any(!r %in% c(m$region,fallback))) stop("Invalid reported region")
+  if(any(r != fallback)) return(sort(setdiff(r,fallback)))
+  if(length(r)||isTRUE(lmic_established)) return(fallback)
+  character()
+}
