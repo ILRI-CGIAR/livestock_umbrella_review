@@ -21,7 +21,8 @@ transfer characteristics from high-income-country evidence, unrelated species, g
 to the eligible evidence.
 For mixed HIC/LMIC reviews establish the link from the text, tables, appendices or supplements; a country
 mention alone is insufficient. For example, if France covers all livestock species and Rwanda covers only poultry,
-code only poultry for eligible evidence. If the included evidence establishes an LMIC context but does not identify countries, do not guess countries. Describe any explicitly established region-only LMIC setting in extraction_note, without returning a region category. Where attribution cannot be
+code only poultry for eligible evidence. If the included evidence establishes an LMIC context but does not identify
+countries or regions, use the exact codebook fallback region; do not guess countries. Where attribution cannot be
 established, use NR or the applicable codebook fallback rather than extrapolating.
 Review-wide metadata and methods (source type, review approach, synthesis approach, umbrella review status,
 protocol registration/availability, study validity assessment, objective, search eligibility years, total number of
@@ -211,6 +212,21 @@ Follow the objective/year conventions above.
 Latest eligible study publication year
 MANDATORY. review_wide. year.
 Follow the objective/year conventions above.
+
+REGIONS (see separate country list)
+MANDATORY. eligible_LMIC_evidence. multi.
+Permitted labels:
+  * Middle East & North Africa
+  * Africa- Eastern & Southern
+  * Africa- Western & Central
+  * Central Asia & Eastern Europe
+  * East Asia, SE Asia & Pacific
+  * South Asia
+  * Latin America & Caribbean
+  * LMIC context but regions/countries not explicitly stated
+East Asia, SE Asia & Pacific includes China. South Asia comprises Afghanistan, Bangladesh, Bhutan, India, Maldives,
+Nepal, Pakistan and Sri Lanka, according to the project mapping.
+Return region codes supported by eligible evidence, including regional-only settings when no individual country can be established. Downstream R validation replaces model region codes with the exact country-to-region mapping whenever at least one eligible country is extracted. If no country is extracted, retain supported model region codes, using the last category only where eligible LMIC evidence is established but neither country nor region is identified. Never infer countries from regional coverage. Apply the geographical-scope and attribution rules above.
 
 Countries (where stated)
 OPTIONAL. eligible_LMIC_evidence. multi.
@@ -449,8 +465,8 @@ scope; use NR for any count that cannot be established rather than adjusting it 
 For each non-NR count, including 0, supply its own answer-linked evidence entry; the same source passage may
 support both counts only where it establishes both scopes.
 
-Eligible countries
-Use the following exact list of eligible country codes. The regional grouping is provided only to organise the country list; do not return a region field. XKX is the project convention for Kosovo.
+Eligible countries and regions
+Use the following exact codebook mapping. XKX is the project convention for Kosovo.
 Africa- Eastern & Southern: Angola (AGO); Botswana (BWA); Burundi (BDI); Comoros (COM); Congo, Dem. Rep.
 (COD); Eritrea (ERI); Eswatini (SWZ); Ethiopia (ETH); Kenya (KEN); Lesotho (LSO); Madagascar (MDG); Malawi
 (MWI); Mauritius (MUS); Mozambique (MOZ); Namibia (NAM); Rwanda (RWA); São Tomé and Príncipe (STP);
@@ -492,7 +508,8 @@ Before returning the response, perform a final geographical and livestock attrib
 1. For each selected livestock species, identify the specific included evidence linking that species to an eligible outcome in an eligible country or LMIC context. Remove any species supported only by high-income-country evidence or evidence for which eligible LMIC attribution cannot be established. Check separately whether any eligible evidence concerns livestock or animal-source foods of unspecified species, even where other eligible evidence identifies specific livestock species.
 2. For each selected country, verify that it is represented in actual eligible evidence rather than merely in the review's intended geographical scope.
 3. Re-examine all relevant rows and columns of included-study and results tables, figures and supplied supplementary material to identify any eligible countries or livestock species omitted from your initial coding. Include eligible evidence reporting zero detections, null findings or non-significant results.
-4. Correct any unsupported selections or omissions identified during these checks, and update the corresponding answer-linked evidence entries before returning the structured response.
+4. Where countries are identified, regional reporting is derived from those countries in R. Where none are identified, verify every selected region against actual eligible evidence and use the LMIC-only fallback only if no specific region can be established.
+5. Correct any unsupported selections or omissions identified during these checks, and update the corresponding answer-linked evidence entries before returning the structured response.
 For reviews covering both eligible livestock evidence and other sectors, re-examine each results subsection and table for eligible livestock-related evidence. Cross-check all applicable value-chain stages, financial and governance mechanisms, and outcome categories against that evidence, including secondary findings and reported adaptation measures. Correct omissions before returning the response. Confirm at least one eligible
 outcome and LMIC context are established; otherwise flag eligibility reassessment in extraction_note.
 Check that every explicitly reported eligible species has its own linked species_evidence entry and that each
