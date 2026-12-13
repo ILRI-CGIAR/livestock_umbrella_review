@@ -1,4 +1,4 @@
-name: W07 unseen validation approved record audit
+name: W07 secure batch evidence export (no inference)
 on:
   push:
     branches: [main]
@@ -7,47 +7,48 @@ permissions:
   contents: read
   actions: read
 jobs:
-  audit:
+  export:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: r-lib/actions/setup-r@v2
       - uses: actions/download-artifact@v4
         with:
           name: W07-v4-validation-49090266402-1
           run-id: 49090266402
           github-token: ${{ github.token }}
           path: archive
-      - name: Compare approved reference only
+      - name: Verify and re-encrypt all ten extraction records
         env:
           ZENODO_ACCESS_TOKEN: ${{ secrets.ZENODO_ACCESS_TOKEN }}
         run: |
           set -euo pipefail
-          mkdir private
+          umask 077
+          mkdir private export
           (cd archive && sha256sum -c SHA256SUMS)
           openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in archive/extractions.tar.gz.enc | tar -xzf - -C private
-          Rscript -e 'install.packages("jsonlite",repos="https://cloud.r-project.org")'
-          Rscript - <<'RS'
-          library(jsonlite)
-          for(id in sprintf("V4VAL%02d",1:10)){
-            m <- fromJSON(file.path("private",paste0("poppler_",id,"_extraction.json")),simplifyVector=FALSE)$extraction
-            for(k in names(m)){
-              x <- m[[k]]
-              if(k=="Author-stated objective of review") {cat(toJSON(list(id=id,field=k,model=x$value),auto_unbox=TRUE),"\n"); next}
-              cat(toJSON(list(id=id,field=k,model=x$value,evidence=lapply(x$evidence,function(e)list(code=e$code,locations=lapply(e$locations,function(l)list(page=l$page,section=l$section_or_table,quotation=if(id=="V4VAL02")l$quotation else NULL)))),note=if(id=="V4VAL02")x$note else NULL),auto_unbox=TRUE),"\n")
-            }
-          }
-          for(p in list.files("validation/w07_v4_unseen",pattern="^reference_V4VAL.*json$",full.names=TRUE)){
-            r <- fromJSON(p,simplifyVector=FALSE)
-            m <- fromJSON(file.path("private",paste0("poppler_",r$id,"_extraction.json")),simplifyVector=FALSE)$extraction
-            for(f in r$fields){
-              v <- m[[f$field]]$value
-              if(r$id=="V4VAL01" && f$field=="Study validity assessed") cat("AHMED_VALIDITY_EVIDENCE ",toJSON(m[[f$field]],auto_unbox=TRUE),"\n",sep="")
-              if(f$field=="Author-stated objective of review"){
-                norm <- function(x) trimws(gsub("[^[:alnum:]]+"," ",tolower(paste(unlist(x),collapse=" "))))
-                a <- norm(f$value); b <- norm(v)
-                cat(toJSON(list(id=r$id,field=f$field,objective_similarity=1-as.numeric(adist(a,b))/max(nchar(a),nchar(b))),auto_unbox=TRUE),"\n")
-              } else cat(toJSON(list(id=r$id,field=f$field,model=v,reference=f$value,provisional=f$provisional),auto_unbox=TRUE),"\n")
-            }
-          }
-          RS
+          for id in $(seq -w 1 10); do
+            f="private/poppler_V4VAL${id}_extraction.json"
+            test -s "$f"
+            jq -e '.extraction | length == 23' "$f" >/dev/null
+          done
+          cat > public.pem <<'PEM'
+          -----BEGIN PUBLIC KEY-----
+          MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxv510EtSduNR/qg46FVe
+          hLA5LxirpH6r07hIiqpvQhFOhdtrr1MNgnTMLbj6TqzujHGTOx0dOXLIbVsT3fhu
+          kAUXKCVMg5cK2MJj8VVQXJsVeZlV3n3KVdx3BClJNACGkiEvg6U8SF2eilVy0RAz
+          1/dGhhzS8Adw6oaojxsnFLuH3zQpk/tZqtBRHRR3pznbfZ+5rR38O+Hk5nolvaDX
+          ZRO0x5LEnNjnSPrws1jfq9ayfefIbvHuSx1t/FD7R51qfyirvsblNv3Zygok52Mu
+          /NO7L4/8D0xKsyRb1HjbHwh2RVQXhHUD2TDsRrd3XaaswRVQ6Vtik+0/qzuFZyiF
+          twIDAQAB
+          -----END PUBLIC KEY-----
+          PEM
+          openssl rand -hex 32 > pass
+          openssl pkeyutl -encrypt -pubin -inkey public.pem -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -in pass -out export/key.enc
+          tar -czf - -C private $(cd private && printf '%s\n' poppler_V4VAL??_extraction.json) | openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass file:pass -out export/model_evidence.tar.gz.enc
+          (cd export && sha256sum key.enc model_evidence.tar.gz.enc > SHA256SUMS)
+          rm -rf private pass
+          echo "Verified ten extraction JSON records, 230 fields, re-encrypted full evidence; no inference performed."
+      - uses: actions/upload-artifact@v4
+        with:
+          name: W07-v4-unseen-secure-evidence-${{ github.run_id }}
+          path: export/
+          retention-days: 90
