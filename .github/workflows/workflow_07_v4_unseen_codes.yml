@@ -1,0 +1,44 @@
+name: W07 unseen validation approved record audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/workflow_07_v4_unseen_codes.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+      - uses: actions/download-artifact@v4
+        with:
+          name: W07-v4-validation-49090266402-1
+          run-id: 49090266402
+          github-token: ${{ github.token }}
+          path: archive
+      - name: Compare approved reference only
+        env:
+          ZENODO_ACCESS_TOKEN: ${{ secrets.ZENODO_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir private
+          (cd archive && sha256sum -c SHA256SUMS)
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in archive/extractions.tar.gz.enc | tar -xzf - -C private
+          Rscript -e 'install.packages("jsonlite",repos="https://cloud.r-project.org")'
+          Rscript - <<'RS'
+          library(jsonlite)
+          for(p in list.files("validation/w07_v4_unseen",pattern="^reference_V4VAL.*json$",full.names=TRUE)){
+            r <- fromJSON(p,simplifyVector=FALSE)
+            m <- fromJSON(file.path("private",paste0("poppler_",r$id,"_extraction.json")),simplifyVector=FALSE)$extraction
+            for(f in r$fields){
+              v <- m[[f$field]]$value
+              if(f$field=="Author-stated objective of review"){
+                norm <- function(x) trimws(gsub("[^[:alnum:]]+"," ",tolower(paste(unlist(x),collapse=" "))))
+                a <- norm(f$value); b <- norm(v)
+                cat(toJSON(list(id=r$id,field=f$field,objective_similarity=1-as.numeric(adist(a,b))/max(nchar(a),nchar(b))),auto_unbox=TRUE),"\n")
+              } else cat(toJSON(list(id=r$id,field=f$field,model=v,reference=f$value,provisional=f$provisional),auto_unbox=TRUE),"\n")
+            }
+          }
+          RS
