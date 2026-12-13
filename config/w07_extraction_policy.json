@@ -1,6 +1,6 @@
 {
   "scope": "W07 full-text descriptive extraction only; does not change title/abstract or full-text screening settings",
-  "status": "locked for v5 development and validation",
+  "status": "locked for v5 regression testing and subsequent independent validation",
   "model": "gpt-6-luna",
   "endpoint": "/v1/responses",
   "reasoning_effort": "medium",
@@ -12,13 +12,12 @@
   "initial_max_output_tokens": 12149,
   "output_limit_recovery": "Retry only verified incomplete max_output_tokens responses, within explicitly approved cumulative budget; record original and retry cost and caps",
   "schema": "prompts/W07_extraction_schema_V3_2.csv",
-  "draft_prompt": "prompts/W07_extraction_prompt_V5.txt",
   "validation": {
     "existing_reference": "validation/w07_reference_30.json",
     "existing_articles": 30,
     "unseen_articles": 10,
     "unseen_sampling": "Random without replacement from 609 human-coded records, DOI deduplicated, exclude all prior tested articles; record seed and manifest; freeze prompt before revealing human coding; distinguish inaccessible PDF replacements in draw order",
-    "comparison": "Run v4 and v5 at identical Medium configuration on 30; report unseen 10 separately; preserve frozen references and record any subsequent independent adjudication",
+    "comparison": "User approved direct v5 Medium test on all 30 without rerunning v4 on the remaining 20; comparisons with historical v4 Low are descriptive, confounded by reasoning effort. Report unseen 10 separately.",
     "reference_audit": "Verify DOI-to-ID mapping, country-region consistency and objective/count comparability before scoring; do not silently alter frozen reference"
   },
   "provenance": {
@@ -30,5 +29,7 @@
     "Enforce reasoning.effort == medium for new extraction jobs; preserve historical diagnostic workflows unchanged.",
     "Record exact returned model identifier, prompt and schema SHA-256, endpoint, execution date, replicate, output cap, usage and adjudication rules.",
     "Preflight and explicitly authorised cumulative budget before paid calls."
-  ]
+  ],
+  "prompt": "prompts/W07_extraction_prompt_V5.txt",
+  "prompt_git_blob": "da49b61a1cebdb037ee6d0ed5a7ce58f43bef80f"
 }
