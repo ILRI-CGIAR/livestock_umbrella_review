@@ -41,7 +41,7 @@
     {
       "field": "Study validity assessed",
       "value": [
-        "No"
+        "Yes"
       ],
       "provisional": false
     },
@@ -184,5 +184,5 @@
     "deer",
     "mink"
   ],
-  "notes": "Main article only; geography and others provisional. Mixed means quantitative plus qualitative synthesis, not narrative reporting. Objective normalized for encoding and whitespace."
+  "notes": "Main article only; geography and others provisional. Mixed means quantitative plus qualitative synthesis, not narrative reporting. Objective normalized for encoding and whitespace. User clarification: reported claim of validity assessment is sufficient; do not independently verify conduct. Ahmed validity Yes accepted based on page 4 section 2.1."
 }
