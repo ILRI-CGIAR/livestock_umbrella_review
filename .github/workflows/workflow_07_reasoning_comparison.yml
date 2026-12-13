@@ -1,0 +1,131 @@
+name: W07 reasoning strength reference comparison
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/workflow_07_reasoning_comparison.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: W07-v4-poppler-49089543040-1
+          run-id: 49089543040
+          github-token: ${{ github.token }}
+          path: low1
+      - uses: actions/download-artifact@v4
+        with:
+          name: W07-v4-replicate-2-49093235396
+          run-id: 49093235396
+          github-token: ${{ github.token }}
+          path: low2
+      - uses: actions/download-artifact@v4
+        with:
+          name: W07-v4-replicate-3-49093235396
+          run-id: 49093235396
+          github-token: ${{ github.token }}
+          path: low3
+      - uses: actions/download-artifact@v4
+        with:
+          name: W07-v4-medium-development-49112393775
+          run-id: 49112393775
+          github-token: ${{ github.token }}
+          path: medium
+      - uses: actions/download-artifact@v4
+        with:
+          name: W07-v4-high-development-49118916705
+          run-id: 49118916705
+          github-token: ${{ github.token }}
+          path: high
+      - uses: actions/download-artifact@v4
+        with:
+          name: W07-v4-high-recovery-49120786420
+          run-id: 49120786420
+          github-token: ${{ github.token }}
+          path: recovery
+      - name: Compare saved extractions with frozen reference (no API calls)
+        env:
+          ZENODO_ACCESS_TOKEN: ${{ secrets.ZENODO_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          for arm in low1 low2 low3 medium high recovery; do
+            mkdir private_$arm
+            (cd "$arm" && sha256sum -c SHA256SUMS)
+            openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in "$arm/extractions.tar.gz.enc" | tar -xzf - -C private_$arm
+          done
+          Rscript -e 'install.packages(c("jsonlite","digest"))'
+          Rscript - <<'RS'
+          library(jsonlite)
+          library(digest)
+          refpath <- "validation/w07_v3_2/reference_final.csv"
+          stopifnot(digest(refpath,algo="sha256",file=TRUE,serialize=FALSE)=="747f0704329762df8298282f17a395e4861fb478")
+          r <- read.csv(refpath,stringsAsFactors=FALSE,check.names=FALSE)
+          r <- r[r$status!="no_comparable_human_reference",]
+          stopifnot(nrow(r)==170L)
+          norm <- function(x) sort(unique(as.character(unlist(x,use.names=FALSE))))
+          ref <- lapply(r$final_human_json,function(x)norm(fromJSON(x)))
+          ids <- unique(r$pilot_id)
+          stopifnot(length(ids)==10)
+          mp <- read.csv("user_input/w07_country_region_mapping.csv")
+          mapping <- setNames(mp$region,mp$iso3)
+          arms <- c("low1","low2","low3","medium","high","recovery")
+          vals <- list()
+          for(arm in arms){
+            v <- list()
+            ledger <- read.csv(file.path(arm,"cost_ledger.csv"))
+            for(id in ledger$pilot_id){
+              p <- file.path(paste0("private_",arm),paste0("poppler_",id,"_raw.json"))
+              b <- fromJSON(p,simplifyVector=FALSE)
+              cat("USAGE ",toJSON(list(arm=arm,id=id,status=b$status,input=b$usage$input_tokens,cached=b$usage$input_tokens_details$cached_tokens,output=b$usage$output_tokens,reasoning=b$usage$output_tokens_details$reasoning_tokens,cost=ledger$cost_upper_usd[match(id,ledger$pilot_id)],link_validation=ledger$link_validation[match(id,ledger$pilot_id)]),auto_unbox=TRUE),"\n",sep="")
+              if(ledger$status[match(id,ledger$pilot_id)]!="completed")next
+              m <- fromJSON(file.path(paste0("private_",arm),paste0("poppler_",id,"_extraction.json")),simplifyVector=FALSE)$extraction
+              stopifnot(length(m)==23L)
+              v[[id]] <- lapply(m,function(x)norm(x$value))
+            }
+            vals[[arm]] <- v
+          }
+          stopifnot(length(vals$high)==7,length(vals$recovery)==3,!any(names(vals$high)%in%names(vals$recovery)))
+          vals$high_final <- c(vals$high,vals$recovery)
+          majority <- function(x) {u <- unique(unlist(x)); sort(u[vapply(u,function(z)sum(vapply(x,function(y)z%in%y,logical(1)))>=2L,logical(1))])}
+          vals$low_vote <- setNames(lapply(ids,function(id) setNames(lapply(names(vals$low1[[id]]),function(f)majority(lapply(vals[c("low1","low2","low3")],function(v)v[[id]][[f]]))),names(vals$low1[[id]]))),ids)
+          dir.create("comparison",showWarnings=FALSE)
+          all <- data.frame()
+          for(arm in c("low1","low2","low3","low_vote","medium","high","high_final")){
+            for(mode in c("raw","country_first")){
+              v <- vals[[arm]]
+              if(mode=="country_first")for(id in names(v)){
+                cc <- v[[id]][["Countries (where stated)"]]
+                if(length(cc)&&all(cc%in%names(mapping)))v[[id]][["REGIONS (see separate country list)"]] <- norm(mapping[cc])
+              }
+              z <- do.call(rbind,lapply(seq_len(nrow(r)),function(i){
+                id <- r$pilot_id[i];f <- r$field[i];h <- ref[[i]]
+                if(!id%in%names(v))return(NULL)
+                m <- v[[id]][[f]]
+                data.frame(arm=arm,mode=mode,id=id,field=f,tp=length(intersect(h,m)),fp=length(setdiff(m,h)),fn=length(setdiff(h,m)),exact=as.integer(setequal(h,m)),reference=toJSON(h),model=toJSON(m))
+              }))
+              all <- rbind(all,z)
+              cat("SCORE ",toJSON(list(arm=arm,mode=mode,n=nrow(z),tp=sum(z$tp),fp=sum(z$fp),fn=sum(z$fn),exact=sum(z$exact)),auto_unbox=TRUE),"\n",sep="")
+              if(mode=="country_first")for(f in unique(z$field)){
+                q <- z[z$field==f,]
+                cat("FIELD ",toJSON(list(arm=arm,field=f,n=nrow(q),tp=sum(q$tp),fp=sum(q$fp),fn=sum(q$fn),exact=sum(q$exact)),auto_unbox=TRUE),"\n",sep="")
+              }
+            }
+          }
+          write.csv(all,"comparison/field_comparison.csv",row.names=FALSE)
+          z <- all[all$mode=="country_first" & all$arm%in%c("low1","low2","low3","low_vote","medium","high_final"),]
+          for(i in seq_len(nrow(r))){
+            q <- z[z$id==r$pilot_id[i]&z$field==r$field[i],]
+            if(any(q$exact==0))cat("CONFLICT ",toJSON(list(id=r$pilot_id[i],field=r$field[i],reference=ref[[i]],arms=setNames(as.list(q$model),q$arm)),auto_unbox=TRUE),"\n",sep="")
+          }
+          RS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: W07-reasoning-comparison
+          path: comparison/
