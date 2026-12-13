@@ -1,0 +1,188 @@
+{
+  "id": "V4VAL01",
+  "doi": "10.1186/s13567-026-01722-0",
+  "approved": "2026-12-13 user agreed to proposed reference before model reveal",
+  "fields": [
+    {
+      "field": "Source Type",
+      "value": [
+        "Journal"
+      ],
+      "provisional": false
+    },
+    {
+      "field": "Review approach",
+      "value": [
+        "Review"
+      ],
+      "provisional": false
+    },
+    {
+      "field": "Synthesis approach",
+      "value": [
+        "Quantitative"
+      ],
+      "provisional": false
+    },
+    {
+      "field": "Umbrella review",
+      "value": [
+        "No"
+      ],
+      "provisional": false
+    },
+    {
+      "field": "Protocol registered or available",
+      "value": [
+        "No"
+      ],
+      "provisional": false
+    },
+    {
+      "field": "Study validity assessed",
+      "value": [
+        "No"
+      ],
+      "provisional": false
+    },
+    {
+      "field": "Author-stated objective of review",
+      "value": [
+        "This systematic review aimed to bridge that gap by comprehensively evaluating the prevalence, host diversity, regional distribution, and molecular epidemiology of Cryptosporidium in faunal populations throughout Asia between 2015 and 2025. Special emphasis was placed on the transmission interfaces that link fauna to human infection and environmental contamination, thereby contributing to a One Health-oriented understanding of this parasite’s ecology."
+      ],
+      "provisional": false
+    },
+    {
+      "field": "Earliest eligible study publication year",
+      "value": [
+        "2015"
+      ],
+      "provisional": false
+    },
+    {
+      "field": "Latest eligible study publication year",
+      "value": [
+        "2025"
+      ],
+      "provisional": false
+    },
+    {
+      "field": "REGIONS (see separate country list)",
+      "value": [
+        "Middle East & North Africa",
+        "Central Asia & Eastern Europe",
+        "East Asia, SE Asia & Pacific",
+        "South Asia"
+      ],
+      "provisional": true
+    },
+    {
+      "field": "Countries (where stated)",
+      "value": [
+        "VNM",
+        "PAK",
+        "PHL",
+        "TUR",
+        "IND",
+        "SYR",
+        "THA",
+        "JOR",
+        "LKA",
+        "NPL",
+        "BGD",
+        "CHN",
+        "MYS",
+        "AZE",
+        "IDN",
+        "IRN",
+        "PSE",
+        "MNG"
+      ],
+      "provisional": true
+    },
+    {
+      "field": "SYSTEM SCALE",
+      "value": [
+        "Unclear/ not reported/ not relevant"
+      ],
+      "provisional": false
+    },
+    {
+      "field": "Livestock in urban/ peri-urban area?",
+      "value": [],
+      "provisional": false
+    },
+    {
+      "field": "Mixed system (livestock with crop and/or tree)?",
+      "value": [],
+      "provisional": false
+    },
+    {
+      "field": "VALUE CHAIN STAGE",
+      "value": [
+        "Production system- Livestock rearing/ASF production, impact on livestock workers, environmental impacts"
+      ],
+      "provisional": false
+    },
+    {
+      "field": "Policy, finance & governance?",
+      "value": [],
+      "provisional": false
+    },
+    {
+      "field": "LIVESTOCK ANIMALS",
+      "value": [
+        "cattle & buffalo",
+        "small ruminant (e.g. goat, sheep)",
+        "pigs",
+        "poultry",
+        "horse & donkey/mule",
+        "camel",
+        "yak",
+        "others"
+      ],
+      "provisional": true
+    },
+    {
+      "field": "OUTCOME 1: FOOD SECURITY AND NUTRITION",
+      "value": [],
+      "provisional": false
+    },
+    {
+      "field": "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH",
+      "value": [],
+      "provisional": false
+    },
+    {
+      "field": "OUTCOME 3: ONE HEALTH (not including environmental health)",
+      "value": [
+        "Livestock health, disease and welfare"
+      ],
+      "provisional": false
+    },
+    {
+      "field": "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE",
+      "value": [],
+      "provisional": false
+    },
+    {
+      "field": "Total number of included primary studies",
+      "value": [
+        "329"
+      ],
+      "provisional": false
+    },
+    {
+      "field": "Number of relevant included primary studies",
+      "value": [
+        "NR"
+      ],
+      "provisional": false
+    }
+  ],
+  "other_species_provisional": [
+    "deer",
+    "mink"
+  ],
+  "notes": "Main article only; geography and others provisional. Mixed means quantitative plus qualitative synthesis, not narrative reporting. Objective normalized for encoding and whitespace."
+}
