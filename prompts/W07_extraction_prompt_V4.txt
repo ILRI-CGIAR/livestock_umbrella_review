@@ -198,6 +198,7 @@ diagram. In umbrella reviews this includes appraisal of included evidence synthe
 detailed methods or appraisal results, or judge the adequacy of the assessment.
 Do not interpret the review's own validity assessment, eligibility assessment, PRISMA compliance, duplicate
 screening, inter-reviewer agreement or journal peer-review status as critical appraisal of included evidence.
+Checking the quality or consistency of extracted data, piloting extraction forms and applying methodological eligibility criteria do not in themselves constitute assessment of included-study validity.
 Code No if this condition is not established.
 
 Author-stated objective of review
@@ -365,7 +366,8 @@ Nutritional adequacy includes stunting, wasting, underweight, diet diversity and
 communicable diseases, including obesity, diabetes and hypertension.
 For all four outcome families, code only outcomes represented in actual eligible included evidence, not intended
 outcomes, background, incidental mentions, potential consequences or recommendations. A statement
-explaining why a phenomenon matters does not justify coding related outcomes. Require data or documented
+explaining why a phenomenon matters does not justify coding related outcomes.
+Distinguish characteristics of the sampled population from the outcomes investigated. Do not code a disease or health outcome solely because samples were obtained from diseased individuals or because the findings have potential implications for health. Require data or documented
 included evidence concerning the specific livestock-related outcome, not a positive finding.
 
 OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH
