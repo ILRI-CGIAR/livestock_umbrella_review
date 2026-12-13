@@ -1,0 +1,113 @@
+name: W07 high reasoning bounded recovery
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/workflow_07_v4_high_recovery.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replicate:
+    if: github.run_attempt == 1
+    strategy:
+      fail-fast: false
+      matrix:
+        replicate: [high]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8d23d5cb64fc18a5349e62f6e6dc53627a49f77c
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - name: Install original dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libpoppler-cpp-dev poppler-utils
+          Rscript -e 'install.packages(c("httr2","jsonlite","digest","pdftools"))'
+      - uses: actions/download-artifact@v4
+        with:
+          name: W07-V2-selective-47673305340-1
+          run-id: 47673305340
+          github-token: ${{ github.token }}
+          path: baseline
+      - uses: actions/download-artifact@v4
+        with:
+          name: W07-v4-poppler-49089543040-1
+          run-id: 49089543040
+          github-token: ${{ github.token }}
+          path: original_v4
+      - name: Verify original PDFs and frozen prompt and schema
+        env:
+          ZENODO_ACCESS_TOKEN: ${{ secrets.ZENODO_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          Rscript scripts/diagnostics/w07_parser_benchmark_inputs.R
+          Rscript -e 'library(jsonlite); library(digest); c <- fromJSON("original_v4/config.json"); stopifnot(digest("prompts/W07_extraction_prompt_V4.txt",algo="sha256",file=TRUE,serialize=FALSE)==c$prompt_sha256,digest("prompts/W07_extraction_schema_V3_2.csv",algo="sha256",file=TRUE,serialize=FALSE)==c$schema_csv_sha256,as.character(pdftools::poppler_config()$version)==c$poppler_version); a <- read.csv("original_v4/verified_manifest.csv"); b <- read.csv("w07_diagnostics/verified_manifest.csv"); stopifnot(identical(a$pilot_id,b$pilot_id),identical(a$sha256,b$sha256))'
+      - uses: actions/download-artifact@v4
+        with:
+          name: W07-v4-high-development-49118916705
+          run-id: 49118916705
+          github-token: ${{ github.token }}
+          path: failed_high
+      - name: Diagnose original responses before authorising recovery
+        env:
+          ZENODO_ACCESS_TOKEN: ${{ secrets.ZENODO_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir original_high
+          (cd failed_high && sha256sum -c SHA256SUMS)
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in failed_high/extractions.tar.gz.enc | tar -xzf - -C original_high
+          Rscript - <<'RS'
+          library(jsonlite)
+          l <- read.csv("failed_high/cost_ledger.csv")
+          ids <- l$pilot_id[l$status!="completed"]
+          stopifnot(setequal(ids,c("PILOT01","PILOT03","PILOT09")),sum(l$status=="completed")==7)
+          for(id in ids){
+            b <- fromJSON(file.path("original_high",paste0("poppler_",id,"_raw.json")),simplifyVector=FALSE)
+            cat("HIGH_FAILURE ",toJSON(list(id=id,status=b$status,reason=b$incomplete_details$reason,output_tokens=b$usage$output_tokens,reasoning_tokens=b$usage$output_tokens_details$reasoning_tokens),auto_unbox=TRUE),"\n",sep="")
+            stopifnot(identical(b$status,"incomplete"),identical(b$incomplete_details$reason,"max_output_tokens"))
+          }
+          RS
+      - name: Retry only confirmed token-limited articles
+        env:
+          ZENODO_ACCESS_TOKEN: ${{ secrets.ZENODO_ACCESS_TOKEN }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          W07_V4_APPROVED_BUDGET_USD: '0.50'
+        run: |
+          set -eo pipefail
+          sed -i 's/reasoning_effort="low"/reasoning_effort="high"/g; s/reasoning=list(effort="low")/reasoning=list(effort="high")/g' scripts/diagnostics/w07_v4_poppler_pilot.R
+          Rscript - <<'RS'
+          p <- "scripts/diagnostics/w07_v4_poppler_pilot.R"
+          x <- readLines(p)
+          replace <- function(old,new){i <- which(x==old);stopifnot(length(i)==1);x[i] <<- new}
+          replace('prior_spend <- 0','prior_spend <- sum(read.csv("failed_high/cost_ledger.csv")$cost_upper_usd)')
+          replace('stopifnot(nrow(manifest)==10L)','manifest <- manifest[manifest$pilot_id %in% c("PILOT01","PILOT03","PILOT09"),]; stopifnot(nrow(manifest)==3L)')
+          replace('stopifnot(nrow(baseline)==10L,!anyDuplicated(baseline$pilot_id))','stopifnot(nrow(baseline)==3L,!anyDuplicated(baseline$pilot_id))')
+          replace('stopifnot(nrow(pre)==10L,all(table(pre$arm)==10L))','stopifnot(nrow(pre)==3L,all(table(pre$arm)==3L))')
+          replace('maxout <- 12149L','maxout <- 24000L')
+          replace('budget <- list(requests=10L,output_cap=maxout,estimated_max_cost_usd=reserve,approved_new_budget_usd=ceiling,cost_by_set=as.list(tapply(pre$max_cost_usd,pre$sample_set,sum)),images_by_set=as.list(tapply(pre$images,pre$sample_set,sum)),decision=if(ceiling>=reserve&&ceiling>0)"approved" else "preflight_only_no_paid_calls")','budget <- list(requests=3L,output_cap=maxout,estimated_max_cost_usd=reserve,prior_spend=prior_spend,approved_total_budget_usd=ceiling,decision=if(ceiling>=reserve+prior_spend)"approved" else "preflight_only_no_paid_calls")')
+          writeLines(x,p)
+          RS
+          grep -q 'reasoning=list(effort="high")' scripts/diagnostics/w07_v4_poppler_pilot.R
+          Rscript scripts/diagnostics/w07_v4_poppler_pilot.R 2>&1 | tee w07_diagnostics/run.log
+          Rscript -e 'library(jsonlite); a <- fromJSON("original_v4/config.json"); b <- fromJSON("w07_diagnostics/config.json"); for(k in c("model","prompt_sha256","schema_csv_sha256","response_schema_sha256","poppler_version","temperature","top_p","endpoint","dpi","image_detail")) stopifnot(identical(a[[k]],b[[k]])); stopifnot(b$reasoning_effort=="high"); a <- read.csv("original_v4/preflight.csv"); b <- read.csv("w07_diagnostics/preflight.csv"); a <- a[match(b$pilot_id,a$pilot_id),]; stopifnot(identical(a$image_pages,b$image_pages),all(b$max_output_tokens==24000),fromJSON("w07_diagnostics/summary.json")$completed==3)'
+      - name: Encrypt restricted outputs
+        if: always()
+        env:
+          ZENODO_ACCESS_TOKEN: ${{ secrets.ZENODO_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p w07_private w07_diagnostics
+          if [ -n "$(ls -A w07_private)" ]; then
+            tar -czf - -C w07_private . | openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -out w07_diagnostics/extractions.tar.gz.enc
+            (cd w07_diagnostics && sha256sum extractions.tar.gz.enc > SHA256SUMS)
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: W07-v4-high-recovery-${{ github.run_id }}
+          path: w07_diagnostics/
+          retention-days: 90
