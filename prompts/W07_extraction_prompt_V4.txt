@@ -284,6 +284,7 @@ Coding definitions (not output values):
   * Livestock animal inputs: genetics, breedstock and comparisons of breeds.
   * Veterinary products & services: livestock vaccination, antimicrobial use and resistance associated with
   veterinary products, medicines, veterinary care, veterinary workers, disease surveillance and monitoring.
+    Livestock disease surveillance, epidemiological monitoring and diagnostic testing qualify as veterinary products and services when substantively represented in eligible included evidence, including observational studies that do not evaluate a veterinary intervention.
   * All other inputs: fertiliser for fodder, water, animal housing and equipment.
 
   * Production system: animal rearing and ASF production environment and context, including impacts on
@@ -397,6 +398,7 @@ Permitted labels:
   * Human health (not related to nutrition)
 Human health (not related to nutrition) includes AMR, zoonoses, cancers and other non-nutrition human health
 outcomes.
+Include observed human health outcomes reported as part of livestock-associated zoonotic outbreaks or investigations, even where the precise causal transmission pathway has not been established.
 Human health includes other non-nutrition human health outcomes such as cancers. Code environmental health
 under Outcome 4 rather than Outcome 3 to avoid duplication.
 
