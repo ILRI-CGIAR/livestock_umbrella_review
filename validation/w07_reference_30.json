@@ -1,0 +1,2033 @@
+{
+  "reference_type": "model-assisted adjudicated reference; not blinded",
+  "sources": {
+    "development": {
+      "path": "validation/w07_v3_2/comparison.csv",
+      "blob": "0c088ce33765eeb0344227b53c6c2a59e64c8d07"
+    },
+    "earlier_validation": {
+      "path": "validation/w07_middle10/reference_final_10.json",
+      "blob": "07a8bc7d794476115183f8de67a3f8488a308f7c"
+    },
+    "latest_validation": {
+      "path": "validation/w07_v4_unseen/reference_final_10.json",
+      "blob": "c69a08b8113d80f32cf24d990333b9d705d3ec94"
+    }
+  },
+  "scoring": {
+    "null": "no comparable reference; not NR",
+    "NR": "reported fallback code, scored",
+    "comparable_fields": 630,
+    "theoretical_fields": 690,
+    "development_conditional_decisions_retained": true
+  },
+  "records": [
+    {
+      "id": "PILOT01",
+      "doi": "10.1371/journal.pntd.0007301",
+      "sample": "development",
+      "fields": {
+        "Source Type": [
+          "Journal"
+        ],
+        "Review approach": null,
+        "Synthesis approach": null,
+        "Umbrella review": null,
+        "Protocol registered or available": [
+          "No"
+        ],
+        "Study validity assessed": [
+          "No"
+        ],
+        "Author-stated objective of review": null,
+        "Earliest eligible study publication year": [
+          "NR"
+        ],
+        "Latest eligible study publication year": [
+          "NR"
+        ],
+        "REGIONS (see separate country list)": [
+          "Africa- Eastern & Southern",
+          "Central Asia & Eastern Europe",
+          "East Asia, SE Asia & Pacific",
+          "Latin America & Caribbean"
+        ],
+        "Countries (where stated)": [
+          "BOL",
+          "CHN",
+          "GTM",
+          "KAZ",
+          "KGZ",
+          "MEX",
+          "PER",
+          "TZA"
+        ],
+        "SYSTEM SCALE": [
+          "Unclear/ not reported/ not relevant"
+        ],
+        "Livestock in urban/ peri-urban area?": [],
+        "Mixed system (livestock with crop and/or tree)?": [],
+        "VALUE CHAIN STAGE": [
+          "Inputs - Veterinary products & services (vaccines/medicines, veterinary care)",
+          "Processing & distribution (ASF processing, slaughter, workers, animal/meat trade, transport & storage)",
+          "Production system- Livestock rearing/ASF production, impact on livestock workers, environmental impacts",
+          "Retail & consumptions (stalls, markets, retail points)"
+        ],
+        "Policy, finance & governance?": [],
+        "LIVESTOCK ANIMALS": [
+          "pigs",
+          "small ruminant (e.g. goat, sheep)"
+        ],
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": [],
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": [],
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": [
+          "Human health (not related to nutrition)",
+          "Livestock health, disease and welfare"
+        ],
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": [],
+        "Total number of included primary studies": null,
+        "Number of relevant included primary studies": null
+      },
+      "field_status": {
+        "Source Type": "original_human_retained_unadjudicated",
+        "Review approach": "no_comparable_human_reference",
+        "Synthesis approach": "no_comparable_human_reference",
+        "Umbrella review": "no_comparable_human_reference",
+        "Protocol registered or available": "original_human_retained_unadjudicated",
+        "Study validity assessed": "original_human_retained_unadjudicated",
+        "Author-stated objective of review": "no_comparable_human_reference",
+        "Earliest eligible study publication year": "prior_adjudication_recovered",
+        "Latest eligible study publication year": "prior_adjudication_recovered",
+        "REGIONS (see separate country list)": "original_human_retained_unadjudicated",
+        "Countries (where stated)": "original_human_retained_unadjudicated",
+        "SYSTEM SCALE": "prior_adjudication_recovered",
+        "Livestock in urban/ peri-urban area?": "original_human_retained_unadjudicated",
+        "Mixed system (livestock with crop and/or tree)?": "original_human_retained_unadjudicated",
+        "VALUE CHAIN STAGE": "user_final_adjudicated",
+        "Policy, finance & governance?": "original_human_retained_unadjudicated",
+        "LIVESTOCK ANIMALS": "prior_adjudication_recovered",
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": "original_human_retained_unadjudicated",
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": "original_human_retained_unadjudicated",
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": "original_human_retained_unadjudicated",
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": "original_human_retained_unadjudicated",
+        "Total number of included primary studies": "no_comparable_human_reference",
+        "Number of relevant included primary studies": "no_comparable_human_reference"
+      }
+    },
+    {
+      "id": "PILOT02",
+      "doi": "10.1016/j.onehlt.2022.100388",
+      "sample": "development",
+      "fields": {
+        "Source Type": [
+          "Journal"
+        ],
+        "Review approach": null,
+        "Synthesis approach": null,
+        "Umbrella review": null,
+        "Protocol registered or available": [
+          "No"
+        ],
+        "Study validity assessed": [
+          "No"
+        ],
+        "Author-stated objective of review": null,
+        "Earliest eligible study publication year": [
+          "1985"
+        ],
+        "Latest eligible study publication year": [
+          "2021"
+        ],
+        "REGIONS (see separate country list)": [
+          "East Asia, SE Asia & Pacific"
+        ],
+        "Countries (where stated)": [
+          "CHN"
+        ],
+        "SYSTEM SCALE": [
+          "Unclear/ not reported/ not relevant"
+        ],
+        "Livestock in urban/ peri-urban area?": [],
+        "Mixed system (livestock with crop and/or tree)?": [],
+        "VALUE CHAIN STAGE": [
+          "Inputs - Veterinary products & services (vaccines/medicines, veterinary care)"
+        ],
+        "Policy, finance & governance?": [],
+        "LIVESTOCK ANIMALS": [
+          "pigs"
+        ],
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": [],
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": [],
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": [
+          "Livestock AMR/antimicrobial use"
+        ],
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": [],
+        "Total number of included primary studies": null,
+        "Number of relevant included primary studies": null
+      },
+      "field_status": {
+        "Source Type": "original_human_retained_unadjudicated",
+        "Review approach": "no_comparable_human_reference",
+        "Synthesis approach": "no_comparable_human_reference",
+        "Umbrella review": "no_comparable_human_reference",
+        "Protocol registered or available": "original_human_retained_unadjudicated",
+        "Study validity assessed": "original_human_retained_unadjudicated",
+        "Author-stated objective of review": "no_comparable_human_reference",
+        "Earliest eligible study publication year": "original_human_retained_unadjudicated",
+        "Latest eligible study publication year": "original_human_retained_unadjudicated",
+        "REGIONS (see separate country list)": "original_human_retained_unadjudicated",
+        "Countries (where stated)": "original_human_retained_unadjudicated",
+        "SYSTEM SCALE": "original_human_retained_unadjudicated",
+        "Livestock in urban/ peri-urban area?": "user_final_adjudicated",
+        "Mixed system (livestock with crop and/or tree)?": "original_human_retained_unadjudicated",
+        "VALUE CHAIN STAGE": "user_final_adjudicated",
+        "Policy, finance & governance?": "user_final_adjudicated",
+        "LIVESTOCK ANIMALS": "original_human_retained_unadjudicated",
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": "original_human_retained_unadjudicated",
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": "original_human_retained_unadjudicated",
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": "original_human_retained_unadjudicated",
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": "original_human_retained_unadjudicated",
+        "Total number of included primary studies": "no_comparable_human_reference",
+        "Number of relevant included primary studies": "no_comparable_human_reference"
+      }
+    },
+    {
+      "id": "PILOT03",
+      "doi": "10.3389/fpubh.2024.1345328",
+      "sample": "development",
+      "fields": {
+        "Source Type": [
+          "Journal"
+        ],
+        "Review approach": null,
+        "Synthesis approach": null,
+        "Umbrella review": null,
+        "Protocol registered or available": [
+          "No"
+        ],
+        "Study validity assessed": [
+          "No"
+        ],
+        "Author-stated objective of review": null,
+        "Earliest eligible study publication year": [
+          "NR"
+        ],
+        "Latest eligible study publication year": [
+          "NR"
+        ],
+        "REGIONS (see separate country list)": [
+          "East Asia, SE Asia & Pacific",
+          "South Asia"
+        ],
+        "Countries (where stated)": [
+          "BGD",
+          "CHN",
+          "FJI",
+          "FSM",
+          "IDN",
+          "IND",
+          "LAO",
+          "LKA",
+          "MMR",
+          "MNG",
+          "MYS",
+          "NPL",
+          "PHL",
+          "THA",
+          "TON",
+          "VNM"
+        ],
+        "SYSTEM SCALE": [
+          "Unclear/ not reported/ not relevant"
+        ],
+        "Livestock in urban/ peri-urban area?": [],
+        "Mixed system (livestock with crop and/or tree)?": [],
+        "VALUE CHAIN STAGE": [
+          "Inputs - Veterinary products & services (vaccines/medicines, veterinary care)",
+          "Production system- Livestock rearing/ASF production, impact on livestock workers, environmental impacts"
+        ],
+        "Policy, finance & governance?": [],
+        "LIVESTOCK ANIMALS": [
+          "camel",
+          "cattle & buffalo"
+        ],
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": [],
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": [],
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": [
+          "Human health (not related to nutrition)",
+          "Livestock health, disease and welfare"
+        ],
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": [],
+        "Total number of included primary studies": null,
+        "Number of relevant included primary studies": null
+      },
+      "field_status": {
+        "Source Type": "original_human_retained_unadjudicated",
+        "Review approach": "no_comparable_human_reference",
+        "Synthesis approach": "no_comparable_human_reference",
+        "Umbrella review": "no_comparable_human_reference",
+        "Protocol registered or available": "original_human_retained_unadjudicated",
+        "Study validity assessed": "original_human_retained_unadjudicated",
+        "Author-stated objective of review": "no_comparable_human_reference",
+        "Earliest eligible study publication year": "original_human_retained_unadjudicated",
+        "Latest eligible study publication year": "original_human_retained_unadjudicated",
+        "REGIONS (see separate country list)": "original_human_retained_unadjudicated",
+        "Countries (where stated)": "user_final_adjudicated",
+        "SYSTEM SCALE": "original_human_retained_unadjudicated",
+        "Livestock in urban/ peri-urban area?": "original_human_retained_unadjudicated",
+        "Mixed system (livestock with crop and/or tree)?": "original_human_retained_unadjudicated",
+        "VALUE CHAIN STAGE": "user_final_adjudicated",
+        "Policy, finance & governance?": "original_human_retained_unadjudicated",
+        "LIVESTOCK ANIMALS": "user_final_adjudicated",
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": "user_final_adjudicated",
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": "original_human_retained_unadjudicated",
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": "prior_adjudication_recovered",
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": "original_human_retained_unadjudicated",
+        "Total number of included primary studies": "no_comparable_human_reference",
+        "Number of relevant included primary studies": "no_comparable_human_reference"
+      }
+    },
+    {
+      "id": "PILOT04",
+      "doi": "10.3389/fvets.2019.00102",
+      "sample": "development",
+      "fields": {
+        "Source Type": [
+          "Journal"
+        ],
+        "Review approach": null,
+        "Synthesis approach": null,
+        "Umbrella review": null,
+        "Protocol registered or available": [
+          "No"
+        ],
+        "Study validity assessed": [
+          "No"
+        ],
+        "Author-stated objective of review": null,
+        "Earliest eligible study publication year": [
+          "2000"
+        ],
+        "Latest eligible study publication year": [
+          "2017"
+        ],
+        "REGIONS (see separate country list)": [
+          "Africa- Eastern & Southern",
+          "Africa- Western & Central",
+          "East Asia, SE Asia & Pacific",
+          "Latin America & Caribbean",
+          "Middle East & North Africa",
+          "South Asia"
+        ],
+        "Countries (where stated)": [
+          "BFA",
+          "BGD",
+          "CHN",
+          "DZA",
+          "EGY",
+          "ETH",
+          "IRN",
+          "IRQ",
+          "JOR",
+          "KEN",
+          "LAO",
+          "NGA",
+          "THA",
+          "VEN",
+          "ZAF"
+        ],
+        "SYSTEM SCALE": [
+          "Unclear/ not reported/ not relevant"
+        ],
+        "Livestock in urban/ peri-urban area?": [],
+        "Mixed system (livestock with crop and/or tree)?": [],
+        "VALUE CHAIN STAGE": [
+          "Processing & distribution (ASF processing, slaughter, workers, animal/meat trade, transport & storage)",
+          "Production system- Livestock rearing/ASF production, impact on livestock workers, environmental impacts"
+        ],
+        "Policy, finance & governance?": [],
+        "LIVESTOCK ANIMALS": [
+          "cattle & buffalo"
+        ],
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": [],
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": [],
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": [
+          "Livestock health, disease and welfare"
+        ],
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": [],
+        "Total number of included primary studies": null,
+        "Number of relevant included primary studies": null
+      },
+      "field_status": {
+        "Source Type": "original_human_retained_unadjudicated",
+        "Review approach": "no_comparable_human_reference",
+        "Synthesis approach": "no_comparable_human_reference",
+        "Umbrella review": "no_comparable_human_reference",
+        "Protocol registered or available": "original_human_retained_unadjudicated",
+        "Study validity assessed": "original_human_retained_unadjudicated",
+        "Author-stated objective of review": "no_comparable_human_reference",
+        "Earliest eligible study publication year": "original_human_retained_unadjudicated",
+        "Latest eligible study publication year": "original_human_retained_unadjudicated",
+        "REGIONS (see separate country list)": "original_human_retained_unadjudicated",
+        "Countries (where stated)": "user_final_adjudicated",
+        "SYSTEM SCALE": "original_human_retained_unadjudicated",
+        "Livestock in urban/ peri-urban area?": "original_human_retained_unadjudicated",
+        "Mixed system (livestock with crop and/or tree)?": "original_human_retained_unadjudicated",
+        "VALUE CHAIN STAGE": "user_final_adjudicated",
+        "Policy, finance & governance?": "original_human_retained_unadjudicated",
+        "LIVESTOCK ANIMALS": "original_human_retained_unadjudicated",
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": "user_final_adjudicated",
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": "original_human_retained_unadjudicated",
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": "user_final_adjudicated",
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": "original_human_retained_unadjudicated",
+        "Total number of included primary studies": "no_comparable_human_reference",
+        "Number of relevant included primary studies": "no_comparable_human_reference"
+      }
+    },
+    {
+      "id": "PILOT05",
+      "doi": "10.21203/rs.3.rs-3398699/v1",
+      "sample": "development",
+      "fields": {
+        "Source Type": [
+          "Preprint"
+        ],
+        "Review approach": null,
+        "Synthesis approach": null,
+        "Umbrella review": null,
+        "Protocol registered or available": [
+          "No"
+        ],
+        "Study validity assessed": [
+          "No"
+        ],
+        "Author-stated objective of review": null,
+        "Earliest eligible study publication year": [
+          "2013"
+        ],
+        "Latest eligible study publication year": [
+          "2022"
+        ],
+        "REGIONS (see separate country list)": [
+          "South Asia"
+        ],
+        "Countries (where stated)": [
+          "IND"
+        ],
+        "SYSTEM SCALE": [
+          "Unclear/ not reported/ not relevant"
+        ],
+        "Livestock in urban/ peri-urban area?": [],
+        "Mixed system (livestock with crop and/or tree)?": [],
+        "VALUE CHAIN STAGE": [
+          "Processing & distribution (ASF processing, slaughter, workers, animal/meat trade, transport & storage)",
+          "Production system- Livestock rearing/ASF production, impact on livestock workers, environmental impacts",
+          "Retail & consumptions (stalls, markets, retail points)"
+        ],
+        "Policy, finance & governance?": [],
+        "LIVESTOCK ANIMALS": [
+          "cattle & buffalo",
+          "pigs",
+          "poultry",
+          "small ruminant (e.g. goat, sheep)"
+        ],
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": [
+          "Food safety of ASF"
+        ],
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": [],
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": [
+          "Livestock AMR/antimicrobial use"
+        ],
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": [],
+        "Total number of included primary studies": null,
+        "Number of relevant included primary studies": null
+      },
+      "field_status": {
+        "Source Type": "original_human_retained_unadjudicated",
+        "Review approach": "no_comparable_human_reference",
+        "Synthesis approach": "no_comparable_human_reference",
+        "Umbrella review": "no_comparable_human_reference",
+        "Protocol registered or available": "original_human_retained_unadjudicated",
+        "Study validity assessed": "user_final_adjudicated",
+        "Author-stated objective of review": "no_comparable_human_reference",
+        "Earliest eligible study publication year": "original_human_retained_unadjudicated",
+        "Latest eligible study publication year": "original_human_retained_unadjudicated",
+        "REGIONS (see separate country list)": "original_human_retained_unadjudicated",
+        "Countries (where stated)": "original_human_retained_unadjudicated",
+        "SYSTEM SCALE": "original_human_retained_unadjudicated",
+        "Livestock in urban/ peri-urban area?": "original_human_retained_unadjudicated",
+        "Mixed system (livestock with crop and/or tree)?": "original_human_retained_unadjudicated",
+        "VALUE CHAIN STAGE": "prior_adjudication_recovered",
+        "Policy, finance & governance?": "original_human_retained_unadjudicated",
+        "LIVESTOCK ANIMALS": "original_human_retained_unadjudicated",
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": "original_human_retained_unadjudicated",
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": "original_human_retained_unadjudicated",
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": "user_final_adjudicated",
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": "original_human_retained_unadjudicated",
+        "Total number of included primary studies": "no_comparable_human_reference",
+        "Number of relevant included primary studies": "no_comparable_human_reference"
+      }
+    },
+    {
+      "id": "PILOT06",
+      "doi": "10.3389/fpubh.2026.1792476",
+      "sample": "development",
+      "fields": {
+        "Source Type": [
+          "Journal"
+        ],
+        "Review approach": null,
+        "Synthesis approach": null,
+        "Umbrella review": null,
+        "Protocol registered or available": [
+          "No"
+        ],
+        "Study validity assessed": [
+          "Yes"
+        ],
+        "Author-stated objective of review": null,
+        "Earliest eligible study publication year": [
+          "2000"
+        ],
+        "Latest eligible study publication year": [
+          "2025"
+        ],
+        "REGIONS (see separate country list)": [
+          "Africa- Eastern & Southern",
+          "Africa- Western & Central"
+        ],
+        "Countries (where stated)": [
+          "AGO",
+          "COD",
+          "GHA",
+          "KEN",
+          "LSO",
+          "NGA",
+          "SLE",
+          "ZMB",
+          "ZWE"
+        ],
+        "SYSTEM SCALE": [
+          "Unclear/ not reported/ not relevant"
+        ],
+        "Livestock in urban/ peri-urban area?": [],
+        "Mixed system (livestock with crop and/or tree)?": [],
+        "VALUE CHAIN STAGE": [
+          "Inputs - Veterinary products & services (vaccines/medicines, veterinary care)",
+          "Production system- Livestock rearing/ASF production, impact on livestock workers, environmental impacts"
+        ],
+        "Policy, finance & governance?": [],
+        "LIVESTOCK ANIMALS": [
+          "not reported"
+        ],
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": [],
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": [],
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": [
+          "Human health (not related to nutrition)",
+          "Livestock health, disease and welfare"
+        ],
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": [],
+        "Total number of included primary studies": null,
+        "Number of relevant included primary studies": null
+      },
+      "field_status": {
+        "Source Type": "original_human_retained_unadjudicated",
+        "Review approach": "no_comparable_human_reference",
+        "Synthesis approach": "no_comparable_human_reference",
+        "Umbrella review": "no_comparable_human_reference",
+        "Protocol registered or available": "original_human_retained_unadjudicated",
+        "Study validity assessed": "original_human_retained_unadjudicated",
+        "Author-stated objective of review": "no_comparable_human_reference",
+        "Earliest eligible study publication year": "original_human_retained_unadjudicated",
+        "Latest eligible study publication year": "original_human_retained_unadjudicated",
+        "REGIONS (see separate country list)": "original_human_retained_unadjudicated",
+        "Countries (where stated)": "user_final_adjudicated",
+        "SYSTEM SCALE": "original_human_retained_unadjudicated",
+        "Livestock in urban/ peri-urban area?": "original_human_retained_unadjudicated",
+        "Mixed system (livestock with crop and/or tree)?": "original_human_retained_unadjudicated",
+        "VALUE CHAIN STAGE": "user_final_adjudicated",
+        "Policy, finance & governance?": "original_human_retained_unadjudicated",
+        "LIVESTOCK ANIMALS": "user_final_adjudicated",
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": "original_human_retained_unadjudicated",
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": "original_human_retained_unadjudicated",
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": "user_final_adjudicated",
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": "original_human_retained_unadjudicated",
+        "Total number of included primary studies": "no_comparable_human_reference",
+        "Number of relevant included primary studies": "no_comparable_human_reference"
+      }
+    },
+    {
+      "id": "PILOT07",
+      "doi": "10.4314/njt.v43i1.20",
+      "sample": "development",
+      "fields": {
+        "Source Type": [
+          "Journal"
+        ],
+        "Review approach": null,
+        "Synthesis approach": null,
+        "Umbrella review": null,
+        "Protocol registered or available": [
+          "No"
+        ],
+        "Study validity assessed": [
+          "No"
+        ],
+        "Author-stated objective of review": null,
+        "Earliest eligible study publication year": [
+          "NR"
+        ],
+        "Latest eligible study publication year": [
+          "2022"
+        ],
+        "REGIONS (see separate country list)": [
+          "Africa- Western & Central",
+          "Middle East & North Africa",
+          "South Asia"
+        ],
+        "Countries (where stated)": [
+          "BGD",
+          "EGY",
+          "GHA",
+          "NGA"
+        ],
+        "SYSTEM SCALE": [
+          "Backyard/ smallholder",
+          "Unclear/ not reported/ not relevant"
+        ],
+        "Livestock in urban/ peri-urban area?": [],
+        "Mixed system (livestock with crop and/or tree)?": [],
+        "VALUE CHAIN STAGE": [
+          "Inputs - Other (fertiliser, water, animal housing & equipment)",
+          "Production system- Livestock rearing/ASF production, impact on livestock workers, environmental impacts"
+        ],
+        "Policy, finance & governance?": [],
+        "LIVESTOCK ANIMALS": [
+          "poultry"
+        ],
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": [],
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": [
+          "Livestock or livestock system productivity/ efficiency"
+        ],
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": [],
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": [],
+        "Total number of included primary studies": null,
+        "Number of relevant included primary studies": null
+      },
+      "field_status": {
+        "Source Type": "original_human_retained_unadjudicated",
+        "Review approach": "no_comparable_human_reference",
+        "Synthesis approach": "no_comparable_human_reference",
+        "Umbrella review": "no_comparable_human_reference",
+        "Protocol registered or available": "original_human_retained_unadjudicated",
+        "Study validity assessed": "user_final_adjudicated",
+        "Author-stated objective of review": "no_comparable_human_reference",
+        "Earliest eligible study publication year": "original_human_retained_unadjudicated",
+        "Latest eligible study publication year": "original_human_retained_unadjudicated",
+        "REGIONS (see separate country list)": "user_final_adjudicated",
+        "Countries (where stated)": "user_final_adjudicated",
+        "SYSTEM SCALE": "user_final_adjudicated",
+        "Livestock in urban/ peri-urban area?": "original_human_retained_unadjudicated",
+        "Mixed system (livestock with crop and/or tree)?": "original_human_retained_unadjudicated",
+        "VALUE CHAIN STAGE": "user_final_adjudicated",
+        "Policy, finance & governance?": "original_human_retained_unadjudicated",
+        "LIVESTOCK ANIMALS": "original_human_retained_unadjudicated",
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": "original_human_retained_unadjudicated",
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": "user_final_adjudicated",
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": "original_human_retained_unadjudicated",
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": "original_human_retained_unadjudicated",
+        "Total number of included primary studies": "no_comparable_human_reference",
+        "Number of relevant included primary studies": "no_comparable_human_reference"
+      }
+    },
+    {
+      "id": "PILOT08",
+      "doi": "10.1016/j.envdev.2024.101019",
+      "sample": "development",
+      "fields": {
+        "Source Type": [
+          "Journal"
+        ],
+        "Review approach": null,
+        "Synthesis approach": null,
+        "Umbrella review": null,
+        "Protocol registered or available": [
+          "No"
+        ],
+        "Study validity assessed": [
+          "Yes"
+        ],
+        "Author-stated objective of review": null,
+        "Earliest eligible study publication year": [
+          "2000"
+        ],
+        "Latest eligible study publication year": [
+          "2023"
+        ],
+        "REGIONS (see separate country list)": [
+          "East Asia, SE Asia & Pacific",
+          "South Asia"
+        ],
+        "Countries (where stated)": [
+          "BTN",
+          "CHN",
+          "IND",
+          "NPL",
+          "PAK"
+        ],
+        "SYSTEM SCALE": [
+          "Unclear/ not reported/ not relevant"
+        ],
+        "Livestock in urban/ peri-urban area?": [],
+        "Mixed system (livestock with crop and/or tree)?": [
+          "Yes"
+        ],
+        "VALUE CHAIN STAGE": [
+          "Inputs - Feed, fodder & forage (feed additives, supplements)",
+          "Inputs - Livestock animal (genetics, breedstock)",
+          "Inputs - Other (fertiliser, water, animal housing & equipment)",
+          "Production system- Livestock rearing/ASF production, impact on livestock workers, environmental impacts"
+        ],
+        "Policy, finance & governance?": [
+          "Yes"
+        ],
+        "LIVESTOCK ANIMALS": [
+          "cattle & buffalo",
+          "pigs",
+          "poultry",
+          "small ruminant (e.g. goat, sheep)",
+          "yak"
+        ],
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": [
+          "Availability, access, frequency, affordability of ASF"
+        ],
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": [
+          "Income for livestock keepers and other value chain actors",
+          "Livestock or livestock system productivity/ efficiency",
+          "Resilience, including assets/savings"
+        ],
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": [
+          "Livestock health, disease and welfare"
+        ],
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": [
+          "Adaptation",
+          "Impact of climate on livestock"
+        ],
+        "Total number of included primary studies": null,
+        "Number of relevant included primary studies": null
+      },
+      "field_status": {
+        "Source Type": "original_human_retained_unadjudicated",
+        "Review approach": "no_comparable_human_reference",
+        "Synthesis approach": "no_comparable_human_reference",
+        "Umbrella review": "no_comparable_human_reference",
+        "Protocol registered or available": "original_human_retained_unadjudicated",
+        "Study validity assessed": "original_human_retained_unadjudicated",
+        "Author-stated objective of review": "no_comparable_human_reference",
+        "Earliest eligible study publication year": "original_human_retained_unadjudicated",
+        "Latest eligible study publication year": "original_human_retained_unadjudicated",
+        "REGIONS (see separate country list)": "user_approved_provisional",
+        "Countries (where stated)": "user_approved_provisional",
+        "SYSTEM SCALE": "original_human_retained_unadjudicated",
+        "Livestock in urban/ peri-urban area?": "original_human_retained_unadjudicated",
+        "Mixed system (livestock with crop and/or tree)?": "original_human_retained_unadjudicated",
+        "VALUE CHAIN STAGE": "user_final_adjudicated",
+        "Policy, finance & governance?": "user_final_adjudicated",
+        "LIVESTOCK ANIMALS": "original_human_retained_unadjudicated",
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": "original_human_retained_unadjudicated",
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": "user_final_adjudicated",
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": "user_final_adjudicated",
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": "user_final_adjudicated",
+        "Total number of included primary studies": "no_comparable_human_reference",
+        "Number of relevant included primary studies": "no_comparable_human_reference"
+      }
+    },
+    {
+      "id": "PILOT09",
+      "doi": "10.1186/s12889-018-5966-8",
+      "sample": "development",
+      "fields": {
+        "Source Type": [
+          "Journal"
+        ],
+        "Review approach": null,
+        "Synthesis approach": null,
+        "Umbrella review": null,
+        "Protocol registered or available": [
+          "No"
+        ],
+        "Study validity assessed": [
+          "Yes"
+        ],
+        "Author-stated objective of review": null,
+        "Earliest eligible study publication year": [
+          "2000"
+        ],
+        "Latest eligible study publication year": [
+          "2017"
+        ],
+        "REGIONS (see separate country list)": [
+          "Middle East & North Africa"
+        ],
+        "Countries (where stated)": [
+          "IRN"
+        ],
+        "SYSTEM SCALE": [
+          "Unclear/ not reported/ not relevant"
+        ],
+        "Livestock in urban/ peri-urban area?": [],
+        "Mixed system (livestock with crop and/or tree)?": [],
+        "VALUE CHAIN STAGE": [
+          "Processing & distribution (ASF processing, slaughter, workers, animal/meat trade, transport & storage)",
+          "Production system- Livestock rearing/ASF production, impact on livestock workers, environmental impacts",
+          "Retail & consumptions (stalls, markets, retail points)"
+        ],
+        "Policy, finance & governance?": [],
+        "LIVESTOCK ANIMALS": [
+          "camel",
+          "cattle & buffalo",
+          "not reported",
+          "poultry",
+          "small ruminant (e.g. goat, sheep)"
+        ],
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": [
+          "Food safety of ASF"
+        ],
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": [],
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": [
+          "Human health (not related to nutrition)",
+          "Livestock health, disease and welfare"
+        ],
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": [],
+        "Total number of included primary studies": null,
+        "Number of relevant included primary studies": null
+      },
+      "field_status": {
+        "Source Type": "original_human_retained_unadjudicated",
+        "Review approach": "no_comparable_human_reference",
+        "Synthesis approach": "no_comparable_human_reference",
+        "Umbrella review": "no_comparable_human_reference",
+        "Protocol registered or available": "original_human_retained_unadjudicated",
+        "Study validity assessed": "original_human_retained_unadjudicated",
+        "Author-stated objective of review": "no_comparable_human_reference",
+        "Earliest eligible study publication year": "original_human_retained_unadjudicated",
+        "Latest eligible study publication year": "original_human_retained_unadjudicated",
+        "REGIONS (see separate country list)": "original_human_retained_unadjudicated",
+        "Countries (where stated)": "original_human_retained_unadjudicated",
+        "SYSTEM SCALE": "original_human_retained_unadjudicated",
+        "Livestock in urban/ peri-urban area?": "user_final_adjudicated",
+        "Mixed system (livestock with crop and/or tree)?": "original_human_retained_unadjudicated",
+        "VALUE CHAIN STAGE": "user_final_adjudicated",
+        "Policy, finance & governance?": "original_human_retained_unadjudicated",
+        "LIVESTOCK ANIMALS": "user_final_adjudicated",
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": "user_final_adjudicated",
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": "original_human_retained_unadjudicated",
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": "prior_adjudication_recovered",
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": "original_human_retained_unadjudicated",
+        "Total number of included primary studies": "no_comparable_human_reference",
+        "Number of relevant included primary studies": "no_comparable_human_reference"
+      }
+    },
+    {
+      "id": "PILOT10",
+      "doi": "10.14202/vetworld.2025.2051-2063",
+      "sample": "development",
+      "fields": {
+        "Source Type": [
+          "Journal"
+        ],
+        "Review approach": null,
+        "Synthesis approach": null,
+        "Umbrella review": null,
+        "Protocol registered or available": [
+          "Yes"
+        ],
+        "Study validity assessed": [
+          "Yes"
+        ],
+        "Author-stated objective of review": null,
+        "Earliest eligible study publication year": [
+          "2020"
+        ],
+        "Latest eligible study publication year": [
+          "2024"
+        ],
+        "REGIONS (see separate country list)": [
+          "East Asia, SE Asia & Pacific"
+        ],
+        "Countries (where stated)": [],
+        "SYSTEM SCALE": [
+          "Unclear/ not reported/ not relevant"
+        ],
+        "Livestock in urban/ peri-urban area?": [],
+        "Mixed system (livestock with crop and/or tree)?": [],
+        "VALUE CHAIN STAGE": [
+          "Inputs - Feed, fodder & forage (feed additives, supplements)"
+        ],
+        "Policy, finance & governance?": [],
+        "LIVESTOCK ANIMALS": [
+          "poultry"
+        ],
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": [],
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": [
+          "Livestock or livestock system productivity/ efficiency"
+        ],
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": [
+          "Livestock health, disease and welfare"
+        ],
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": [],
+        "Total number of included primary studies": null,
+        "Number of relevant included primary studies": null
+      },
+      "field_status": {
+        "Source Type": "original_human_retained_unadjudicated",
+        "Review approach": "no_comparable_human_reference",
+        "Synthesis approach": "no_comparable_human_reference",
+        "Umbrella review": "no_comparable_human_reference",
+        "Protocol registered or available": "original_human_retained_unadjudicated",
+        "Study validity assessed": "prior_adjudication_recovered",
+        "Author-stated objective of review": "no_comparable_human_reference",
+        "Earliest eligible study publication year": "original_human_retained_unadjudicated",
+        "Latest eligible study publication year": "original_human_retained_unadjudicated",
+        "REGIONS (see separate country list)": "user_approved_provisional",
+        "Countries (where stated)": "user_approved_provisional",
+        "SYSTEM SCALE": "user_approved_provisional",
+        "Livestock in urban/ peri-urban area?": "user_approved_provisional",
+        "Mixed system (livestock with crop and/or tree)?": "user_approved_provisional",
+        "VALUE CHAIN STAGE": "user_approved_provisional",
+        "Policy, finance & governance?": "user_approved_provisional",
+        "LIVESTOCK ANIMALS": "user_approved_provisional",
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": "user_approved_provisional",
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": "user_approved_provisional",
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": "user_approved_provisional",
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": "user_approved_provisional",
+        "Total number of included primary studies": "no_comparable_human_reference",
+        "Number of relevant included primary studies": "no_comparable_human_reference"
+      }
+    },
+    {
+      "id": "VAL01",
+      "article": "Kooh",
+      "covidence_id": 8051,
+      "doi": "10.1016/j.mran.2020.100116",
+      "fields": {
+        "Source Type": "Journal",
+        "Review approach": "Review",
+        "Synthesis approach": "Quantitative",
+        "Umbrella review": "No",
+        "Protocol registered or available": "Yes",
+        "Study validity assessed": "Yes",
+        "Author-stated objective of review": "Determine the main risk factors associated with sporadic cryptosporidiosis.",
+        "Earliest eligible study publication year": "NR",
+        "Latest eligible study publication year": "NR",
+        "REGIONS (see separate country list)": [
+          "Middle East & North Africa",
+          "East Asia, SE Asia & Pacific"
+        ],
+        "Countries (where stated)": [
+          "IRN",
+          "CHN"
+        ],
+        "SYSTEM SCALE": [
+          "Unclear/ not reported/ not relevant"
+        ],
+        "Livestock in urban/ peri-urban area?": [],
+        "Mixed system (livestock with crop and/or tree)?": [],
+        "VALUE CHAIN STAGE": [
+          "Production system- Livestock rearing/ASF production, impact on livestock workers, environmental impacts"
+        ],
+        "Policy, finance & governance?": [],
+        "LIVESTOCK ANIMALS": [
+          "cattle & buffalo",
+          "poultry",
+          "not reported"
+        ],
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": [],
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": [],
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": [
+          "Human health (not related to nutrition)"
+        ],
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": [],
+        "Total number of included primary studies": 57,
+        "Number of relevant included primary studies": "NR"
+      },
+      "note": "Approved: no date restrictions; Figure 4 Iran and China livestock contact; two confirmed studies but exhaustive count NR; remove HIC-only food consumption and small ruminant evidence.",
+      "provenance": "Consolidated from user-approved article adjudication conversation; not a fresh independent source audit.",
+      "sample": "earlier_validation"
+    },
+    {
+      "id": "VAL02",
+      "article": "Qi",
+      "covidence_id": 6511,
+      "doi": "10.1016/j.micpath.2021.104881",
+      "fields": {
+        "Source Type": "Journal",
+        "Review approach": "Review",
+        "Synthesis approach": "Quantitative",
+        "Umbrella review": "No",
+        "Protocol registered or available": "No",
+        "Study validity assessed": "Yes",
+        "Author-stated objective of review": "Estimate the seroprevalence of avian influenza A (H9N2) infection among humans in China and assess associated infection risk factors using published serological evidence.",
+        "Earliest eligible study publication year": "NR",
+        "Latest eligible study publication year": "2020",
+        "REGIONS (see separate country list)": [
+          "East Asia, SE Asia & Pacific"
+        ],
+        "Countries (where stated)": [
+          "CHN"
+        ],
+        "SYSTEM SCALE": [
+          "Intensive/ industrial",
+          "Backyard/ smallholder"
+        ],
+        "Livestock in urban/ peri-urban area?": [],
+        "Mixed system (livestock with crop and/or tree)?": [],
+        "VALUE CHAIN STAGE": [
+          "Inputs - Veterinary products & services (vaccines/medicines, veterinary care)",
+          "Production system- Livestock rearing/ASF production, impact on livestock workers, environmental impacts",
+          "Processing & distribution (ASF processing, slaughter, workers, animal/meat trade, transport & storage)",
+          "Retail & consumptions (stalls, markets, retail points)"
+        ],
+        "Policy, finance & governance?": [],
+        "LIVESTOCK ANIMALS": [
+          "poultry"
+        ],
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": [],
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": [],
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": [
+          "Human health (not related to nutrition)"
+        ],
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": [],
+        "Total number of included primary studies": 45,
+        "Number of relevant included primary studies": "NR"
+      },
+      "note": "Approved by continuation: Table 2 occupational groups support four value chain stages and two scales; 2020 upper limit; subgroup counts overlap.",
+      "provenance": "Consolidated from user-approved article adjudication conversation; not a fresh independent source audit.",
+      "sample": "earlier_validation"
+    },
+    {
+      "id": "VAL03",
+      "article": "Pires",
+      "covidence_id": 6092,
+      "doi": "10.1016/j.tifs.2020.10.019",
+      "fields": {
+        "Source Type": "Journal",
+        "Review approach": "Review",
+        "Synthesis approach": "Quantitative",
+        "Umbrella review": "No",
+        "Protocol registered or available": "No",
+        "Study validity assessed": "No",
+        "Author-stated objective of review": "Evaluate edible egg coatings and their effects on egg quality and shelf life.",
+        "Earliest eligible study publication year": "NR",
+        "Latest eligible study publication year": "NR",
+        "REGIONS (see separate country list)": [
+          "Latin America & Caribbean",
+          "Central Asia & Eastern Europe",
+          "East Asia, SE Asia & Pacific",
+          "Middle East & North Africa",
+          "South Asia",
+          "Africa- Western & Central"
+        ],
+        "Countries (where stated)": [
+          "BRA",
+          "MEX",
+          "TUR",
+          "THA",
+          "IDN",
+          "CHN",
+          "IRQ",
+          "PAK",
+          "NGA"
+        ],
+        "SYSTEM SCALE": [
+          "Intensive/ industrial"
+        ],
+        "Livestock in urban/ peri-urban area?": [],
+        "Mixed system (livestock with crop and/or tree)?": [],
+        "VALUE CHAIN STAGE": [
+          "Processing & distribution (ASF processing, slaughter, workers, animal/meat trade, transport & storage)"
+        ],
+        "Policy, finance & governance?": [],
+        "LIVESTOCK ANIMALS": [
+          "poultry"
+        ],
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": [],
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": [],
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": [],
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": [],
+        "Total number of included primary studies": 52,
+        "Number of relevant included primary studies": "NR"
+      },
+      "note": "Approved by continuation: Table 2 country list; industrial systems explicit; HIC-only Salmonella outcome excluded; no supported outcome domains, not an eligibility decision.",
+      "provenance": "Consolidated from user-approved article adjudication conversation; not a fresh independent source audit.",
+      "sample": "earlier_validation"
+    },
+    {
+      "id": "VAL04",
+      "article": "Wu",
+      "covidence_id": 5807,
+      "doi": "10.1080/01635581.2019.1637909",
+      "fields": {
+        "Source Type": "Journal",
+        "Review approach": "Review",
+        "Synthesis approach": "Quantitative",
+        "Umbrella review": "No",
+        "Protocol registered or available": "No",
+        "Study validity assessed": "Yes",
+        "Author-stated objective of review": "Reassess the association between dairy product consumption and bladder cancer risk, including potential dose–response relationships and factors explaining heterogeneity.",
+        "Earliest eligible study publication year": "NR",
+        "Latest eligible study publication year": "2018",
+        "REGIONS (see separate country list)": [
+          "East Asia, SE Asia & Pacific",
+          "Central Asia & Eastern Europe"
+        ],
+        "Countries (where stated)": [
+          "CHN",
+          "SRB"
+        ],
+        "SYSTEM SCALE": [
+          "Unclear/ not reported/ not relevant"
+        ],
+        "Livestock in urban/ peri-urban area?": [],
+        "Mixed system (livestock with crop and/or tree)?": [],
+        "VALUE CHAIN STAGE": [
+          "Retail & consumptions (stalls, markets, retail points)"
+        ],
+        "Policy, finance & governance?": [],
+        "LIVESTOCK ANIMALS": [
+          "not reported"
+        ],
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": [
+          "Consumer's nutritional adequacy, diet diversity, nutrition-related NCDs/ nutritional value of ASF"
+        ],
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": [],
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": [],
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": [],
+        "Total number of included primary studies": 22,
+        "Number of relevant included primary studies": 4
+      },
+      "note": "Approved by continuation: China and Serbia; Taiwan not separately eligible; dairy-related NCD under outcome 1; four relevant studies.",
+      "provenance": "Consolidated from user-approved article adjudication conversation; not a fresh independent source audit.",
+      "sample": "earlier_validation"
+    },
+    {
+      "id": "VAL05",
+      "article": "Belkheir",
+      "covidence_id": 5430,
+      "doi": "10.1080/87559129.2025.2450266",
+      "fields": {
+        "Source Type": "Journal",
+        "Review approach": "Review",
+        "Synthesis approach": "Narrative-only",
+        "Umbrella review": "No",
+        "Protocol registered or available": "No",
+        "Study validity assessed": "Yes",
+        "Author-stated objective of review": "Investigate the diversity of lactic acid bacteria isolated from dromedary camel milk and synthesise evidence concerning their probiotic, technological, proteolytic and antibacterial properties, particularly their potential industrial applications.",
+        "Earliest eligible study publication year": "2005",
+        "Latest eligible study publication year": "2024",
+        "REGIONS (see separate country list)": [
+          "Middle East & North Africa",
+          "Africa- Eastern & Southern",
+          "Africa- Western & Central",
+          "Central Asia & Eastern Europe",
+          "East Asia, SE Asia & Pacific",
+          "South Asia"
+        ],
+        "Countries (where stated)": [
+          "DZA",
+          "MAR",
+          "TUN",
+          "IRN",
+          "EGY",
+          "KEN",
+          "ETH",
+          "SDN",
+          "SOM",
+          "MRT",
+          "KAZ",
+          "CHN",
+          "MNG",
+          "PAK",
+          "IND"
+        ],
+        "SYSTEM SCALE": [
+          "Unclear/ not reported/ not relevant"
+        ],
+        "Livestock in urban/ peri-urban area?": [],
+        "Mixed system (livestock with crop and/or tree)?": [],
+        "VALUE CHAIN STAGE": [
+          "Processing & distribution (ASF processing, slaughter, workers, animal/meat trade, transport & storage)"
+        ],
+        "Policy, finance & governance?": [],
+        "LIVESTOCK ANIMALS": [
+          "camel"
+        ],
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": [
+          "Food safety of ASF",
+          "Consumer's nutritional adequacy, diet diversity, nutrition-related NCDs/ nutritional value of ASF"
+        ],
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": [],
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": [],
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": [],
+        "Total number of included primary studies": "NR",
+        "Number of relevant included primary studies": "NR"
+      },
+      "note": "Approved by continuation: 15 countries as listed; remove contextual pastoral/smallholder and hypothetical health benefits; mixed publication types prevent primary count.",
+      "provenance": "Consolidated from user-approved article adjudication conversation; not a fresh independent source audit.",
+      "sample": "earlier_validation"
+    },
+    {
+      "id": "VAL06",
+      "article": "Liu",
+      "covidence_id": 6713,
+      "doi": "10.1016/j.ajic.2014.12.009",
+      "fields": {
+        "Source Type": "Journal",
+        "Review approach": "Review",
+        "Synthesis approach": "Quantitative",
+        "Umbrella review": "No",
+        "Protocol registered or available": "No",
+        "Study validity assessed": "Yes",
+        "Author-stated objective of review": "Estimate the prevalence and influential factors of MRSA carriage in people in contact with livestock.",
+        "Earliest eligible study publication year": "1990",
+        "Latest eligible study publication year": "2014",
+        "REGIONS (see separate country list)": [
+          "East Asia, SE Asia & Pacific"
+        ],
+        "Countries (where stated)": [
+          "CHN"
+        ],
+        "SYSTEM SCALE": [
+          "Unclear/ not reported/ not relevant"
+        ],
+        "Livestock in urban/ peri-urban area?": [],
+        "Mixed system (livestock with crop and/or tree)?": [],
+        "VALUE CHAIN STAGE": [
+          "Production system- Livestock rearing/ASF production, impact on livestock workers, environmental impacts",
+          "Processing & distribution (ASF processing, slaughter, workers, animal/meat trade, transport & storage)"
+        ],
+        "Policy, finance & governance?": [],
+        "LIVESTOCK ANIMALS": [
+          "pigs"
+        ],
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": [],
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": [],
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": [
+          "Livestock AMR/antimicrobial use",
+          "Human health (not related to nutrition)"
+        ],
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": [],
+        "Total number of included primary studies": 33,
+        "Number of relevant included primary studies": 2
+      },
+      "note": "Approved by continuation: Fang Taiwan location overrides Table 1 China label; two relevant studies; STROBE accepted as author-reported assessment.",
+      "provenance": "Consolidated from user-approved article adjudication conversation; not a fresh independent source audit.",
+      "sample": "earlier_validation"
+    },
+    {
+      "id": "VAL07",
+      "article": "Ansarifar",
+      "covidence_id": 8315,
+      "doi": "10.1186/s12866-023-02879-w",
+      "fields": {
+        "Source Type": "Journal",
+        "Review approach": "Review",
+        "Synthesis approach": "Quantitative",
+        "Umbrella review": "No",
+        "Protocol registered or available": "No",
+        "Study validity assessed": "Yes",
+        "Author-stated objective of review": "Estimate the prevalence of Campylobacter in Iranian food, animal and human samples.",
+        "Earliest eligible study publication year": "NR",
+        "Latest eligible study publication year": "NR",
+        "REGIONS (see separate country list)": [
+          "Middle East & North Africa"
+        ],
+        "Countries (where stated)": [
+          "IRN"
+        ],
+        "SYSTEM SCALE": [
+          "Unclear/ not reported/ not relevant"
+        ],
+        "Livestock in urban/ peri-urban area?": [],
+        "Mixed system (livestock with crop and/or tree)?": [],
+        "VALUE CHAIN STAGE": [
+          "Production system- Livestock rearing/ASF production, impact on livestock workers, environmental impacts",
+          "Processing & distribution (ASF processing, slaughter, workers, animal/meat trade, transport & storage)",
+          "Retail & consumptions (stalls, markets, retail points)"
+        ],
+        "Policy, finance & governance?": [],
+        "LIVESTOCK ANIMALS": [
+          "cattle & buffalo",
+          "small ruminant (e.g. goat, sheep)",
+          "poultry",
+          "camel"
+        ],
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": [
+          "Food safety of ASF"
+        ],
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": [],
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": [
+          "Livestock health, disease and welfare",
+          "Human health (not related to nutrition)"
+        ],
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": [],
+        "Total number of included primary studies": 119,
+        "Number of relevant included primary studies": "NR"
+      },
+      "note": "Approved by continuation: inconsistent search dates; retail added; resistance only in references not synthesised; retain human health on included livestock-linked study.",
+      "provenance": "Consolidated from user-approved article adjudication conversation; not a fresh independent source audit.",
+      "sample": "earlier_validation"
+    },
+    {
+      "id": "VAL08",
+      "article": "Alvarez-Osorio",
+      "covidence_id": 4778,
+      "doi": "10.17533/udea.rccp.e357454",
+      "fields": {
+        "Source Type": "Journal",
+        "Review approach": "Review",
+        "Synthesis approach": "Quantitative",
+        "Umbrella review": "No",
+        "Protocol registered or available": "No",
+        "Study validity assessed": "No",
+        "Author-stated objective of review": "Consolidate seropositivity estimates, clinical manifestations, case reports, therapeutic approaches and risk factors for Coxiella burnetii infections in South America.",
+        "Earliest eligible study publication year": "2000",
+        "Latest eligible study publication year": "2024",
+        "REGIONS (see separate country list)": [
+          "Latin America & Caribbean"
+        ],
+        "Countries (where stated)": [
+          "ARG",
+          "BRA",
+          "COL",
+          "ECU",
+          "PRY",
+          "VEN"
+        ],
+        "SYSTEM SCALE": [
+          "Intensive/ industrial",
+          "Unclear/ not reported/ not relevant"
+        ],
+        "Livestock in urban/ peri-urban area?": [],
+        "Mixed system (livestock with crop and/or tree)?": [],
+        "VALUE CHAIN STAGE": [
+          "Inputs - Veterinary products & services (vaccines/medicines, veterinary care)",
+          "Production system- Livestock rearing/ASF production, impact on livestock workers, environmental impacts",
+          "Processing & distribution (ASF processing, slaughter, workers, animal/meat trade, transport & storage)"
+        ],
+        "Policy, finance & governance?": [],
+        "LIVESTOCK ANIMALS": [
+          "cattle & buffalo",
+          "small ruminant (e.g. goat, sheep)",
+          "poultry"
+        ],
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": [
+          "Food safety of ASF"
+        ],
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": [],
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": [
+          "Livestock health, disease and welfare",
+          "Human health (not related to nutrition)"
+        ],
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": [],
+        "Total number of included primary studies": "NR",
+        "Number of relevant included primary studies": "NR"
+      },
+      "note": "Explicitly approved: six countries; distinguish empirical ethics approval from review protocol; no formal validity assessment; overlapping counts NR.",
+      "provenance": "Consolidated from user-approved article adjudication conversation; not a fresh independent source audit.",
+      "sample": "earlier_validation"
+    },
+    {
+      "id": "VAL09",
+      "article": "Kifouly",
+      "covidence_id": 6178,
+      "doi": "10.5380/avs.v28i3.90853",
+      "fields": {
+        "Source Type": "Journal",
+        "Review approach": "Review",
+        "Synthesis approach": "Quantitative",
+        "Umbrella review": "No",
+        "Protocol registered or available": "No",
+        "Study validity assessed": "Yes",
+        "Author-stated objective of review": "Estimate pooled seroprevalence of Chlamydia abortus infection in small ruminants worldwide and compare seroprevalence across geographical regions.",
+        "Earliest eligible study publication year": "2001",
+        "Latest eligible study publication year": "2022",
+        "REGIONS (see separate country list)": [
+          "Middle East & North Africa",
+          "Central Asia & Eastern Europe",
+          "South Asia",
+          "Latin America & Caribbean",
+          "Africa- Western & Central",
+          "Africa- Eastern & Southern",
+          "East Asia, SE Asia & Pacific"
+        ],
+        "Countries (where stated)": [
+          "IRN",
+          "IRQ",
+          "MAR",
+          "JOR",
+          "SYR",
+          "TUR",
+          "IND",
+          "BRA",
+          "MLI",
+          "ETH",
+          "CHN"
+        ],
+        "SYSTEM SCALE": [
+          "Pastoral/ extensive",
+          "Unclear/ not reported/ not relevant"
+        ],
+        "Livestock in urban/ peri-urban area?": [],
+        "Mixed system (livestock with crop and/or tree)?": [],
+        "VALUE CHAIN STAGE": [
+          "Production system- Livestock rearing/ASF production, impact on livestock workers, environmental impacts",
+          "Inputs - Veterinary products & services (vaccines/medicines, veterinary care)"
+        ],
+        "Policy, finance & governance?": [],
+        "LIVESTOCK ANIMALS": [
+          "small ruminant (e.g. goat, sheep)"
+        ],
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": [],
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": [],
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": [
+          "Livestock health, disease and welfare"
+        ],
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": [],
+        "Total number of included primary studies": 33,
+        "Number of relevant included primary studies": 21
+      },
+      "note": "Approved: Ethiopia added; diagnostic method comparisons qualify as veterinary services; 21 relevant after corrected recount.",
+      "provenance": "Consolidated from user-approved article adjudication conversation; not a fresh independent source audit.",
+      "sample": "earlier_validation"
+    },
+    {
+      "id": "VAL10",
+      "article": "Collins",
+      "covidence_id": 8147,
+      "doi": "10.1016/j.tube.2022.102166",
+      "fields": {
+        "Source Type": "Journal",
+        "Review approach": "Review",
+        "Synthesis approach": "Quantitative",
+        "Umbrella review": "No",
+        "Protocol registered or available": "No",
+        "Study validity assessed": "Yes",
+        "Author-stated objective of review": "Estimate prevalence of Mycobacterium bovis in milk on dairy cattle farms and investigate sources of variation.",
+        "Earliest eligible study publication year": "1970",
+        "Latest eligible study publication year": "2021",
+        "REGIONS (see separate country list)": [
+          "Middle East & North Africa",
+          "Africa- Eastern & Southern",
+          "Africa- Western & Central",
+          "Central Asia & Eastern Europe",
+          "South Asia",
+          "Latin America & Caribbean",
+          "East Asia, SE Asia & Pacific"
+        ],
+        "Countries (where stated)": [
+          "EGY",
+          "IRQ",
+          "TUN",
+          "PSE",
+          "ETH",
+          "TZA",
+          "ZAF",
+          "ZMB",
+          "NGA",
+          "TUR",
+          "IND",
+          "LKA",
+          "NPL",
+          "PAK",
+          "BGD",
+          "BRA",
+          "MEX",
+          "COL",
+          "ARG",
+          "CHN"
+        ],
+        "SYSTEM SCALE": [
+          "Unclear/ not reported/ not relevant"
+        ],
+        "Livestock in urban/ peri-urban area?": [],
+        "Mixed system (livestock with crop and/or tree)?": [],
+        "VALUE CHAIN STAGE": [
+          "Production system- Livestock rearing/ASF production, impact on livestock workers, environmental impacts",
+          "Inputs - Veterinary products & services (vaccines/medicines, veterinary care)"
+        ],
+        "Policy, finance & governance?": [],
+        "LIVESTOCK ANIMALS": [
+          "cattle & buffalo"
+        ],
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": [
+          "Food safety of ASF"
+        ],
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": [],
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": [],
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": [],
+        "Total number of included primary studies": 97,
+        "Number of relevant included primary studies": 96
+      },
+      "note": "Explicitly approved: 97 analytical study units (67 publications), 96 eligible; 20 countries listed; diagnostic characteristics justify veterinary services; milk contamination not human health.",
+      "provenance": "Consolidated from user-approved article adjudication conversation; not a fresh independent source audit.",
+      "sample": "earlier_validation"
+    },
+    {
+      "id": "V4VAL01",
+      "article": "Ahmed",
+      "covidence_id": 8492,
+      "doi": "10.1186/s13567-026-01722-0",
+      "fields": {
+        "Source Type": "Journal",
+        "Review approach": "Review",
+        "Synthesis approach": "Quantitative",
+        "Umbrella review": "No",
+        "Protocol registered or available": "No",
+        "Study validity assessed": "Yes",
+        "Author-stated objective of review": "This systematic review aimed to bridge that gap by comprehensively evaluating the prevalence, host diversity, regional distribution, and molecular epidemiology of Cryptosporidium in faunal populations throughout Asia between 2015 and 2025. Special emphasis was placed on the transmission interfaces that link fauna to human infection and environmental contamination, thereby contributing to a One Health-oriented understanding of this parasite's ecology.",
+        "Earliest eligible study publication year": "2015",
+        "Latest eligible study publication year": "2025",
+        "REGIONS (see separate country list)": [
+          "Middle East & North Africa",
+          "Central Asia & Eastern Europe",
+          "East Asia, SE Asia & Pacific",
+          "South Asia"
+        ],
+        "Countries (where stated)": [
+          "VNM",
+          "PAK",
+          "PHL",
+          "TUR",
+          "IND",
+          "SYR",
+          "THA",
+          "JOR",
+          "LKA",
+          "NPL",
+          "BGD",
+          "CHN",
+          "MYS",
+          "AZE",
+          "IDN",
+          "IRN",
+          "PSE",
+          "MNG"
+        ],
+        "SYSTEM SCALE": [
+          "Unclear/ not reported/ not relevant"
+        ],
+        "Livestock in urban/ peri-urban area?": [],
+        "Mixed system (livestock with crop and/or tree)?": [],
+        "VALUE CHAIN STAGE": [
+          "Production system- Livestock rearing/ASF production, impact on livestock workers, environmental impacts"
+        ],
+        "Policy, finance & governance?": [],
+        "LIVESTOCK ANIMALS": [
+          "cattle & buffalo",
+          "small ruminant (e.g. goat, sheep)",
+          "pigs",
+          "poultry",
+          "horse & donkey/mule",
+          "camel",
+          "yak",
+          "others"
+        ],
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": [],
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": [],
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": [
+          "Livestock health, disease and welfare"
+        ],
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": [],
+        "Total number of included primary studies": 329,
+        "Number of relevant included primary studies": "NR"
+      },
+      "note": "User approved validity Yes based on reported assessment (p4). Retain original 18 country codes as agreed; Iraq not established specifically for livestock. Figure 6 author-classified other livestock supports others; deer/mink. Full objective includes transmission interfaces. Relevant count NR.",
+      "objective_semantic_match": false,
+      "sample": "latest_validation"
+    },
+    {
+      "id": "V4VAL02",
+      "article": "Bonilla-Aldana",
+      "covidence_id": 7428,
+      "doi": "10.1016/j.nmni.2022.101068",
+      "fields": {
+        "Source Type": "Journal",
+        "Review approach": "Review",
+        "Synthesis approach": "Quantitative",
+        "Umbrella review": "No",
+        "Protocol registered or available": "Yes",
+        "Study validity assessed": "Yes",
+        "Author-stated objective of review": "The goal of the present study was to determine the prevalence of Rickettsiae in equines, particularly horses, through a systematic review with meta-analysis.",
+        "Earliest eligible study publication year": "1950",
+        "Latest eligible study publication year": "NR",
+        "REGIONS (see separate country list)": [
+          "East Asia, SE Asia & Pacific",
+          "Latin America & Caribbean"
+        ],
+        "Countries (where stated)": [
+          "BRA",
+          "COL",
+          "CHN",
+          "NIC"
+        ],
+        "SYSTEM SCALE": [
+          "Unclear/ not reported/ not relevant"
+        ],
+        "Livestock in urban/ peri-urban area?": [],
+        "Mixed system (livestock with crop and/or tree)?": [],
+        "VALUE CHAIN STAGE": [
+          "Production system- Livestock rearing/ASF production, impact on livestock workers, environmental impacts"
+        ],
+        "Policy, finance & governance?": [],
+        "LIVESTOCK ANIMALS": [
+          "horse & donkey/mule"
+        ],
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": [],
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": [],
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": [
+          "Livestock health, disease and welfare"
+        ],
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": [],
+        "Total number of included primary studies": 27,
+        "Number of relevant included primary studies": "NR"
+      },
+      "note": "User agreed eligible. Table 1 and included refs 29/39: cart horses and farms. Peru affiliation only; no explicit upper date limit. Relevant study count not established; model 25 incorrectly includes Panama; 24 is geographical-only maximum. Objective versions semantically equivalent.",
+      "objective_semantic_match": true,
+      "sample": "latest_validation"
+    },
+    {
+      "id": "V4VAL03",
+      "article": "Regassa",
+      "covidence_id": 4717,
+      "doi": "10.1371/journal.pntd.0012874",
+      "fields": {
+        "Source Type": "Journal",
+        "Review approach": "Review",
+        "Synthesis approach": "Quantitative",
+        "Umbrella review": "No",
+        "Protocol registered or available": "Yes",
+        "Study validity assessed": "Yes",
+        "Author-stated objective of review": "Estimate the incidence of human exposure to suspected rabid animals and rabies in humans and other domestic animals in Ethiopia, and examine associated risk factors and control measures.",
+        "Earliest eligible study publication year": "NR",
+        "Latest eligible study publication year": "2023",
+        "REGIONS (see separate country list)": [
+          "Africa- Eastern & Southern"
+        ],
+        "Countries (where stated)": [
+          "ETH"
+        ],
+        "SYSTEM SCALE": [
+          "Unclear/ not reported/ not relevant"
+        ],
+        "Livestock in urban/ peri-urban area?": [],
+        "Mixed system (livestock with crop and/or tree)?": [],
+        "VALUE CHAIN STAGE": [
+          "Production system- Livestock rearing/ASF production, impact on livestock workers, environmental impacts"
+        ],
+        "Policy, finance & governance?": [],
+        "LIVESTOCK ANIMALS": [
+          "cattle & buffalo",
+          "small ruminant (e.g. goat, sheep)",
+          "horse & donkey/mule",
+          "camel"
+        ],
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": [],
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": [],
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": [
+          "Livestock health, disease and welfare",
+          "Human health (not related to nutrition)"
+        ],
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": [],
+        "Total number of included primary studies": 15,
+        "Number of relevant included primary studies": "NR"
+      },
+      "note": "User agreed. Table 4 camel; urban exposure and recommendations are not livestock rearing/governance evidence. Dog vaccination does not support livestock veterinary stage. Retain human health as explicitly agreed; specific transmission attribution limited. Five confirmed livestock studies, definitive count NR. Secondary objectives omitted by model.",
+      "objective_semantic_match": false,
+      "sample": "latest_validation"
+    },
+    {
+      "id": "V4VAL04",
+      "article": "Keneh",
+      "covidence_id": 7718,
+      "doi": "10.1371/journal.pone.0296267",
+      "fields": {
+        "Source Type": "Journal",
+        "Review approach": "Review",
+        "Synthesis approach": "Narrative-only",
+        "Umbrella review": "No",
+        "Protocol registered or available": "No",
+        "Study validity assessed": "Yes",
+        "Author-stated objective of review": "Understand MRSA prevalence, resistance patterns and genetic characterization in Cameroon.",
+        "Earliest eligible study publication year": "NR",
+        "Latest eligible study publication year": "NR",
+        "REGIONS (see separate country list)": [
+          "Africa- Western & Central"
+        ],
+        "Countries (where stated)": [
+          "CMR"
+        ],
+        "SYSTEM SCALE": [
+          "Unclear/ not reported/ not relevant"
+        ],
+        "Livestock in urban/ peri-urban area?": [],
+        "Mixed system (livestock with crop and/or tree)?": [],
+        "VALUE CHAIN STAGE": [
+          "Processing & distribution (ASF processing, slaughter, workers, animal/meat trade, transport & storage)",
+          "Retail & consumptions (stalls, markets, retail points)"
+        ],
+        "Policy, finance & governance?": [],
+        "LIVESTOCK ANIMALS": [
+          "pigs",
+          "cattle & buffalo",
+          "not reported"
+        ],
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": [
+          "Food safety of ASF"
+        ],
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": [],
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": [
+          "Livestock AMR/antimicrobial use",
+          "Livestock health, disease and welfare",
+          "Human health (not related to nutrition)"
+        ],
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": [],
+        "Total number of included primary studies": 24,
+        "Number of relevant included primary studies": 3
+      },
+      "note": "User clarified mapping versus review distinction; synthesis integrates primary MRSA findings. No date restriction; Cameroon CMR in schema. Abattoir and retail evidence, beef and unspecified meat; meat handlers establish human health. Three relevant studies.",
+      "objective_semantic_match": true,
+      "sample": "latest_validation"
+    },
+    {
+      "id": "V4VAL05",
+      "article": "Firdaus",
+      "covidence_id": 6893,
+      "doi": "10.5455/javar.2024.k760",
+      "fields": {
+        "Source Type": "Journal",
+        "Review approach": "Review",
+        "Synthesis approach": "Quantitative",
+        "Umbrella review": "No",
+        "Protocol registered or available": "No",
+        "Study validity assessed": "No",
+        "Author-stated objective of review": "Develop a method for predicting beef cattle body weight through meta-analysis based on digital image processing, accounting for breed and sex.",
+        "Earliest eligible study publication year": "NR",
+        "Latest eligible study publication year": "NR",
+        "REGIONS (see separate country list)": [
+          "Central Asia & Eastern Europe",
+          "East Asia, SE Asia & Pacific",
+          "Latin America & Caribbean"
+        ],
+        "Countries (where stated)": [
+          "BRA",
+          "TUR",
+          "THA"
+        ],
+        "SYSTEM SCALE": [
+          "Unclear/ not reported/ not relevant"
+        ],
+        "Livestock in urban/ peri-urban area?": [],
+        "Mixed system (livestock with crop and/or tree)?": [],
+        "VALUE CHAIN STAGE": [
+          "Inputs - Other (fertiliser, water, animal housing & equipment)",
+          "Production system- Livestock rearing/ASF production, impact on livestock workers, environmental impacts"
+        ],
+        "Policy, finance & governance?": [],
+        "LIVESTOCK ANIMALS": [
+          "cattle & buffalo"
+        ],
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": [],
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": [
+          "Livestock or livestock system productivity/ efficiency"
+        ],
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": [],
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": [],
+        "Total number of included primary studies": 13,
+        "Number of relevant included primary studies": 9
+      },
+      "note": "User agreed. Table 2 nine LMIC studies; date ranges observed not eligibility. Digital imaging equipment supports other inputs; retain production per agreed adjudication. Model objective accepted under v4; future summary may be fuller.",
+      "objective_semantic_match": true,
+      "sample": "latest_validation"
+    },
+    {
+      "id": "V4VAL06",
+      "article": "Mick",
+      "covidence_id": 4536,
+      "doi": "10.1186/s12872-025-05345-9",
+      "fields": {
+        "Source Type": "Journal",
+        "Review approach": "Review",
+        "Synthesis approach": "Narrative-only",
+        "Umbrella review": "No",
+        "Protocol registered or available": "No",
+        "Study validity assessed": "Yes",
+        "Author-stated objective of review": "Identify modifiable cardiovascular risk factors and health behaviours that adults can adopt to prevent cardiovascular disease.",
+        "Earliest eligible study publication year": "NR",
+        "Latest eligible study publication year": "NR",
+        "REGIONS (see separate country list)": [],
+        "Countries (where stated)": [],
+        "SYSTEM SCALE": [
+          "Unclear/ not reported/ not relevant"
+        ],
+        "Livestock in urban/ peri-urban area?": [],
+        "Mixed system (livestock with crop and/or tree)?": [],
+        "VALUE CHAIN STAGE": [
+          "Retail & consumptions (stalls, markets, retail points)"
+        ],
+        "Policy, finance & governance?": [],
+        "LIVESTOCK ANIMALS": [
+          "not reported"
+        ],
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": [
+          "Consumer's nutritional adequacy, diet diversity, nutrition-related NCDs/ nutritional value of ASF"
+        ],
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": [],
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": [],
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": [],
+        "Total number of included primary studies": 25,
+        "Number of relevant included primary studies": "NR"
+      },
+      "note": "User instructed not to adjudicate screening eligibility. Retain review and previous agreed retail/nutrition coding as review-level subject matter, no country or region inferred for eligible livestock evidence; not reported species instead of transferring US poultry. No scoring exclusion. This is a consolidation choice; main article does not establish LMIC linkage. Validity Yes per authors.",
+      "objective_semantic_match": true,
+      "sample": "latest_validation"
+    },
+    {
+      "id": "V4VAL07",
+      "article": "Esievo",
+      "covidence_id": 5169,
+      "doi": "10.3389/fsufs.2025.1567245",
+      "fields": {
+        "Source Type": "Journal",
+        "Review approach": "Review",
+        "Synthesis approach": "Narrative-only",
+        "Umbrella review": "No",
+        "Protocol registered or available": "No",
+        "Study validity assessed": "No",
+        "Author-stated objective of review": "Conceptualize dietary sustainability in LMICs using a One Health lens through a systematic literature review.",
+        "Earliest eligible study publication year": "1947",
+        "Latest eligible study publication year": "2023",
+        "REGIONS (see separate country list)": [
+          "Africa- Eastern & Southern",
+          "East Asia, SE Asia & Pacific",
+          "Latin America & Caribbean",
+          "Central Asia & Eastern Europe"
+        ],
+        "Countries (where stated)": [
+          "COL",
+          "IDN",
+          "KEN",
+          "VNM",
+          "CHN",
+          "MEX",
+          "BRA",
+          "TUR"
+        ],
+        "SYSTEM SCALE": [
+          "Unclear/ not reported/ not relevant"
+        ],
+        "Livestock in urban/ peri-urban area?": [],
+        "Mixed system (livestock with crop and/or tree)?": [],
+        "VALUE CHAIN STAGE": [
+          "Production system- Livestock rearing/ASF production, impact on livestock workers, environmental impacts",
+          "Retail & consumptions (stalls, markets, retail points)"
+        ],
+        "Policy, finance & governance?": [],
+        "LIVESTOCK ANIMALS": [
+          "cattle & buffalo",
+          "not reported"
+        ],
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": [
+          "Consumer's nutritional adequacy, diet diversity, nutrition-related NCDs/ nutritional value of ASF"
+        ],
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": [],
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": [],
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": [
+          "Environmental impacts (Air/water/land/biodiversity)",
+          "Impact of livestock on climate"
+        ],
+        "Total number of included primary studies": 35,
+        "Number of relevant included primary studies": "NR"
+      },
+      "note": "Eight previously identified countries retained; Argentina, Bangladesh, Iran, Lebanon and Gambia not established for livestock-specific component sufficiently in prior adjudication. No supplementary files. Animal-source food waste does not establish recycling. Both environmental categories retained.",
+      "objective_semantic_match": true,
+      "sample": "latest_validation"
+    },
+    {
+      "id": "V4VAL08",
+      "article": "Schmeyers",
+      "covidence_id": 5188,
+      "doi": "10.1016/j.onehlt.2025.101115",
+      "fields": {
+        "Source Type": "Journal",
+        "Review approach": "Mapping",
+        "Synthesis approach": "Not applicable",
+        "Umbrella review": "No",
+        "Protocol registered or available": "No",
+        "Study validity assessed": "No",
+        "Author-stated objective of review": "Provide an overview of geographic contexts and economic approaches to measuring One Health and their importance for effective health outcomes.",
+        "Earliest eligible study publication year": "NR",
+        "Latest eligible study publication year": "NR",
+        "REGIONS (see separate country list)": [
+          "Africa- Eastern & Southern",
+          "Africa- Western & Central",
+          "East Asia, SE Asia & Pacific",
+          "Latin America & Caribbean"
+        ],
+        "Countries (where stated)": [
+          "TZA",
+          "KEN",
+          "UGA",
+          "ETH",
+          "VNM",
+          "LAO",
+          "KHM",
+          "SEN",
+          "ZAF",
+          "ZMB",
+          "PER"
+        ],
+        "SYSTEM SCALE": [
+          "Pastoral/ extensive",
+          "Backyard/ smallholder"
+        ],
+        "Livestock in urban/ peri-urban area?": [
+          "Yes"
+        ],
+        "Mixed system (livestock with crop and/or tree)?": [],
+        "VALUE CHAIN STAGE": [
+          "Inputs - Feed, fodder & forage (feed additives, supplements)",
+          "Inputs - Veterinary products & services (vaccines/medicines, veterinary care)",
+          "Production system- Livestock rearing/ASF production, impact on livestock workers, environmental impacts",
+          "Retail & consumptions (stalls, markets, retail points)"
+        ],
+        "Policy, finance & governance?": [],
+        "LIVESTOCK ANIMALS": [
+          "cattle & buffalo",
+          "small ruminant (e.g. goat, sheep)",
+          "pigs",
+          "poultry",
+          "horse & donkey/mule"
+        ],
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": [
+          "Food safety of ASF"
+        ],
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": [
+          "Livestock or livestock system productivity/ efficiency",
+          "Income for livestock keepers and other value chain actors"
+        ],
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": [
+          "Livestock AMR/antimicrobial use",
+          "Livestock health, disease and welfare",
+          "Human health (not related to nutrition)"
+        ],
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": [],
+        "Total number of included primary studies": 108,
+        "Number of relevant included primary studies": "NR"
+      },
+      "note": "User explicitly Mapping/Not applicable. Confirmed country list from previous adjudication; additional Peru supported by included reference 90 (cystic echinococcosis and sheep herding in Peru), p16, linked Table 2 row; exclude unresolved locations. Remove processing and ASF availability/access; add feed, income and working equines. No provisional scores.",
+      "objective_semantic_match": true,
+      "sample": "latest_validation"
+    },
+    {
+      "id": "V4VAL09",
+      "article": "Li",
+      "covidence_id": 7577,
+      "doi": "10.1016/j.jevs.2021.103430",
+      "fields": {
+        "Source Type": "Journal",
+        "Review approach": "Review",
+        "Synthesis approach": "Quantitative",
+        "Umbrella review": "No",
+        "Protocol registered or available": "No",
+        "Study validity assessed": "Yes",
+        "Author-stated objective of review": "Systematically review reported treatments for SEZ-caused endometritis and evaluate their quality and effectiveness based on published data.",
+        "Earliest eligible study publication year": "1990",
+        "Latest eligible study publication year": "2020",
+        "REGIONS (see separate country list)": [
+          "Middle East & North Africa",
+          "South Asia",
+          "Latin America & Caribbean"
+        ],
+        "Countries (where stated)": [
+          "BRA",
+          "IRN",
+          "EGY",
+          "IND"
+        ],
+        "SYSTEM SCALE": [
+          "Unclear/ not reported/ not relevant"
+        ],
+        "Livestock in urban/ peri-urban area?": [],
+        "Mixed system (livestock with crop and/or tree)?": [],
+        "VALUE CHAIN STAGE": [
+          "Inputs - Veterinary products & services (vaccines/medicines, veterinary care)"
+        ],
+        "Policy, finance & governance?": [],
+        "LIVESTOCK ANIMALS": [
+          "horse & donkey/mule"
+        ],
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": [],
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": [
+          "Livestock or livestock system productivity/ efficiency"
+        ],
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": [
+          "Livestock AMR/antimicrobial use",
+          "Livestock health, disease and welfare"
+        ],
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": [],
+        "Total number of included primary studies": 10,
+        "Number of relevant included primary studies": 5
+      },
+      "note": "User accepted. Median clearance rate constitutes quantitative synthesis; pregnancy/foaling outcomes support productivity. Antibiotic intervention supports antimicrobial use under agreed adjudication. Five geographically relevant studies. Evidence document-ID mismatch and HIC evidence recorded separately.",
+      "objective_semantic_match": true,
+      "sample": "latest_validation"
+    },
+    {
+      "id": "V4VAL10",
+      "article": "Ireland",
+      "covidence_id": 7099,
+      "doi": "10.1016/j.tvjl.2024.106071",
+      "fields": {
+        "Source Type": "Journal",
+        "Review approach": "Review",
+        "Synthesis approach": "Quantitative",
+        "Umbrella review": "No",
+        "Protocol registered or available": "No",
+        "Study validity assessed": "No",
+        "Author-stated objective of review": "Identify and systematically chart evidence about pre-analytical and analytical factors affecting ACTH concentration in adult domestic equids and summarize the extent and type of that evidence.",
+        "Earliest eligible study publication year": "NR",
+        "Latest eligible study publication year": "NR",
+        "REGIONS (see separate country list)": [
+          "Africa- Eastern & Southern"
+        ],
+        "Countries (where stated)": [
+          "ZAF"
+        ],
+        "SYSTEM SCALE": [
+          "Unclear/ not reported/ not relevant"
+        ],
+        "Livestock in urban/ peri-urban area?": [],
+        "Mixed system (livestock with crop and/or tree)?": [],
+        "VALUE CHAIN STAGE": [
+          "Inputs - Veterinary products & services (vaccines/medicines, veterinary care)"
+        ],
+        "Policy, finance & governance?": [],
+        "LIVESTOCK ANIMALS": [
+          "horse & donkey/mule"
+        ],
+        "OUTCOME 1: FOOD SECURITY AND NUTRITION": [],
+        "OUTCOMES 2: LIVELIHOODS AND INCLUSIVE ECONONIC GROWTH": [],
+        "OUTCOME 3: ONE HEALTH (not including environmental health)": [
+          "Livestock health, disease and welfare"
+        ],
+        "OUTCOME 4: SUSTAINABLE NATURAL RESOURCE USE, BIODIVERSITY & CLIMATE": [],
+        "Total number of included primary studies": 134,
+        "Number of relevant included primary studies": "NR"
+      },
+      "note": "Figure 2 vote counting of findings is quantitative. No publication date restriction. South Africa directly stated, China not established. Diagnostic test itself is evaluated. 134 total; relevant count NR. No eligibility reassessment.",
+      "objective_semantic_match": true,
+      "sample": "latest_validation"
+    }
+  ]
+}
