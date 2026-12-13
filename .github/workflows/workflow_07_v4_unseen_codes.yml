@@ -29,6 +29,14 @@ jobs:
           Rscript -e 'install.packages("jsonlite",repos="https://cloud.r-project.org")'
           Rscript - <<'RS'
           library(jsonlite)
+          for(id in sprintf("V4VAL%02d",1:10)){
+            m <- fromJSON(file.path("private",paste0("poppler_",id,"_extraction.json")),simplifyVector=FALSE)$extraction
+            for(k in names(m)){
+              x <- m[[k]]
+              if(k=="Author-stated objective of review") {cat(toJSON(list(id=id,field=k,model=x$value),auto_unbox=TRUE),"\n"); next}
+              cat(toJSON(list(id=id,field=k,model=x$value,evidence=lapply(x$evidence,function(e)list(code=e$code,locations=lapply(e$locations,function(l)list(page=l$page,section=l$section_or_table,quotation=if(id=="V4VAL02")l$quotation else NULL)))),note=if(id=="V4VAL02")x$note else NULL),auto_unbox=TRUE),"\n")
+            }
+          }
           for(p in list.files("validation/w07_v4_unseen",pattern="^reference_V4VAL.*json$",full.names=TRUE)){
             r <- fromJSON(p,simplifyVector=FALSE)
             m <- fromJSON(file.path("private",paste0("poppler_",r$id,"_extraction.json")),simplifyVector=FALSE)$extraction
