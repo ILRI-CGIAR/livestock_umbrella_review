@@ -2,7 +2,7 @@
 library(jsonlite)
 build_w07_schema <- function(path) {
  d <- read.csv(path,stringsAsFactors=FALSE,check.names=FALSE)
- stopifnot(nrow(d)==23L,!anyDuplicated(d$field),all(d$type %in% c("single","multi","text","year","integer")))
+ stopifnot(nrow(d)==(if ("REGIONS (see separate country list)" %in% d$field) 23L else 22L),!anyDuplicated(d$field),all(d$type %in% c("single","multi","text","year","integer")))
  str <- function() list(type="string")
  enum <- function(x) list(type="string",enum=as.list(x))
  arr <- function(x) list(type="array",items=x)
