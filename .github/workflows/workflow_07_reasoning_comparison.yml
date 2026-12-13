@@ -65,7 +65,7 @@ jobs:
           library(jsonlite)
           library(digest)
           refpath <- "validation/w07_v3_2/reference_final.csv"
-          stopifnot(digest(refpath,algo="sha256",file=TRUE,serialize=FALSE)=="747f0704329762df8298282f17a395e4861fb478")
+          stopifnot(system2("git",c("hash-object",refpath),stdout=TRUE)=="747f0704329762df8298282f17a395e4861fb478")
           r <- read.csv(refpath,stringsAsFactors=FALSE,check.names=FALSE)
           r <- r[r$status!="no_comparable_human_reference",]
           stopifnot(nrow(r)==170L)
