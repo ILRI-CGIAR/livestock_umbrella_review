@@ -1,0 +1,675 @@
+{
+  "overall": {
+    "n": 120,
+    "tp": 154,
+    "fp": 8,
+    "fn": 12,
+    "exact": 105,
+    "p": 0.9506172839506173,
+    "r": 0.927710843373494,
+    "f1": 0.9390243902439024
+  },
+  "original": {
+    "n": 120,
+    "tp": 142,
+    "fp": 20,
+    "fn": 20,
+    "exact": 93,
+    "p": 0.8765432098765432,
+    "r": 0.8765432098765432,
+    "f1": 0.8765432098765432
+  },
+  "prior": {
+    "n": 120,
+    "tp": 147,
+    "fp": 15,
+    "fn": 18,
+    "exact": 98,
+    "p": 0.9074074074074074,
+    "r": 0.8909090909090909,
+    "f1": 0.8990825688073395
+  },
+  "exact": 154,
+  "n": 170,
+  "originalExact": 139,
+  "priorExact": 147,
+  "strict": {
+    "n": 106,
+    "tp": 141,
+    "fp": 6,
+    "fn": 12,
+    "exact": 93,
+    "p": 0.9591836734693877,
+    "r": 0.9215686274509803,
+    "f1": 0.94
+  },
+  "strictExact": 142,
+  "strictN": 156,
+  "fields": [
+    [
+      9,
+      {
+        "n": 10,
+        "tp": 23,
+        "fp": 1,
+        "fn": 0,
+        "exact": 9,
+        "p": 0.9583333333333334,
+        "r": 1,
+        "f1": 0.9787234042553191
+      }
+    ],
+    [
+      10,
+      {
+        "n": 10,
+        "tp": 57,
+        "fp": 2,
+        "fn": 3,
+        "exact": 7,
+        "p": 0.9661016949152542,
+        "r": 0.95,
+        "f1": 0.957983193277311
+      }
+    ],
+    [
+      11,
+      {
+        "n": 10,
+        "tp": 11,
+        "fp": 0,
+        "fn": 0,
+        "exact": 10,
+        "p": 1,
+        "r": 1,
+        "f1": 1
+      }
+    ],
+    [
+      12,
+      {
+        "n": 10,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "exact": 10,
+        "p": null,
+        "r": null,
+        "f1": null
+      }
+    ],
+    [
+      13,
+      {
+        "n": 10,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "exact": 10,
+        "p": 1,
+        "r": 1,
+        "f1": 1
+      }
+    ],
+    [
+      14,
+      {
+        "n": 10,
+        "tp": 20,
+        "fp": 1,
+        "fn": 4,
+        "exact": 6,
+        "p": 0.9523809523809523,
+        "r": 0.8333333333333334,
+        "f1": 0.8888888888888888
+      }
+    ],
+    [
+      15,
+      {
+        "n": 10,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "exact": 9,
+        "p": null,
+        "r": 0,
+        "f1": 0
+      }
+    ],
+    [
+      16,
+      {
+        "n": 10,
+        "tp": 22,
+        "fp": 2,
+        "fn": 1,
+        "exact": 8,
+        "p": 0.9166666666666666,
+        "r": 0.9565217391304348,
+        "f1": 0.9361702127659575
+      }
+    ],
+    [
+      17,
+      {
+        "n": 10,
+        "tp": 3,
+        "fp": 1,
+        "fn": 0,
+        "exact": 9,
+        "p": 0.75,
+        "r": 1,
+        "f1": 0.8571428571428571
+      }
+    ],
+    [
+      18,
+      {
+        "n": 10,
+        "tp": 3,
+        "fp": 0,
+        "fn": 2,
+        "exact": 9,
+        "p": 1,
+        "r": 0.6,
+        "f1": 0.75
+      }
+    ],
+    [
+      19,
+      {
+        "n": 10,
+        "tp": 12,
+        "fp": 1,
+        "fn": 1,
+        "exact": 8,
+        "p": 0.9230769230769231,
+        "r": 0.9230769230769231,
+        "f1": 0.9230769230769231
+      }
+    ],
+    [
+      20,
+      {
+        "n": 10,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "exact": 10,
+        "p": 1,
+        "r": 1,
+        "f1": 1
+      }
+    ]
+  ],
+  "scalars": [
+    [
+      0,
+      10
+    ],
+    [
+      4,
+      10
+    ],
+    [
+      5,
+      9
+    ],
+    [
+      7,
+      10
+    ],
+    [
+      8,
+      10
+    ]
+  ],
+  "perReview": [
+    [
+      "PILOT01",
+      {
+        "n": 12,
+        "tp": 20,
+        "fp": 0,
+        "fn": 1,
+        "exact": 11,
+        "p": 1,
+        "r": 0.9523809523809523,
+        "f1": 0.975609756097561
+      },
+      16
+    ],
+    [
+      "PILOT02",
+      {
+        "n": 12,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "exact": 12,
+        "p": 1,
+        "r": 1,
+        "f1": 1
+      },
+      17
+    ],
+    [
+      "PILOT03",
+      {
+        "n": 12,
+        "tp": 23,
+        "fp": 2,
+        "fn": 2,
+        "exact": 10,
+        "p": 0.92,
+        "r": 0.92,
+        "f1": 0.92
+      },
+      15
+    ],
+    [
+      "PILOT04",
+      {
+        "n": 12,
+        "tp": 26,
+        "fp": 1,
+        "fn": 0,
+        "exact": 11,
+        "p": 0.9629629629629629,
+        "r": 1,
+        "f1": 0.9811320754716981
+      },
+      16
+    ],
+    [
+      "PILOT05",
+      {
+        "n": 12,
+        "tp": 12,
+        "fp": 1,
+        "fn": 0,
+        "exact": 11,
+        "p": 0.9230769230769231,
+        "r": 1,
+        "f1": 0.96
+      },
+      15
+    ],
+    [
+      "PILOT06",
+      {
+        "n": 12,
+        "tp": 14,
+        "fp": 1,
+        "fn": 3,
+        "exact": 9,
+        "p": 0.9333333333333333,
+        "r": 0.8235294117647058,
+        "f1": 0.875
+      },
+      14
+    ],
+    [
+      "PILOT07",
+      {
+        "n": 12,
+        "tp": 13,
+        "fp": 1,
+        "fn": 0,
+        "exact": 11,
+        "p": 0.9285714285714286,
+        "r": 1,
+        "f1": 0.9629629629629629
+      },
+      16
+    ],
+    [
+      "PILOT08",
+      {
+        "n": 12,
+        "tp": 21,
+        "fp": 0,
+        "fn": 5,
+        "exact": 9,
+        "p": 1,
+        "r": 0.8076923076923077,
+        "f1": 0.8936170212765957
+      },
+      14
+    ],
+    [
+      "PILOT09",
+      {
+        "n": 12,
+        "tp": 13,
+        "fp": 0,
+        "fn": 1,
+        "exact": 11,
+        "p": 1,
+        "r": 0.9285714285714286,
+        "f1": 0.9629629629629629
+      },
+      16
+    ],
+    [
+      "PILOT10",
+      {
+        "n": 12,
+        "tp": 6,
+        "fp": 2,
+        "fn": 0,
+        "exact": 10,
+        "p": 0.75,
+        "r": 1,
+        "f1": 0.8571428571428571
+      },
+      15
+    ]
+  ],
+  "status": {
+    "original_human_retained_unadjudicated": 115,
+    "no_comparable_human_reference": 60,
+    "prior_adjudication_recovered": 8,
+    "user_final_adjudicated": 33,
+    "user_approved_provisional": 14
+  },
+  "humanChanged": 28,
+  "conflicts": [
+    [
+      "PILOT01",
+      14,
+      [
+        "Inputs - Veterinary products & services (vaccines/medicines, veterinary care)",
+        "Processing & distribution (ASF processing, slaughter, workers, animal/meat trade, transport & storage)",
+        "Production system- Livestock rearing/ASF production, impact on livestock workers, environmental impacts",
+        "Retail & consumptions (stalls, markets, retail points)"
+      ],
+      [
+        "Production system- Livestock rearing/ASF production, impact on livestock workers, environmental impacts",
+        "Inputs - Veterinary products & services (vaccines/medicines, veterinary care)",
+        "Processing & distribution (ASF processing, slaughter, workers, animal/meat trade, transport & storage)"
+      ]
+    ],
+    [
+      "PILOT03",
+      10,
+      [
+        "BGD",
+        "CHN",
+        "FJI",
+        "FSM",
+        "IDN",
+        "IND",
+        "LAO",
+        "LKA",
+        "MMR",
+        "MNG",
+        "MYS",
+        "NPL",
+        "PHL",
+        "THA",
+        "TON",
+        "VNM"
+      ],
+      [
+        "BGD",
+        "CHN",
+        "FJI",
+        "IND",
+        "IDN",
+        "LAO",
+        "MYS",
+        "MNG",
+        "MMR",
+        "NPL",
+        "PHL",
+        "LKA",
+        "THA",
+        "VNM"
+      ]
+    ],
+    [
+      "PILOT03",
+      16,
+      [
+        "camel",
+        "cattle & buffalo"
+      ],
+      [
+        "cattle & buffalo",
+        "small ruminant (e.g. goat, sheep)",
+        "pigs",
+        "camel"
+      ]
+    ],
+    [
+      "PILOT04",
+      17,
+      [],
+      [
+        "Food safety of ASF"
+      ]
+    ],
+    [
+      "PILOT05",
+      5,
+      [
+        "No"
+      ],
+      [
+        "Yes"
+      ]
+    ],
+    [
+      "PILOT05",
+      19,
+      [
+        "Livestock AMR/antimicrobial use"
+      ],
+      [
+        "Livestock AMR/antimicrobial use",
+        "Human health (not related to nutrition)"
+      ]
+    ],
+    [
+      "PILOT06",
+      10,
+      [
+        "AGO",
+        "COD",
+        "GHA",
+        "KEN",
+        "LSO",
+        "NGA",
+        "SLE",
+        "ZMB",
+        "ZWE"
+      ],
+      [
+        "AGO",
+        "COD",
+        "GHA",
+        "KEN",
+        "LSO",
+        "MOZ",
+        "NGA",
+        "ZMB",
+        "ZWE"
+      ]
+    ],
+    [
+      "PILOT06",
+      14,
+      [
+        "Inputs - Veterinary products & services (vaccines/medicines, veterinary care)",
+        "Production system- Livestock rearing/ASF production, impact on livestock workers, environmental impacts"
+      ],
+      [
+        "Production system- Livestock rearing/ASF production, impact on livestock workers, environmental impacts"
+      ]
+    ],
+    [
+      "PILOT06",
+      19,
+      [
+        "Human health (not related to nutrition)",
+        "Livestock health, disease and welfare"
+      ],
+      [
+        "Livestock health, disease and welfare"
+      ]
+    ],
+    [
+      "PILOT07",
+      9,
+      [
+        "Africa- Western & Central",
+        "Middle East & North Africa",
+        "South Asia"
+      ],
+      [
+        "Africa- Eastern & Southern",
+        "Africa- Western & Central",
+        "South Asia",
+        "Middle East & North Africa"
+      ]
+    ],
+    [
+      "PILOT08",
+      14,
+      [
+        "Inputs - Feed, fodder & forage (feed additives, supplements)",
+        "Inputs - Livestock animal (genetics, breedstock)",
+        "Inputs - Other (fertiliser, water, animal housing & equipment)",
+        "Production system- Livestock rearing/ASF production, impact on livestock workers, environmental impacts"
+      ],
+      [
+        "Inputs - Feed, fodder & forage (feed additives, supplements)",
+        "Production system- Livestock rearing/ASF production, impact on livestock workers, environmental impacts"
+      ]
+    ],
+    [
+      "PILOT08",
+      15,
+      [
+        "Yes"
+      ],
+      []
+    ],
+    [
+      "PILOT08",
+      18,
+      [
+        "Income for livestock keepers and other value chain actors",
+        "Livestock or livestock system productivity/ efficiency",
+        "Resilience, including assets/savings"
+      ],
+      [
+        "Livestock or livestock system productivity/ efficiency"
+      ]
+    ],
+    [
+      "PILOT09",
+      16,
+      [
+        "camel",
+        "cattle & buffalo",
+        "not reported",
+        "poultry",
+        "small ruminant (e.g. goat, sheep)"
+      ],
+      [
+        "cattle & buffalo",
+        "small ruminant (e.g. goat, sheep)",
+        "poultry",
+        "camel"
+      ]
+    ],
+    [
+      "PILOT10",
+      10,
+      [],
+      [
+        "THA"
+      ]
+    ],
+    [
+      "PILOT10",
+      14,
+      [
+        "Inputs - Feed, fodder & forage (feed additives, supplements)"
+      ],
+      [
+        "Inputs - Feed, fodder & forage (feed additives, supplements)",
+        "Production system- Livestock rearing/ASF production, impact on livestock workers, environmental impacts"
+      ]
+    ]
+  ],
+  "modelDiff": [
+    [
+      "PILOT03",
+      22,
+      [],
+      [
+        "NR"
+      ]
+    ],
+    [
+      "PILOT04",
+      22,
+      [],
+      [
+        "NR"
+      ]
+    ],
+    [
+      "PILOT05",
+      22,
+      [],
+      [
+        "NR"
+      ]
+    ],
+    [
+      "PILOT06",
+      22,
+      [],
+      [
+        "NR"
+      ]
+    ],
+    [
+      "PILOT07",
+      22,
+      [],
+      [
+        "NR"
+      ]
+    ],
+    [
+      "PILOT08",
+      22,
+      [],
+      [
+        "NR"
+      ]
+    ],
+    [
+      "PILOT09",
+      22,
+      [],
+      [
+        "NR"
+      ]
+    ],
+    [
+      "PILOT10",
+      22,
+      [],
+      [
+        "NR"
+      ]
+    ]
+  ]
+}
