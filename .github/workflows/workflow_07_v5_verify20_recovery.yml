@@ -1,0 +1,122 @@
+name: W07 V5 verification remaining 20 recovery
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/workflow_07_v5_verify20_recovery.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: w07-v5-verify20
+  cancel-in-progress: false
+jobs:
+  extract:
+    if: github.run_attempt == 1
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - sample: earlier_validation
+            deposit: '24897823'
+            input_script: w07_middle10_inputs.R
+            historical_run: 47673305340
+            historical_artifact: W07-V2-selective-47673305340-1
+            historical_manifest: verified_pdf_manifest.csv
+            initial_run: 49125651333
+            initial_artifact: W07-v5-medium-earlier_validation-49125651333
+          - sample: latest_validation
+            deposit: '25149181'
+            input_script: w07_v4_validation_inputs.R
+            historical_run: 49090266402
+            historical_artifact: W07-v4-validation-49090266402-1
+            historical_manifest: verified_manifest.csv
+            initial_run: 49126990998
+            initial_artifact: W07-v5-medium-latest_validation-recovery-49126990998
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      W07_SAMPLE_SET: ${{ matrix.sample }}
+      W07_SAMPLE_DEPOSIT: ${{ matrix.deposit }}
+      W07_HISTORICAL_MANIFEST: ${{ matrix.historical_manifest }}
+      W07_V5_APPROVED_BUDGET_USD: '0.50'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libpoppler-cpp-dev poppler-utils
+          Rscript -e 'install.packages(c("httr2","jsonlite","digest","pdftools"))'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.historical_artifact }}
+          run-id: ${{ matrix.historical_run }}
+          github-token: ${{ github.token }}
+          path: historical
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.initial_artifact }}
+          run-id: ${{ matrix.initial_run }}
+          github-token: ${{ github.token }}
+          path: initial_artifact
+      - name: Verify immutable prompt, source PDF identity and historical hashes
+        env:
+          ZENODO_ACCESS_TOKEN: ${{ secrets.ZENODO_ACCESS_TOKEN }}
+          INPUT_SCRIPT: ${{ matrix.input_script }}
+        run: |
+          set -euo pipefail
+          test "$(git hash-object prompts/W07_extraction_prompt_V5.txt)" = "da49b61a1cebdb037ee6d0ed5a7ce58f43bef80f"
+          test "$(git hash-object prompts/W07_extraction_schema_V3_2.csv)" = "643efb9227596b37c4b79ebae95fc780444ba8ca"
+          (cd initial_artifact && sha256sum -c SHA256SUMS)
+          mkdir initial_private
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in initial_artifact/extractions.tar.gz.enc | tar -xzf - -C initial_private
+          Rscript -e 'invisible(parse("scripts/diagnostics/w07_v5_verify10.R")); x <- read.csv("initial_artifact/cost_ledger.csv"); stopifnot(nrow(x)==10L,all(x$status=="completed"))'
+          cp initial_artifact/verified_manifest.csv historical/verified_manifest.csv
+          cp initial_artifact/verified_manifest.csv historical/verified_pdf_manifest.csv
+          cp initial_artifact/preflight.csv historical/preflight.csv
+          Rscript scripts/diagnostics/w07_cross30_recovery_inputs.R
+          Rscript - <<'RS'
+          library(jsonlite)
+          x <- read.csv("w07_diagnostics/verified_manifest.csv")
+          h <- read.csv(file.path("historical",Sys.getenv("W07_HISTORICAL_MANIFEST")))
+          stopifnot(all(c("pilot_id","sha256") %in% names(h)))
+          h <- h[match(x$pilot_id,h$pilot_id),]
+          stopifnot(nrow(x)==10L,!anyNA(h$sha256),identical(as.character(x$sha256),as.character(h$sha256)))
+          v <- read.csv("initial_artifact/verified_manifest.csv"); v <- v[match(x$pilot_id,v$pilot_id),]; stopifnot(identical(as.character(x$sha256),as.character(v$sha256)))
+          p <- read.csv("historical/preflight.csv")
+          stopifnot(all(x$pilot_id %in% p$pilot_id),"image_pages" %in% names(p))
+          r <- fromJSON("validation/w07_reference_30.json")$records
+          stopifnot(nrow(r)==30L,!anyDuplicated(r$id),!anyDuplicated(tolower(r$doi)))
+          m <- match(x$pilot_id,r$id)
+          stopifnot(!anyNA(m),identical(tolower(x$doi),tolower(r$doi[m])),all(r$sample[m]==Sys.getenv("W07_SAMPLE_SET")))
+          cat("Verified 10 PDF byte hashes and DOI-to-reference mapping for",Sys.getenv("W07_SAMPLE_SET"),"\n")
+          RS
+      - name: Verify existing V5 extraction using Medium
+        env:
+          ZENODO_ACCESS_TOKEN: ${{ secrets.ZENODO_ACCESS_TOKEN }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          set -euo pipefail
+          Rscript scripts/diagnostics/w07_v5_verify10.R 2>&1 | tee w07_diagnostics/run.log
+          Rscript -e 'library(jsonlite); x <- fromJSON("w07_diagnostics/summary.json"); stopifnot(x$submitted==10L,x$completed==10L); c <- fromJSON("w07_diagnostics/config.json"); stopifnot(c$reasoning_effort=="medium")'
+      - name: Encrypt restricted outputs
+        if: always()
+        env:
+          ZENODO_ACCESS_TOKEN: ${{ secrets.ZENODO_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p w07_private w07_diagnostics
+          if [ -n "$(ls -A w07_private)" ]; then
+            tar -czf - -C w07_private . | openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -out w07_diagnostics/extractions.tar.gz.enc
+            (cd w07_diagnostics && sha256sum extractions.tar.gz.enc > SHA256SUMS)
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: W07-v5-verified-${{ matrix.sample }}-${{ github.run_id }}
+          path: w07_diagnostics/
+          retention-days: 90
