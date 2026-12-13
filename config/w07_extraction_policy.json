@@ -17,7 +17,7 @@
     "existing_articles": 30,
     "unseen_articles": 10,
     "unseen_sampling": "Random without replacement from 609 human-coded records, DOI deduplicated, exclude all prior tested articles; record seed and manifest; freeze prompt before revealing human coding; distinguish inaccessible PDF replacements in draw order",
-    "comparison": "User approved direct v5 Medium test on all 30 without rerunning v4 on the remaining 20; comparisons with historical v4 Low are descriptive, confounded by reasoning effort. Report unseen 10 separately.",
+    "comparison": "User approved matched v4 and v5 Medium comparison across 30: reuse original ten v4 Medium outputs, extract remaining 20 with v4 Medium; compare both against the same frozen reference. Report unseen 10 separately.",
     "reference_audit": "Verify DOI-to-ID mapping, country-region consistency and objective/count comparability before scoring; do not silently alter frozen reference"
   },
   "provenance": {
