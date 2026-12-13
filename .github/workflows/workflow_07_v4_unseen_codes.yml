@@ -34,6 +34,7 @@ jobs:
             m <- fromJSON(file.path("private",paste0("poppler_",r$id,"_extraction.json")),simplifyVector=FALSE)$extraction
             for(f in r$fields){
               v <- m[[f$field]]$value
+              if(r$id=="V4VAL01" && f$field=="Study validity assessed") cat("AHMED_VALIDITY_EVIDENCE ",toJSON(m[[f$field]],auto_unbox=TRUE),"\n",sep="")
               if(f$field=="Author-stated objective of review"){
                 norm <- function(x) trimws(gsub("[^[:alnum:]]+"," ",tolower(paste(unlist(x),collapse=" "))))
                 a <- norm(f$value); b <- norm(v)
