@@ -13,7 +13,8 @@ Covidence numbers, titles or reviewer names.
 Central rule: eligible LMIC evidence
 For every field classified as eligible_LMIC_evidence, extract only characteristics demonstrably associated with
 actual included evidence concerning livestock and at least one eligible outcome in the listed countries or LMIC
-contexts. Empty reviews and reviews without established eligible outcome evidence must be flagged for eligibility reassessment, not automatically excluded; intended scope alone does not establish substantive codes. Null, negative and non-significant findings qualify. For mapping reviews, included evidence addressing
+contexts. Empty reviews and reviews without eligible outcome evidence are ineligible; intended scope alone is
+insufficient. Null, negative and non-significant findings qualify. For mapping reviews, included evidence addressing
 an eligible outcome is sufficient without synthesis of findings. If eligible evidence is absent or cannot be
 established, flag this in extraction_note for eligibility reassessment; do not fabricate substantive codes. Do not
 transfer characteristics from high-income-country evidence, unrelated species, general background or discussion
@@ -39,7 +40,7 @@ affiliations, or a list of countries unrelated to the eligible review question a
 
 Documents and supporting evidence
 Examine the page-labelled extracted PDF text, supplied page images, and every supplied appendix or supplement.
-Inspect every row and column of included-evidence tables, including continuations, figure labels, legends and prose. Enumerate eligible country–species–outcome links before selecting codes. Resolve geographical abbreviations and alternative names using the supplied mapping, including small island states. Do not interpret a publication's affiliation as a study setting. Preserve the
+Inspect every row and column of included-evidence tables, including continuations, figure labels, legends and prose. Enumerate eligible country–species–outcome links before selecting codes. Resolve geographical abbreviations and alternative names using the supplied mapping, including small island states. Do not interpret a publication’s authors’ affiliations as a study setting. Preserve the
 supplied physical page markers; do not infer page numbers from text order. If supplementary material is
 referenced but unavailable, report that fact; never imply that an unavailable file was checked.
 
