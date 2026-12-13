@@ -1,0 +1,107 @@
+name: W07 v4 Medium remaining 20 baseline
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/workflow_07_v4_medium_remaining20.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: w07-v4-medium-remaining20
+  cancel-in-progress: false
+jobs:
+  extract:
+    if: github.run_attempt == 1
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - sample: earlier_validation
+            deposit: '24897823'
+            input_script: w07_middle10_inputs.R
+            historical_run: 47673305340
+            historical_artifact: W07-V2-selective-47673305340-1
+            historical_manifest: verified_pdf_manifest.csv
+          - sample: latest_validation
+            deposit: '25149181'
+            input_script: w07_v4_validation_inputs.R
+            historical_run: 49090266402
+            historical_artifact: W07-v4-validation-49090266402-1
+            historical_manifest: verified_manifest.csv
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      W07_SAMPLE_SET: ${{ matrix.sample }}
+      W07_SAMPLE_DEPOSIT: ${{ matrix.deposit }}
+      W07_HISTORICAL_MANIFEST: ${{ matrix.historical_manifest }}
+      W07_V5_APPROVED_BUDGET_USD: '0.50'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ed48d63a5786009e02c83516ce255147e161786a
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libpoppler-cpp-dev poppler-utils
+          Rscript -e 'install.packages(c("httr2","jsonlite","digest","pdftools"))'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.historical_artifact }}
+          run-id: ${{ matrix.historical_run }}
+          github-token: ${{ github.token }}
+          path: historical
+      - name: Verify immutable prompt, source PDF identity and historical hashes
+        env:
+          ZENODO_ACCESS_TOKEN: ${{ secrets.ZENODO_ACCESS_TOKEN }}
+          INPUT_SCRIPT: ${{ matrix.input_script }}
+        run: |
+          set -euo pipefail
+          test "$(git hash-object prompts/W07_extraction_prompt_V4.txt)" = "a830a78a6601199ffb9407ef9f26a59965f3aa61"
+          test "$(git hash-object prompts/W07_extraction_schema_V3_2.csv)" = "643efb9227596b37c4b79ebae95fc780444ba8ca"
+          Rscript -e 'invisible(parse("scripts/diagnostics/w07_v5_medium_test.R"))'
+          Rscript "scripts/diagnostics/$INPUT_SCRIPT"
+          Rscript - <<'RS'
+          library(jsonlite)
+          x <- read.csv("w07_diagnostics/verified_manifest.csv")
+          h <- read.csv(file.path("historical",Sys.getenv("W07_HISTORICAL_MANIFEST")))
+          stopifnot(all(c("pilot_id","sha256") %in% names(h)))
+          h <- h[match(x$pilot_id,h$pilot_id),]
+          stopifnot(nrow(x)==10L,!anyNA(h$sha256),identical(as.character(x$sha256),as.character(h$sha256)))
+          p <- read.csv("historical/preflight.csv")
+          stopifnot(all(x$pilot_id %in% p$pilot_id),"image_pages" %in% names(p))
+          r <- fromJSON("validation/w07_reference_30.json")$records
+          stopifnot(nrow(r)==30L,!anyDuplicated(r$id),!anyDuplicated(tolower(r$doi)))
+          m <- match(x$pilot_id,r$id)
+          stopifnot(!anyNA(m),identical(tolower(x$doi),tolower(r$doi[m])),all(r$sample[m]==Sys.getenv("W07_SAMPLE_SET")))
+          cat("Verified 10 PDF byte hashes and DOI-to-reference mapping for",Sys.getenv("W07_SAMPLE_SET"),"\n")
+          RS
+      - name: Extract using frozen v4 and Medium
+        env:
+          ZENODO_ACCESS_TOKEN: ${{ secrets.ZENODO_ACCESS_TOKEN }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          set -euo pipefail
+          sed 's@prompt_path <- "prompts/W07_extraction_prompt_V5.txt"@prompt_path <- "prompts/W07_extraction_prompt_V4.txt"@' scripts/diagnostics/w07_v5_medium_test.R > scripts/diagnostics/w07_v4_medium_matched.R
+          grep -Fx 'prompt_path <- "prompts/W07_extraction_prompt_V4.txt"' scripts/diagnostics/w07_v4_medium_matched.R
+          Rscript scripts/diagnostics/w07_v4_medium_matched.R 2>&1 | tee w07_diagnostics/run.log
+          Rscript -e 'library(jsonlite); x <- fromJSON("w07_diagnostics/summary.json"); stopifnot(x$submitted==10L,x$completed==10L); c <- fromJSON("w07_diagnostics/config.json"); stopifnot(c$reasoning_effort=="medium")'
+      - name: Encrypt restricted outputs
+        if: always()
+        env:
+          ZENODO_ACCESS_TOKEN: ${{ secrets.ZENODO_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p w07_private w07_diagnostics
+          if [ -n "$(ls -A w07_private)" ]; then
+            tar -czf - -C w07_private . | openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -out w07_diagnostics/extractions.tar.gz.enc
+            (cd w07_diagnostics && sha256sum extractions.tar.gz.enc > SHA256SUMS)
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: W07-v4-medium-${{ matrix.sample }}-${{ github.run_id }}
+          path: w07_diagnostics/
+          retention-days: 90
