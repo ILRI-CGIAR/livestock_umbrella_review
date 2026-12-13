@@ -1,0 +1,62 @@
+name: W07 middle ten secure adjudication inputs
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/workflow_07_middle10_inputs.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  transfer:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libpoppler-cpp-dev poppler-utils
+          Rscript -e 'install.packages(c("httr2","jsonlite","digest","pdftools"))'
+      - uses: actions/download-artifact@v4
+        with:
+          name: W07-V2-selective-47673305340-1
+          run-id: 47673305340
+          github-token: ${{ github.token }}
+          path: archive
+      - name: Verify and securely package middle ten PDFs and historical outputs
+        env:
+          ZENODO_ACCESS_TOKEN: ${{ secrets.ZENODO_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          Rscript scripts/diagnostics/w07_middle10_inputs.R
+          mkdir private transfer export
+          (cd archive && sha256sum -c SHA256SUMS)
+          openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:ZENODO_ACCESS_TOKEN -in archive/extractions.tar.gz.enc | tar -xzf - -C private
+          cp w07_inputs/VAL??.pdf transfer/
+          cp w07_diagnostics/verified_manifest.csv transfer/
+          cp archive/verified_pdf_manifest.csv transfer/historical_manifest.csv
+          find private -type f -name '*VAL??*json' -exec cp {} transfer/ \;
+          test "$(find transfer -name 'VAL??.pdf' | wc -l)" -eq 10
+          echo "Historical JSON records: $(find transfer -name '*.json' | wc -l)"
+          cat > public.pem <<'PEM'
+          -----BEGIN PUBLIC KEY-----
+          MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxv510EtSduNR/qg46FVe
+          hLA5LxirpH6r07hIiqpvQhFOhdtrr1MNgnTMLbj6TqzujHGTOx0dOXLIbVsT3fhu
+          kAUXKCVMg5cK2MJj8VVQXJsVeZlV3n3KVdx3BClJNACGkiEvg6U8SF2eilVy0RAz
+          1/dGhhzS8Adw6oaojxsnFLuH3zQpk/tZqtBRHRR3pznbfZ+5rR38O+Hk5nolvaDX
+          ZRO0x5LEnNjnSPrws1jfq9ayfefIbvHuSx1t/FD7R51qfyirvsblNv3Zygok52Mu
+          /NO7L4/8D0xKsyRb1HjbHwh2RVQXhHUD2TDsRrd3XaaswRVQ6Vtik+0/qzuFZyiF
+          twIDAQAB
+          -----END PUBLIC KEY-----
+          PEM
+          openssl rand -hex 32 > pass
+          openssl pkeyutl -encrypt -pubin -inkey public.pem -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -in pass -out export/key.enc
+          tar -czf - -C transfer . | openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass file:pass -out export/middle10.tar.gz.enc
+          (cd export && sha256sum key.enc middle10.tar.gz.enc > SHA256SUMS)
+          rm -rf private transfer pass w07_inputs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: W07-middle10-secure-inputs-${{ github.run_id }}
+          path: export/
+          retention-days: 7
