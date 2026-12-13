@@ -511,7 +511,8 @@ Before returning the response, perform a final geographical and livestock attrib
 2. For each selected country, verify that it is represented in actual eligible evidence rather than merely in the review's intended geographical scope.
 3. Re-examine all relevant rows and columns of included-study and results tables, figures and supplied supplementary material to identify any eligible countries or livestock species omitted from your initial coding. Include eligible evidence reporting zero detections, null findings or non-significant results.
 4. Check that the selected geographical regions are consistent with the verified countries and any independently established regional evidence.
-5. Correct any unsupported selections or omissions identified during these checks, and update the corresponding answer-linked evidence entries before returning the structured response. Confirm at least one eligible
+5. Correct any unsupported selections or omissions identified during these checks, and update the corresponding answer-linked evidence entries before returning the structured response.
+For reviews covering both eligible livestock evidence and other sectors, re-examine each results subsection and table for eligible livestock-related evidence. Cross-check all applicable value-chain stages, financial and governance mechanisms, and outcome categories against that evidence, including secondary findings and reported adaptation measures. Correct omissions before returning the response. Confirm at least one eligible
 outcome and LMIC context are established; otherwise flag eligibility reassessment in extraction_note.
 Check that every explicitly reported eligible species has its own linked species_evidence entry and that each
 livestock others specification has a matching entry.
