@@ -1,0 +1,38 @@
+name: W07 deterministic region validation (no inference)
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/workflow_07_region_validation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libpoppler-cpp-dev poppler-utils
+          Rscript -e 'install.packages(c("httr2","jsonlite","digest","pdftools","stringi"))'
+      - uses: actions/download-artifact@v4
+        with:
+          name: W07-v4-poppler-audit-49090403113-1
+          run-id: 49090403113
+          github-token: ${{ github.token }}
+          path: audit
+      - name: Test derived geography and compare against frozen baseline
+        run: |
+          set -euo pipefail
+          Rscript scripts/diagnostics/test_w07_derive_regions.R
+          Rscript scripts/diagnostics/w07_compare_v4_derived_regions.R
+      - uses: actions/upload-artifact@v4
+        with:
+          name: W07-v4-derived-region-comparison-${{ github.run_id }}
+          path: derived_validation/
+          retention-days: 90
