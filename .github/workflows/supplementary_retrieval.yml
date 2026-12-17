@@ -1,0 +1,102 @@
+name: Standalone supplementary retrieval
+on:
+  workflow_dispatch:
+    inputs:
+      dois:
+        description: 'Public DOI(s), newline-separated; use local CLI for restricted inputs'
+        required: false
+        type: string
+      input_path:
+        description: 'Public DOI CSV or text file in repository (alternative to dois)'
+        required: false
+        type: string
+      workers:
+        description: 'Concurrent DOI workers'
+        default: '4'
+        type: string
+      retry:
+        description: 'Recheck unresolved routes'
+        default: false
+        type: boolean
+      resume_run_id:
+        description: 'Prior run ID containing encrypted checkpoint (optional)'
+        required: false
+        type: string
+      resume_artifact:
+        description: 'Exact prior checkpoint artifact name (optional)'
+        required: false
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: supplementary-retrieval
+  cancel-in-progress: false
+jobs:
+  retrieve:
+    runs-on: ubuntu-latest
+    env:
+      SUPPLEMENTARY_ARCHIVE_KEY: ${{ secrets.SUPPLEMENTARY_ARCHIVE_KEY || secrets.ZENODO_ACCESS_TOKEN }}
+      SCOPUS_API_TOKEN: ${{ secrets.SCOPUS_API_TOKEN }}
+      SCOPUS_INSTTOKEN: ${{ secrets.SCOPUS_INSTTOKEN }}
+      SUPP_CONTACT_EMAIL: ${{ secrets.SUPP_CONTACT_EMAIL }}
+      GH_TOKEN: ${{ github.token }}
+      PUBLIC_DOIS: ${{ inputs.dois }}
+      SOURCE_PATH: ${{ inputs.input_path }}
+      WORKERS: ${{ inputs.workers }}
+      RETRY: ${{ inputs.retry }}
+      RESUME_RUN: ${{ inputs.resume_run_id }}
+      RESUME_ARTIFACT: ${{ inputs.resume_artifact }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - name: Install dependencies
+        run: Rscript -e 'install.packages(c("httr2","jsonlite","xml2","digest")); stopifnot(all(vapply(c("httr2","jsonlite","xml2","digest"),requireNamespace,logical(1),quietly=TRUE)))'
+      - name: Prepare input and restore verified checkpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p outputs/supplementary run-artifacts
+          test -n "$SUPPLEMENTARY_ARCHIVE_KEY" || { echo "Encryption secret required; use local CLI otherwise"; exit 1; }
+          if [[ -n "$PUBLIC_DOIS" && -n "$SOURCE_PATH" ]] || [[ -z "$PUBLIC_DOIS" && -z "$SOURCE_PATH" ]]; then echo "Provide one input"; exit 1; fi
+          if [[ -n "$PUBLIC_DOIS" ]]; then printf '%s\n' "$PUBLIC_DOIS" > outputs/supplementary-input.txt; else
+            test -f "$SOURCE_PATH"
+            realpath --relative-to="$PWD" "$SOURCE_PATH" | grep -vE '^\.\./' >/dev/null
+            suffix=${SOURCE_PATH##*.}; cp "$SOURCE_PATH" "outputs/supplementary-input.$suffix"
+          fi
+          if [[ -n "$RESUME_RUN" || -n "$RESUME_ARTIFACT" ]]; then
+            test -n "$RESUME_RUN" && test -n "$RESUME_ARTIFACT"
+            gh run download "$RESUME_RUN" -n "$RESUME_ARTIFACT" -D "$RUNNER_TEMP/supp-resume"
+            (cd "$RUNNER_TEMP/supp-resume"; sha256sum -c SHA256SUMS)
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:SUPPLEMENTARY_ARCHIVE_KEY -in "$RUNNER_TEMP/supp-resume/checkpoint.tar.gz.enc" | tar -xz -C outputs/supplementary
+          fi
+      - name: Retrieve
+        shell: bash
+        run: |
+          set -euo pipefail
+          input=$(find outputs -maxdepth 1 -name 'supplementary-input.*' -type f -print -quit)
+          args=(--input "$input" --output outputs/supplementary --workers "$WORKERS")
+          if [[ "$RETRY" == true ]]; then args+=(--retry); fi
+          Rscript supplementary_retrieval/run.R "${args[@]}" 2>&1 | tee run-artifacts/progress.log
+      - name: Package checkpoints and aggregate diagnostics
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p outputs/supplementary run-artifacts
+          printf 'Run %s attempt %s\nCommit %s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA" > run-artifacts/run.txt
+          if [[ -f outputs/supplementary/progress.json ]]; then cp outputs/supplementary/progress.json run-artifacts/; fi
+          if [[ -n "$SUPPLEMENTARY_ARCHIVE_KEY" ]]; then
+            tar -czf - -C outputs/supplementary . | openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:SUPPLEMENTARY_ARCHIVE_KEY -out run-artifacts/checkpoint.tar.gz.enc
+            (cd run-artifacts; sha256sum checkpoint.tar.gz.enc > SHA256SUMS)
+          fi
+      - name: Upload progress and encrypted checkpoint
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: supplementary-retrieval-${{ github.run_id }}-${{ github.run_attempt }}
+          path: run-artifacts/
+          retention-days: 90
+          if-no-files-found: error

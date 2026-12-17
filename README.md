@@ -21,3 +21,7 @@ The authoritative downstream design is [the full-text screening and extraction p
 W07 uses the existing corpus identifier as workID, exact codebook field/category labels, explicit mandatory-field flags, NR for unreported information, ISO alpha-3 country identifiers with the documented XKX exception for Kosovo, and the codebook's regional groupings. Code only eligible LMIC evidence for substantive evidence characteristics. Review-wide bibliographic and methodological characteristics are coded at review level. Supporting quotations and source locations are retained as restricted provenance; quotation matching is diagnostic rather than an extraction acceptance gate. The planned extraction design is single-pass with independent eligibility confirmation, conditional extraction and subsequent validation/adjudication, subject to benchmark validation. No paid extraction runs before approval of the benchmark and budget.
 
 No Git LFS or scheduled runs. Preserve restricted record-level outputs and mandatory GitHub Actions artifacts according to AGENTS.md.
+
+## Optional standalone supplementary retrieval (W05 sidecar)
+
+The [portable DOI retrieval module](supplementary_retrieval/README.md) is independent of the screening workflows. See its [implementation manifest](supplementary_retrieval/MANIFEST.json), CLI and manually dispatched supplementary retrieval workflow. Production execution requires approval; downloaded files and record-level audit are retained in encrypted checkpoints, not committed to Git.
