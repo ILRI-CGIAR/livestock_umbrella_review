@@ -36,7 +36,7 @@ jobs:
           if len(found)!=len(wanted): raise SystemExit("DOI sample is not fully verifiable from public dashboard")
           
           PY
-      - name: Test suppdata and verify availability
+      - name: Test filename-based EPMC fallback
         run: |
           cat > pilot.R <<'RS'
           library(suppdata)
@@ -58,58 +58,26 @@ jobs:
              !grepl("<!doctype html|<html|access denied|^\\s*<\\?xml.*<error",txt,ignore.case=TRUE)
            },logical(1)))
           }
+          sample <- sample[sample$doi %in% c("10.7189/jogh.14.04060","10.1017/s0022029924000487","10.3390/vaccines9111318","10.1093/cid/ciu785","10.1016/j.onehlt.2023.100667","10.1155/2024/5524022","10.7717/peerj.18604","10.1089/fpd.2022.0052","10.1111/jgh.70210","10.1186/s13750-024-00343-4","10.1002/vms3.70991","10.1007/s00394-020-02346-6"),]
           one <- function(i) {
-           d <- sample$doi[i]; h <- sample$hash[i]
-           folder <- tempfile();dir.create(folder)
+           d <- sample$doi[i]
+           folder <- tempfile(); dir.create(folder)
            on.exit(unlink(folder,recursive=TRUE))
-           ep <- safe(content(GET("https://www.ebi.ac.uk/europepmc/webservices/rest/search",query=list(query=paste0('DOI:"',d,'"'),format="json",resultType="core"),timeout(15)),as="parsed"))
-           ep_flag <- "unknown"; pmc <- ""; ep_files <- character()
-           if(is.list(ep) && length(ep$resultList$result)) {
-           e <- ep$resultList$result[[1]]
-           ep_flag <- if(is.null(e$hasSuppl)) "unknown" else e$hasSuppl
-           if(!is.null(e$pmcid)) pmc <- e$pmcid
+           listed <- safe(suppdata(d,si="__list_only__",from="epmc",dir=folder,cache=TRUE,list=TRUE,timeout=10))
+           zs <- list.files(folder,full.names=TRUE,pattern="\\.zip$")
+           names <- character()
+           if(length(zs)) { z <- safe(unzip(zs[1],list=TRUE)); if(is.data.frame(z)) names <- z$Name }
+           # Ignore ordinary article figures; try files explicitly named as supplements or non-image documents.
+           choices <- names[grepl("supp|[-_.]s[0-9]+[_.]|mmc[0-9]+|moesm[0-9]+|additional",names,ignore.case=TRUE) & grepl("\\.(docx?|pdf|xlsx?|csv|zip|txt|pptx?|ods)$",names,ignore.case=TRUE)]
+           ok <- FALSE; error <- if(inherits(listed,"pilot_failure")) as.character(listed) else ""; chosen <- ""
+           for(f in head(choices,3)) {
+             res <- safe(suppdata(d,si=f,from="epmc",dir=folder,cache=TRUE,timeout=10))
+             if(fileok(res)){ok <- TRUE;chosen <- f;break}
+             if(inherits(res,"pilot_failure")) error <- as.character(res)
            }
-           if(nzchar(pmc)) {
-             xx <- safe(read_xml(content(GET(paste0("https://www.ebi.ac.uk/europepmc/webservices/rest/",pmc,"/fullTextXML"),timeout(15)),as="raw")))
-             if(!inherits(xx,"pilot_failure")) ep_files <- unique(xml_attr(xml_find_all(xx,"//supplementary-material//*[@xlink:href] | //supplementary-material[@xlink:href]",ns=c(xlink="http://www.w3.org/1999/xlink")),"xlink:href",ns=c(xlink="http://www.w3.org/1999/xlink")))
-           }
-           ep_files <- ep_files[!is.na(ep_files)&nzchar(ep_files)]
-           page <- safe(GET(paste0("https://doi.org/",d),timeout(15),user_agent("suppdata diagnostic study")))
-           status <- if(inherits(page,"pilot_failure")) "error" else as.character(status_code(page))
-           evidence <- character()
-           if(!inherits(page,"pilot_failure") && status=="200") {
-             dom <- safe(read_html(content(page,as="raw")))
-             if(!inherits(dom,"pilot_failure")) {
-               a <- xml_find_all(dom,"//a[@href]")
-               href <- xml_attr(a,"href"); label <- xml_text(a,trim=TRUE)
-               eligible <- grepl("supplementary (material|data|file|information|appendix|table)|supporting information|additional file|multimedia appendix",label,ignore.case=TRUE) & grepl("\\.(pdf|docx?|xlsx?|csv|zip|txt|pptx?)([?#]|$)|/suppl|/suppinfo|/supporting|/mmc[0-9]|/attachment/|/asset/",href,ignore.case=TRUE)
-               evidence <- unique(paste(label[eligible],href[eligible],sep=" :: "))
-             }
-           }
-           auto <- safe(suppdata(d,si=1,from="auto",dir=folder,cache=FALSE,timeout=15))
-           aok <- fileok(auto)
-           fallback <- FALSE; eperror <- ""
-           if(!aok && (ep_flag=="Y" || length(ep_files))) {
-             ep_list <- safe({ v <- NULL; printed <- capture.output(v <- suppdata(d,si="not-a-real-file",from="epmc",dir=folder,cache=FALSE,list=TRUE,timeout=15)); list(v=v,printed=printed) })
-             if(length(ep_files)) {
-                for(n in head(ep_files,3)) {
-                  res <- safe(suppdata(d,si=n,from="epmc",dir=folder,cache=FALSE,timeout=15))
-                  if(fileok(res)){ fallback <- TRUE; break }
-                  if(inherits(res,"pilot_failure")) eperror <- as.character(res)
-                }
-             }
-             if(!fallback) {
-                res <- safe(suppdata(d,si=1,from="epmc",dir=folder,cache=FALSE,timeout=15))
-                fallback <- fileok(res)
-                if(inherits(res,"pilot_failure")) eperror <- as.character(res)
-             }
-           }
-           record <- list(hash=h,doi=d,epmc_hasSuppl=ep_flag,pmcid=pmc,epmc_files=ep_files,publisher_status=status,publisher_evidence=head(evidence,3),auto=aok,epmc_fallback=fallback,auto_error=if(inherits(auto,"pilot_failure")) as.character(auto) else "",epmc_error=eperror)
-           cat("PILOT ",toJSON(record,auto_unbox=TRUE),"\n",sep="");flush.console()
-           invisible(record)
+           cat("FALLBACK ",toJSON(list(doi=d,archive_entries=names,choices=choices,success=ok,downloaded=chosen,error=error),auto_unbox=TRUE),"\n",sep=""); flush.console()
           }
-          cat("suppdata version:",as.character(packageVersion("suppdata")),"\n")
-          invisible(parallel::mclapply(seq_len(nrow(sample)),function(i) tryCatch(one(i),error=function(e) cat("PILOT_ERROR ",sample$doi[i]," ",conditionMessage(e),"\n")),mc.cores=4,mc.preschedule=FALSE))
+          invisible(parallel::mclapply(seq_len(nrow(sample)),function(i) tryCatch(one(i),error=function(e) cat("FALLBACK_ERROR ",sample$doi[i]," ",conditionMessage(e),"\n")),mc.cores=4,mc.preschedule=FALSE))
           
           RS
           Rscript pilot.R
