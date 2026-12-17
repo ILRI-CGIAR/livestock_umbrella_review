@@ -1,0 +1,90 @@
+name: Temporary supplementary retrieval validation
+on:
+  push:
+    branches: [feature/supplementary-retrieval]
+    paths: ['.github/workflows/supplementary_validation_tmp.yml', 'supplementary_retrieval/**']
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    env:
+      SUPPLEMENTARY_ARCHIVE_KEY: ${{ secrets.SUPPLEMENTARY_ARCHIVE_KEY || secrets.ZENODO_ACCESS_TOKEN }}
+      SCOPUS_API_TOKEN: ${{ secrets.SCOPUS_API_TOKEN }}
+      SCOPUS_INSTTOKEN: ${{ secrets.SCOPUS_INSTTOKEN }}
+      SUPP_CONTACT_EMAIL: ${{ secrets.SUPP_CONTACT_EMAIL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - name: Install dependencies and package
+        run: |
+          Rscript -e 'install.packages(c("httr2","jsonlite","xml2","digest")); stopifnot(all(vapply(c("httr2","jsonlite","xml2","digest"),requireNamespace,logical(1),quietly=TRUE)))'
+          R CMD INSTALL supplementary_retrieval
+      - name: Offline behavioral tests
+        run: |
+          mkdir -p outputs/supplementary run-artifacts
+          cat > "$RUNNER_TEMP/test.R" <<'RS'
+          for(f in c("core.R","providers.R","retrieve.R")) source(file.path("supplementary_retrieval","R",f))
+          stopifnot(identical(normalise_doi(" HTTPS://doi.org/10.1234/ABC "), "10.1234/abc"),is.na(normalise_doi("bad DOI")),!public_url("http://127.0.0.1/file"),!public_url("https://user:pw@example.org/file"))
+          dir<-tempfile();dir.create(dir)
+          p<-file.path(dir,"a.pdf");writeLines("%PDF-1.4 fake fixture",p)
+          q<-file.path(dir,"error.html");writeLines("<html>Access denied</html>",q)
+          stopifnot(file_kind(p)=="pdf",file_kind(q)=="error_page")
+          cfg<-supp_config(providers=character())
+          discovery_calls<-0L
+          discover_supp<-function(doi,cfg,stage_dir){discovery_calls<<-discovery_calls+1L;list(candidates=list(candidate("https://example.org/a.pdf","fixture","a.pdf")),diagnostics=list(),publisher="",pmcid="",linked_dois=character())}
+          fetch_candidate<-function(cand,folder,cfg)list(save_payload(p,"a.pdf","application/pdf",cand,folder,cfg))
+          res<-supp_retrieve("10.1234/test",dir,cfg);stopifnot(res$status=="retrieved_all_identified",res$files_retrieved==1L)
+          res2<-supp_retrieve("10.1234/TEST",dir,cfg);stopifnot(discovery_calls==1L,res2$attempt==1L)
+          folder<-file.path(dir,"records",sha("10.1234/test"));unlink(file.path(folder,res$downloads[[1]]$file))
+          res3<-supp_retrieve("10.1234/test",dir,cfg);stopifnot(discovery_calls==2L,res3$attempt==2L)
+          s<-supp_batch(c("10.1234/test","10.1234/TEST","invalid"),dir,cfg);stopifnot(s$valid_unique==1L,s$duplicate_count==1L,s$invalid_count==1L,s$completed==1L,s$papers_with_downloads==1L)
+          discover_supp<-function(doi,cfg,stage_dir)list(candidates=list(),diagnostics=list(list(status="unresolved")),publisher="",pmcid="",linked_dois=character())
+          stopifnot(supp_retrieve("10.1234/unresolved",dir,cfg)$status=="unable_to_assess")
+          cat("PASS: DOI normalisation, invalid input, unsafe URL, file validation, deduplication, checksum resume, technical status, progress\n")
+          RS
+          set -o pipefail
+          Rscript "$RUNNER_TEMP/test.R" | tee run-artifacts/validation.log
+      - name: Reconstruct public random pilot DOIs
+        run: |
+          python3 - <<'PYTHON'
+          import re, hashlib, html
+          hashes = ["d7687d29d16202f491fefd2aa0e2be84134e7b3f206c9337d1a1cdf8aeda7d7c", "6124ae860a92cf3f5216502658531211e587445231933a7507e57a4c8b466f83", "cff419f1a12e306043c15ce378d3a4e5ffdef6290d32f7feedffe5b00a0f3ca1", "653e83fd72cf14e06355c2980b27f6c86eef799e5733147a999601b6ad4c2b7b", "f70d148e781c30ee45ef22e141f816638ce9730989a8bcf93ef5fa7b4b9048d0", "be1b2859ee3a61761be5780a99689d37758382e4639df7e26aaa890253f515a4", "9badab1fe4988efdfac11c3d99a8ce86004924f50983484563f4ca320851430c", "c18da24ba68400a63920a306028cbbab23046bf1152893c3cfdbd60a8c6d7902", "0f27642e1d64c301437a79f3766b6cdde9c4dd8b24e9e6c1fdb046d8f4c79751", "7104eaac9dee28b1f77180ddec972d222f4a8d2edf34e98b2f0ed164e17d988a", "70fe7fc86268611a101ebd3b9bc3c353eb53af4f08c5a4aabeb2902167cf2e6b", "b91040805b81433709912950ec08af8f4bcfd950331cdb855995a9d1746b6f4f", "0ac2f52d1080bcd581372af091a5dd050b75a3395eab90320086fafb96c205e2", "2bb58148474790ec5f6d3818860fceb3eda712c892a1003f4b319023ff2ec300", "bea3fbccdeaf4ef7fa14b23f1bf63b3bc229d5357c85381a2ea9816814e776cc", "e932935f868bada2b8ce6021266a808a412f444977e722dc80d46022d2cf3934", "599361f70db4592e158b97e2a4f2755c2c15f364d8d90f60efb24b5af5eac0b5", "d5ba6e09e35f5758ab00a0e909f6ef0f63b25b080ef7bf6075b46fc36851ae51", "6ef002173e8309391da1bdb2e15c144ceee4dc930aa21f25c508fdd70eff5549", "0f9a2d2b73bad1362c83008f26c131053c6aab5dd2f9b5aba64c21d2ad2838b1", "af5c53d5ea129d00ca059f9e0a51ebc31a0cd7990875229cf17573587106e5dd", "b2ec27f82122b66cb6935ab984c6014f9bb5aa07bc3dc3b8da0752cfcebf7c5d", "5d79b8f8a98f44b8999f1d5b2da0b81e69983e0feea81b5c79f19ba214dba7c8", "1e763a4585e757dbd95f212ea8dcd5e4e049fc312924f46daf47a0caaa8a4f14", "13900534efe1db05db53b3f7ef6953076a5879ea938287eed504c8b6a44d1efe", "4485092a3facc1727e0dd813902e29489c45617a8c5e2bdfd692b7320a28c95c", "54249314b4b148bc22dc7eb5a17fd0ae92c9f21ebc47994bfe318e15b49a5977", "419b6fae7d99ff5b88e22b5891147aeb9fa0ecae71a9172fd0addcfd037f56a3", "4d8953f4aa2d2e6302dc7e19e7f27c5f46a4bdc8aa54b5c8e33838e7e00d498b", "6efc61744b888aa6223b86d1638c29c37d9288dffeaaf10cabb39197fb800287"]
+          s = html.unescape(open("docs/index.html").read()).lower()
+          found = {}
+          for m in re.finditer(r'10\.\d{4,9}/[^\s"\'<>\\]+',s):
+              v=m.group()
+              for i in range(len(v),min(len(v),10),-1):
+                  d=v[:i]
+                  h=hashlib.sha256(d.encode()).hexdigest()
+                  if h in hashes: found[h]=d;break
+          assert len(found)==len(hashes)
+          with open("outputs/pilot-dois.txt","w") as f:
+              for h in hashes:f.write(found[h]+"\n")
+          print("Matched",len(found),"public sample DOIs")
+          PYTHON
+      - name: Live pilot
+        run: |
+          set -o pipefail
+          Rscript supplementary_retrieval/run.R --input outputs/pilot-dois.txt --output outputs/supplementary --workers 6 --timeout 15 --retries 1 | tee run-artifacts/progress.log
+          Rscript -e 'x<-jsonlite::fromJSON("outputs/supplementary/progress.json"); stopifnot(x$completed==30,x$pending==0,x$papers_with_downloads>0); print(x)'
+      - name: Retain aggregate and encrypted private checkpoint
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p run-artifacts outputs/supplementary
+          if [[ -f outputs/supplementary/progress.json ]]; then cp outputs/supplementary/progress.json run-artifacts/; fi
+          if [[ -n "$SUPPLEMENTARY_ARCHIVE_KEY" ]]; then
+            tar -czf - -C outputs/supplementary . | openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:SUPPLEMENTARY_ARCHIVE_KEY -out run-artifacts/checkpoint.tar.gz.enc
+            (cd run-artifacts; sha256sum checkpoint.tar.gz.enc > SHA256SUMS)
+          fi
+          printf 'Run %s attempt %s\nCommit %s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA" > run-artifacts/run.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: supplementary-validation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: run-artifacts/
+          retention-days: 90
+          if-no-files-found: error

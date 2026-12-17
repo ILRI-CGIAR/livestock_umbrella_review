@@ -1,0 +1,11 @@
+{
+  "schema": "suppretrieval-project-manifest-v1",
+  "version": "0.1.0",
+  "component": "standalone DOI supplementary retrieval (W05 optional sidecar)",
+  "status": "implemented_pending_validation",
+  "entrypoints": {"R": "supp_retrieve(), supp_batch()", "CLI": "run.R", "workflow": ".github/workflows/supplementary_retrieval.yml"},
+  "providers": ["Crossref explicit links", "Europe PMC REST and JATS/archives", "Figshare resource DOI", "DataCite supplement relations", "linked Zenodo/Dryad records", "Elsevier attachment metadata", "publisher HTML", "local PDF explicit URLs"],
+  "progress": {"runtime": "progress.json", "checkpoint": "records/<sha256-DOI>/attempt-*.json", "run_details": "runs/<run-id>/results.json"},
+  "baseline": {"repository": "thesalmonandthetomato/LivingEvidenceMap", "tree_sha": "28a58ab3ee0cbbbf677f983225237224ba8117f1", "paths": ["scripts/updater/workflow_02_resume_checkpoints.R", "scripts/updater/workflow_02_archive_lean_checkpoint_to_zenodo.R"], "adaptation": "Reuse checksum, config fingerprint, incremental checkpoint and restricted artifact conventions. No existing supplementary retrieval implementation found."},
+  "production_approved": false
+}

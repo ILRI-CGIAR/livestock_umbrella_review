@@ -1,0 +1,4 @@
+export(supp_retrieve)
+export(supp_batch)
+export(supp_config)
+export(normalise_doi)
