@@ -1,0 +1,115 @@
+name: Supplementary material diagnostic (temporary)
+on:
+  push:
+    branches: [diagnostic-suppdata-pilot-20261217]
+    paths: ['.github/workflows/suppdata_pilot.yml']
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - name: Install required CRAN packages
+        run: Rscript -e 'install.packages(c("suppdata","httr","xml2","jsonlite"))'
+      - name: Reconstruct sampled DOIs from public dashboard
+        run: |
+          python3 - <<'PY'
+          import re,hashlib,html,json
+          wanted=["d7687d29d16202f491fefd2aa0e2be84134e7b3f206c9337d1a1cdf8aeda7d7c","6124ae860a92cf3f5216502658531211e587445231933a7507e57a4c8b466f83","cff419f1a12e306043c15ce378d3a4e5ffdef6290d32f7feedffe5b00a0f3ca1","653e83fd72cf14e06355c2980b27f6c86eef799e5733147a999601b6ad4c2b7b","f70d148e781c30ee45ef22e141f816638ce9730989a8bcf93ef5fa7b4b9048d0","be1b2859ee3a61761be5780a99689d37758382e4639df7e26aaa890253f515a4","9badab1fe4988efdfac11c3d99a8ce86004924f50983484563f4ca320851430c","c18da24ba68400a63920a306028cbbab23046bf1152893c3cfdbd60a8c6d7902","0f27642e1d64c301437a79f3766b6cdde9c4dd8b24e9e6c1fdb046d8f4c79751","7104eaac9dee28b1f77180ddec972d222f4a8d2edf34e98b2f0ed164e17d988a","70fe7fc86268611a101ebd3b9bc3c353eb53af4f08c5a4aabeb2902167cf2e6b","b91040805b81433709912950ec08af8f4bcfd950331cdb855995a9d1746b6f4f","0ac2f52d1080bcd581372af091a5dd050b75a3395eab90320086fafb96c205e2","2bb58148474790ec5f6d3818860fceb3eda712c892a1003f4b319023ff2ec300","bea3fbccdeaf4ef7fa14b23f1bf63b3bc229d5357c85381a2ea9816814e776cc","e932935f868bada2b8ce6021266a808a412f444977e722dc80d46022d2cf3934","599361f70db4592e158b97e2a4f2755c2c15f364d8d90f60efb24b5af5eac0b5","d5ba6e09e35f5758ab00a0e909f6ef0f63b25b080ef7bf6075b46fc36851ae51","6ef002173e8309391da1bdb2e15c144ceee4dc930aa21f25c508fdd70eff5549","0f9a2d2b73bad1362c83008f26c131053c6aab5dd2f9b5aba64c21d2ad2838b1","af5c53d5ea129d00ca059f9e0a51ebc31a0cd7990875229cf17573587106e5dd","b2ec27f82122b66cb6935ab984c6014f9bb5aa07bc3dc3b8da0752cfcebf7c5d","5d79b8f8a98f44b8999f1d5b2da0b81e69983e0feea81b5c79f19ba214dba7c8","1e763a4585e757dbd95f212ea8dcd5e4e049fc312924f46daf47a0caaa8a4f14","13900534efe1db05db53b3f7ef6953076a5879ea938287eed504c8b6a44d1efe","4485092a3facc1727e0dd813902e29489c45617a8c5e2bdfd692b7320a28c95c","54249314b4b148bc22dc7eb5a17fd0ae92c9f21ebc47994bfe318e15b49a5977","419b6fae7d99ff5b88e22b5891147aeb9fa0ecae71a9172fd0addcfd037f56a3","4d8953f4aa2d2e6302dc7e19e7f27c5f46a4bdc8aa54b5c8e33838e7e00d498b","6efc61744b888aa6223b86d1638c29c37d9288dffeaaf10cabb39197fb800287"]
+          s=html.unescape(open("docs/index.html").read()).lower()
+          found={}
+          for m in re.finditer(r'10\.\d{4,9}/[^\s"\'<>\\]+',s):
+              v=m.group()
+              for i in range(len(v),min(len(v),10),-1):
+                  d=v[:i]
+                  h=hashlib.sha256(d.encode()).hexdigest()
+                  if h in wanted: found[h]=d; break
+          with open("sample.tsv","w") as out:
+              for h in wanted:
+                  if h in found: out.write(h+"\t"+found[h]+"\n")
+          print("Matched",len(found),"of",len(wanted))
+          if len(found)!=len(wanted): raise SystemExit("DOI sample is not fully verifiable from public dashboard")
+          
+          PY
+      - name: Test suppdata and verify availability
+        run: |
+          cat > pilot.R <<'RS'
+          library(suppdata)
+          library(httr)
+          library(jsonlite)
+          library(xml2)
+          options(timeout=25)
+          sample <- read.delim("sample.tsv",header=FALSE,col.names=c("hash","doi"))
+          safe <- function(expr) tryCatch(suppressWarnings(expr),error=function(e) structure(conditionMessage(e),class="error"))
+          fileok <- function(v) {
+           if(inherits(v,"error")||!is.character(v)) return(FALSE)
+           fs <- v[file.exists(v)]
+           if(!length(fs)) return(FALSE)
+           any(vapply(fs,function(f) {
+             if(is.na(file.size(f))||file.size(f)<=0||dir.exists(f)) return(FALSE)
+             con <- file(f,"rb"); on.exit(close(con))
+             raw <- readBin(con,"raw",n=512)
+             txt <- paste(rawToChar(raw,multiple=TRUE),collapse="")
+             !grepl("<!doctype html|<html|access denied|^\\s*<\\?xml.*<error",txt,ignore.case=TRUE)
+           },logical(1)))
+          }
+          one <- function(i) {
+           d <- sample$doi[i]; h <- sample$hash[i]
+           folder <- tempfile();dir.create(folder)
+           on.exit(unlink(folder,recursive=TRUE))
+           ep <- safe(content(GET("https://www.ebi.ac.uk/europepmc/webservices/rest/search",query=list(query=paste0('DOI:"',d,'"'),format="json",resultType="core"),timeout(15)),as="parsed"))
+           ep_flag <- "unknown"; pmc <- ""; ep_files <- character()
+           if(!inherits(ep,"error") && length(ep$resultList$result)) {
+           e <- ep$resultList$result[[1]]
+           ep_flag <- if(is.null(e$hasSuppl)) "unknown" else e$hasSuppl
+           if(!is.null(e$pmcid)) pmc <- e$pmcid
+           }
+           if(nzchar(pmc)) {
+             xx <- safe(read_xml(content(GET(paste0("https://www.ebi.ac.uk/europepmc/webservices/rest/",pmc,"/fullTextXML"),timeout(15)),as="raw")))
+             if(!inherits(xx,"error")) ep_files <- unique(xml_attr(xml_find_all(xx,"//supplementary-material//media | //supplementary-material//ext-link | //supplementary-material[@xlink:href]",ns=xml_ns(xx)),"href",ns=c(xlink="http://www.w3.org/1999/xlink")))
+           }
+           ep_files <- ep_files[!is.na(ep_files)&nzchar(ep_files)]
+           page <- safe(GET(paste0("https://doi.org/",d),timeout(15),user_agent("suppdata diagnostic study")))
+           status <- if(inherits(page,"error")) "error" else as.character(status_code(page))
+           evidence <- character()
+           if(!inherits(page,"error") && status=="200") {
+             dom <- safe(read_html(content(page,as="raw")))
+             if(!inherits(dom,"error")) {
+               a <- xml_find_all(dom,"//a[@href]")
+               href <- xml_attr(a,"href"); label <- xml_text(a,trim=TRUE)
+               eligible <- grepl("supplementary (material|data|file|information|appendix|table)|supporting information|additional file|multimedia appendix",label,ignore.case=TRUE) & grepl("\\.(pdf|docx?|xlsx?|csv|zip|txt|pptx?)([?#]|$)|/suppl|/suppinfo|/supporting|/mmc[0-9]|/attachment/|/asset/",href,ignore.case=TRUE)
+               evidence <- unique(paste(label[eligible],href[eligible],sep=" :: "))
+             }
+           }
+           auto <- safe(suppdata(d,si=1,from="auto",dir=folder,cache=FALSE,timeout=15))
+           aok <- fileok(auto)
+           fallback <- FALSE; eperror <- ""
+           if(!aok && (ep_flag=="Y" || length(ep_files))) {
+             ep_list <- safe({ v <- NULL; printed <- capture.output(v <- suppdata(d,si=1,from="epmc",dir=folder,cache=FALSE,list=TRUE,timeout=15)); list(v=v,printed=printed) })
+             if(length(ep_files)) {
+                for(n in head(ep_files,3)) {
+                  res <- safe(suppdata(d,si=n,from="epmc",dir=folder,cache=FALSE,timeout=15))
+                  if(fileok(res)){ fallback <- TRUE; break }
+                  if(inherits(res,"error")) eperror <- as.character(res)
+                }
+             }
+             if(!fallback) {
+                res <- safe(suppdata(d,si=1,from="epmc",dir=folder,cache=FALSE,timeout=15))
+                fallback <- fileok(res)
+                if(inherits(res,"error")) eperror <- as.character(res)
+             }
+           }
+           record <- list(hash=h,doi=d,epmc_hasSuppl=ep_flag,pmcid=pmc,epmc_files=ep_files,publisher_status=status,publisher_evidence=head(evidence,3),auto=aok,epmc_fallback=fallback,auto_error=if(inherits(auto,"error")) as.character(auto) else "",epmc_error=eperror)
+           cat("PILOT ",toJSON(record,auto_unbox=TRUE),"\n",sep="");flush.console()
+           invisible(record)
+          }
+          cat("suppdata version:",as.character(packageVersion("suppdata")),"\n")
+          invisible(parallel::mclapply(seq_len(nrow(sample)),function(i) tryCatch(one(i),error=function(e) cat("PILOT_ERROR ",sample$doi[i]," ",conditionMessage(e),"\n")),mc.cores=4,mc.preschedule=FALSE))
+          
+          RS
+          Rscript pilot.R
