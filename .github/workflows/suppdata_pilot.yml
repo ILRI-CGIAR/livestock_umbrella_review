@@ -15,7 +15,7 @@ jobs:
         with:
           use-public-rspm: true
       - name: Install required CRAN packages
-        run: Rscript -e 'install.packages(c("suppdata","httr","xml2","jsonlite"))'
+        run: Rscript -e 'install.packages(c("httr","xml2","jsonlite")); install.packages("suppdata", repos=c("https://ropensci.r-universe.dev",getOption("repos"))); stopifnot(requireNamespace("suppdata",quietly=TRUE))'
       - name: Reconstruct sampled DOIs from public dashboard
         run: |
           python3 - <<'PY'
@@ -71,7 +71,7 @@ jobs:
            }
            if(nzchar(pmc)) {
              xx <- safe(read_xml(content(GET(paste0("https://www.ebi.ac.uk/europepmc/webservices/rest/",pmc,"/fullTextXML"),timeout(15)),as="raw")))
-             if(!inherits(xx,"error")) ep_files <- unique(xml_attr(xml_find_all(xx,"//supplementary-material//media | //supplementary-material//ext-link | //supplementary-material[@xlink:href]",ns=xml_ns(xx)),"href",ns=c(xlink="http://www.w3.org/1999/xlink")))
+             if(!inherits(xx,"error")) ep_files <- unique(xml_attr(xml_find_all(xx,"//supplementary-material//*[@xlink:href] | //supplementary-material[@xlink:href]",ns=c(xlink="http://www.w3.org/1999/xlink")),"xlink:href",ns=c(xlink="http://www.w3.org/1999/xlink")))
            }
            ep_files <- ep_files[!is.na(ep_files)&nzchar(ep_files)]
            page <- safe(GET(paste0("https://doi.org/",d),timeout(15),user_agent("suppdata diagnostic study")))
