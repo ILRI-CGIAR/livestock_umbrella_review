@@ -45,9 +45,9 @@ jobs:
           library(xml2)
           options(timeout=25)
           sample <- read.delim("sample.tsv",header=FALSE,col.names=c("hash","doi"))
-          safe <- function(expr) tryCatch(suppressWarnings(expr),error=function(e) structure(conditionMessage(e),class="error"))
+          safe <- function(expr) tryCatch(suppressWarnings(expr),error=function(e) structure(conditionMessage(e),class="pilot_failure"))
           fileok <- function(v) {
-           if(inherits(v,"error")||!is.character(v)) return(FALSE)
+           if(inherits(v,"pilot_failure")||!is.character(v)) return(FALSE)
            fs <- v[file.exists(v)]
            if(!length(fs)) return(FALSE)
            any(vapply(fs,function(f) {
@@ -64,22 +64,22 @@ jobs:
            on.exit(unlink(folder,recursive=TRUE))
            ep <- safe(content(GET("https://www.ebi.ac.uk/europepmc/webservices/rest/search",query=list(query=paste0('DOI:"',d,'"'),format="json",resultType="core"),timeout(15)),as="parsed"))
            ep_flag <- "unknown"; pmc <- ""; ep_files <- character()
-           if(!inherits(ep,"error") && length(ep$resultList$result)) {
+           if(is.list(ep) && length(ep$resultList$result)) {
            e <- ep$resultList$result[[1]]
            ep_flag <- if(is.null(e$hasSuppl)) "unknown" else e$hasSuppl
            if(!is.null(e$pmcid)) pmc <- e$pmcid
            }
            if(nzchar(pmc)) {
              xx <- safe(read_xml(content(GET(paste0("https://www.ebi.ac.uk/europepmc/webservices/rest/",pmc,"/fullTextXML"),timeout(15)),as="raw")))
-             if(!inherits(xx,"error")) ep_files <- unique(xml_attr(xml_find_all(xx,"//supplementary-material//*[@xlink:href] | //supplementary-material[@xlink:href]",ns=c(xlink="http://www.w3.org/1999/xlink")),"xlink:href",ns=c(xlink="http://www.w3.org/1999/xlink")))
+             if(!inherits(xx,"pilot_failure")) ep_files <- unique(xml_attr(xml_find_all(xx,"//supplementary-material//*[@xlink:href] | //supplementary-material[@xlink:href]",ns=c(xlink="http://www.w3.org/1999/xlink")),"xlink:href",ns=c(xlink="http://www.w3.org/1999/xlink")))
            }
            ep_files <- ep_files[!is.na(ep_files)&nzchar(ep_files)]
            page <- safe(GET(paste0("https://doi.org/",d),timeout(15),user_agent("suppdata diagnostic study")))
-           status <- if(inherits(page,"error")) "error" else as.character(status_code(page))
+           status <- if(inherits(page,"pilot_failure")) "error" else as.character(status_code(page))
            evidence <- character()
-           if(!inherits(page,"error") && status=="200") {
+           if(!inherits(page,"pilot_failure") && status=="200") {
              dom <- safe(read_html(content(page,as="raw")))
-             if(!inherits(dom,"error")) {
+             if(!inherits(dom,"pilot_failure")) {
                a <- xml_find_all(dom,"//a[@href]")
                href <- xml_attr(a,"href"); label <- xml_text(a,trim=TRUE)
                eligible <- grepl("supplementary (material|data|file|information|appendix|table)|supporting information|additional file|multimedia appendix",label,ignore.case=TRUE) & grepl("\\.(pdf|docx?|xlsx?|csv|zip|txt|pptx?)([?#]|$)|/suppl|/suppinfo|/supporting|/mmc[0-9]|/attachment/|/asset/",href,ignore.case=TRUE)
@@ -90,21 +90,21 @@ jobs:
            aok <- fileok(auto)
            fallback <- FALSE; eperror <- ""
            if(!aok && (ep_flag=="Y" || length(ep_files))) {
-             ep_list <- safe({ v <- NULL; printed <- capture.output(v <- suppdata(d,si=1,from="epmc",dir=folder,cache=FALSE,list=TRUE,timeout=15)); list(v=v,printed=printed) })
+             ep_list <- safe({ v <- NULL; printed <- capture.output(v <- suppdata(d,si="not-a-real-file",from="epmc",dir=folder,cache=FALSE,list=TRUE,timeout=15)); list(v=v,printed=printed) })
              if(length(ep_files)) {
                 for(n in head(ep_files,3)) {
                   res <- safe(suppdata(d,si=n,from="epmc",dir=folder,cache=FALSE,timeout=15))
                   if(fileok(res)){ fallback <- TRUE; break }
-                  if(inherits(res,"error")) eperror <- as.character(res)
+                  if(inherits(res,"pilot_failure")) eperror <- as.character(res)
                 }
              }
              if(!fallback) {
                 res <- safe(suppdata(d,si=1,from="epmc",dir=folder,cache=FALSE,timeout=15))
                 fallback <- fileok(res)
-                if(inherits(res,"error")) eperror <- as.character(res)
+                if(inherits(res,"pilot_failure")) eperror <- as.character(res)
              }
            }
-           record <- list(hash=h,doi=d,epmc_hasSuppl=ep_flag,pmcid=pmc,epmc_files=ep_files,publisher_status=status,publisher_evidence=head(evidence,3),auto=aok,epmc_fallback=fallback,auto_error=if(inherits(auto,"error")) as.character(auto) else "",epmc_error=eperror)
+           record <- list(hash=h,doi=d,epmc_hasSuppl=ep_flag,pmcid=pmc,epmc_files=ep_files,publisher_status=status,publisher_evidence=head(evidence,3),auto=aok,epmc_fallback=fallback,auto_error=if(inherits(auto,"pilot_failure")) as.character(auto) else "",epmc_error=eperror)
            cat("PILOT ",toJSON(record,auto_unbox=TRUE),"\n",sep="");flush.console()
            invisible(record)
           }
