@@ -35,3 +35,7 @@ The separate manually dispatched workflow accepts **public DOIs only** in its DO
 
 ## Implementation provenance
 Adapted checksum/config fingerprint/restricted artifact principles from LivingEvidenceMap main tree 28a58ab3ee0cbbbf677f983225237224ba8117f1, scripts/updater/workflow_02_resume_checkpoints.R and workflow_02_archive_lean_checkpoint_to_zenodo.R. No supplement-specific predecessor was present; adapters implement documented APIs. API docs: https://europepmc.org/RestfulWebService ; https://docs.figshare.com/v2/ ; https://api.crossref.org/swagger-ui/index.html ; https://support.datacite.org/docs/rest-api ; https://dev.elsevier.com/tecdoc_retrieval_request.html ; https://developers.zenodo.org/ ; https://github.com/datadryad/dryad-app/tree/main/documentation/apis .
+
+## Validation
+
+2026-12-17: package installation and offline behavior tests passed; 30-DOI live pilot recovered 41 distinct per-DOI files for 10 papers. Three identified but not retrieved, two none found, 15 unable to assess; all ten downloads had at least one unresolved route. Full-text adapter not enabled for pilot. [Run and retained audit artifact](https://github.com/ILRI-CGIAR/livestock_umbrella_review/actions/runs/50074143603). Completion does not prove every supplement was retrieved. Temporary test workflow removed; production run is not yet approved. Package distribution license to be selected by repository owner before external distribution.

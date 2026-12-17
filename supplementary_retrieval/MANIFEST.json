@@ -2,10 +2,53 @@
   "schema": "suppretrieval-project-manifest-v1",
   "version": "0.1.0",
   "component": "standalone DOI supplementary retrieval (W05 optional sidecar)",
-  "status": "implemented_pending_validation",
-  "entrypoints": {"R": "supp_retrieve(), supp_batch()", "CLI": "run.R", "workflow": ".github/workflows/supplementary_retrieval.yml"},
-  "providers": ["Crossref explicit links", "Europe PMC REST and JATS/archives", "Figshare resource DOI", "DataCite supplement relations", "linked Zenodo/Dryad records", "Elsevier attachment metadata", "publisher HTML", "local PDF explicit URLs"],
-  "progress": {"runtime": "progress.json", "checkpoint": "records/<sha256-DOI>/attempt-*.json", "run_details": "runs/<run-id>/results.json"},
-  "baseline": {"repository": "thesalmonandthetomato/LivingEvidenceMap", "tree_sha": "28a58ab3ee0cbbbf677f983225237224ba8117f1", "paths": ["scripts/updater/workflow_02_resume_checkpoints.R", "scripts/updater/workflow_02_archive_lean_checkpoint_to_zenodo.R"], "adaptation": "Reuse checksum, config fingerprint, incremental checkpoint and restricted artifact conventions. No existing supplementary retrieval implementation found."},
-  "production_approved": false
+  "status": "validation_passed_ready_for_approved_production",
+  "entrypoints": {
+    "R": "supp_retrieve(), supp_batch()",
+    "CLI": "run.R",
+    "workflow": ".github/workflows/supplementary_retrieval.yml"
+  },
+  "providers": [
+    "Crossref explicit links",
+    "Europe PMC REST and JATS/archives",
+    "Figshare resource DOI",
+    "DataCite supplement relations",
+    "linked Zenodo/Dryad records",
+    "Elsevier attachment metadata",
+    "publisher HTML",
+    "local PDF explicit URLs"
+  ],
+  "progress": {
+    "runtime": "progress.json",
+    "checkpoint": "records/<sha256-DOI>/attempt-*.json",
+    "run_details": "runs/<run-id>/results.json"
+  },
+  "baseline": {
+    "repository": "thesalmonandthetomato/LivingEvidenceMap",
+    "tree_sha": "28a58ab3ee0cbbbf677f983225237224ba8117f1",
+    "paths": [
+      "scripts/updater/workflow_02_resume_checkpoints.R",
+      "scripts/updater/workflow_02_archive_lean_checkpoint_to_zenodo.R"
+    ],
+    "adaptation": "Reuse checksum, config fingerprint, incremental checkpoint and restricted artifact conventions. No existing supplementary retrieval implementation found."
+  },
+  "production_approved": false,
+  "validation": {
+    "date": "2026-12-17",
+    "run_id": 50074143603,
+    "artifact_id": 17127180792,
+    "artifact_name": "supplementary-validation-50074143603-1",
+    "code_sha256": "c4df4ef4f62dfa78f17ece36a9e6c3708f2fd0b9f85c33a5d620e3f22446ee58",
+    "tested_dois": 30,
+    "papers_with_downloads": 10,
+    "files_retrieved": 41,
+    "identified_not_retrieved": 3,
+    "none_found": 2,
+    "unable_to_assess": 15,
+    "retrieved_with_unresolved_routes": 10,
+    "elapsed_seconds": 178,
+    "offline_tests": "PASS",
+    "fulltext_route_enabled": false,
+    "limitations": "File signatures and candidate association checked programmatically; no manual per-file completeness audit; negative results not proof of absence. Live test used 6 workers, 15 s request timeout and one attempt."
+  }
 }

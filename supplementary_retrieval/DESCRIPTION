@@ -5,6 +5,6 @@ Version: 0.1.0
 Authors@R: person("Neal", "Haddaway", role=c("aut","cre"), email="43783900+nealhaddaway@users.noreply.github.com")
 Description: Discover, validate, download and checkpoint supplementary files from
     journal articles and explicitly associated research repositories.
-License: GPL-3
+License: file LICENSE
 Encoding: UTF-8
 Imports: httr2, jsonlite, xml2, digest
