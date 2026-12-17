@@ -1,0 +1,130 @@
+name: Temporary supplementary retrieval v2 benchmark
+on:
+  push:
+    branches: [feature/supplementary-retrieval]
+    paths: [.github/workflows/supplementary_v2_validation_tmp.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  benchmark:
+    strategy:
+      fail-fast: false
+      matrix:
+        sample: [development, holdout]
+    runs-on: ubuntu-latest
+    env:
+      SUPPLEMENTARY_ARCHIVE_KEY: ${{ secrets.SUPPLEMENTARY_ARCHIVE_KEY || secrets.ZENODO_ACCESS_TOKEN }}
+      SCOPUS_API_TOKEN: ${{ secrets.SCOPUS_API_TOKEN }}
+      SCOPUS_INSTTOKEN: ${{ secrets.SCOPUS_INSTTOKEN }}
+      SUPP_CONTACT_EMAIL: ${{ secrets.SUPP_CONTACT_EMAIL }}
+      GH_TOKEN: ${{ github.token }}
+      SAMPLE: ${{ matrix.sample }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - name: Install and verify package
+        run: |
+          Rscript -e 'install.packages(c("httr2","jsonlite","xml2","digest")); stopifnot(all(vapply(c("httr2","jsonlite","xml2","digest"),requireNamespace,logical(1),quietly=TRUE)))'
+          R CMD INSTALL supplementary_retrieval
+      - name: Offline regression checks
+        run: |
+          Rscript - <<'RS'
+          for(f in c("core.R","providers.R","retrieve.R"))source(file.path("supplementary_retrieval","R",f))
+          d<-tempfile();dir.create(d)
+          cfg<-supp_config(providers=character())
+          stopifnot(explicit_supp("S0022029924000487sup001.pdf"),explicit_supp("https://onlinelibrary.wiley.com/action/downloadSupplement?file=x.docx"),plos_supp("id=10.1371/journal.pone.123.s001&type=supplementary"),!plos_supp("10.1371/journal.pone.123.g001"))
+          writeLines("<html>Access denied</html>",file.path(d,"error"))
+          writeLines("<html><body>Supplement table</body></html>",file.path(d,"html"))
+          writeLines("metadata wrapper",file.path(d,"text"))
+          writeLines("%PDF-1.4 fixture",file.path(d,"pdf"))
+          c<-candidate("https://example.org/abc","publisher","MOESM8_ESM.html","explicit")
+          stopifnot(file_kind(file.path(d,"error"))=="error_page",save_payload(file.path(d,"html"),"MOESM8_ESM.html","text/html",c,d,cfg)$status=="downloaded",save_payload(file.path(d,"html"),"index.html","text/html",c,d,cfg)$status=="rejected")
+          c<-candidate("https://api.elsevier.com/content/object","elsevier","mmc1.docx","attachment metadata",TRUE)
+          stopifnot(save_payload(file.path(d,"text"),"mmc1.docx","text/plain",c,d,cfg)$status=="rejected",save_payload(file.path(d,"text"),"f.txt","text/plain",c,d,cfg)$status=="rejected",save_payload(file.path(d,"pdf"),"mmc1.pdf","application/pdf",c,d,cfg)$status=="downloaded")
+          cat("PASS: supplementary filename patterns, PLOS IDs, explicit HTML, generic HTML rejection, Elsevier payload mismatch\n")
+          RS
+      - name: Match sampled public DOIs
+        run: |
+          mkdir -p outputs/supplementary run-artifacts
+          python3 - <<'PY'
+          import re, hashlib, html, os
+          hashes = {"development":["d7687d29d16202f491fefd2aa0e2be84134e7b3f206c9337d1a1cdf8aeda7d7c","6124ae860a92cf3f5216502658531211e587445231933a7507e57a4c8b466f83","cff419f1a12e306043c15ce378d3a4e5ffdef6290d32f7feedffe5b00a0f3ca1","653e83fd72cf14e06355c2980b27f6c86eef799e5733147a999601b6ad4c2b7b","f70d148e781c30ee45ef22e141f816638ce9730989a8bcf93ef5fa7b4b9048d0","be1b2859ee3a61761be5780a99689d37758382e4639df7e26aaa890253f515a4","9badab1fe4988efdfac11c3d99a8ce86004924f50983484563f4ca320851430c","c18da24ba68400a63920a306028cbbab23046bf1152893c3cfdbd60a8c6d7902","0f27642e1d64c301437a79f3766b6cdde9c4dd8b24e9e6c1fdb046d8f4c79751","7104eaac9dee28b1f77180ddec972d222f4a8d2edf34e98b2f0ed164e17d988a","70fe7fc86268611a101ebd3b9bc3c353eb53af4f08c5a4aabeb2902167cf2e6b","b91040805b81433709912950ec08af8f4bcfd950331cdb855995a9d1746b6f4f","0ac2f52d1080bcd581372af091a5dd050b75a3395eab90320086fafb96c205e2","2bb58148474790ec5f6d3818860fceb3eda712c892a1003f4b319023ff2ec300","bea3fbccdeaf4ef7fa14b23f1bf63b3bc229d5357c85381a2ea9816814e776cc","e932935f868bada2b8ce6021266a808a412f444977e722dc80d46022d2cf3934","599361f70db4592e158b97e2a4f2755c2c15f364d8d90f60efb24b5af5eac0b5","d5ba6e09e35f5758ab00a0e909f6ef0f63b25b080ef7bf6075b46fc36851ae51","6ef002173e8309391da1bdb2e15c144ceee4dc930aa21f25c508fdd70eff5549","0f9a2d2b73bad1362c83008f26c131053c6aab5dd2f9b5aba64c21d2ad2838b1","af5c53d5ea129d00ca059f9e0a51ebc31a0cd7990875229cf17573587106e5dd","b2ec27f82122b66cb6935ab984c6014f9bb5aa07bc3dc3b8da0752cfcebf7c5d","5d79b8f8a98f44b8999f1d5b2da0b81e69983e0feea81b5c79f19ba214dba7c8","1e763a4585e757dbd95f212ea8dcd5e4e049fc312924f46daf47a0caaa8a4f14","13900534efe1db05db53b3f7ef6953076a5879ea938287eed504c8b6a44d1efe","4485092a3facc1727e0dd813902e29489c45617a8c5e2bdfd692b7320a28c95c","54249314b4b148bc22dc7eb5a17fd0ae92c9f21ebc47994bfe318e15b49a5977","419b6fae7d99ff5b88e22b5891147aeb9fa0ecae71a9172fd0addcfd037f56a3","4d8953f4aa2d2e6302dc7e19e7f27c5f46a4bdc8aa54b5c8e33838e7e00d498b","6efc61744b888aa6223b86d1638c29c37d9288dffeaaf10cabb39197fb800287"],"holdout":["b0967553efb148ee7d839bac6d43b2c4a1818249749dc4167b6d4969922dada0","fb6534376d18f6e4d3dd14eb001bc082f0fe722e9c0242a4c64f2b149b803b40","854ed790b4af82d80267afe857b69cfefa34cc8639a72a41c9a7e66aa44dcdae","5abf582e092a52696614591b9c71b14caeffb3012af2e1894168d484dfc64877","7a0060430a466beeb0e8cd8fade0378563562abbad1cfc5447d4374b8aa29e03","777623bbabb79dc6af8e92dd814c5ccf2941183bf08bfc541bf67f133d3db590","f82944b3d4766b63db43d49ffa3147a295971db67e0785a254eb35073abcd65d","53fe0db0114d827420d779ba166486356aa0d638274828b8b6df9919dc9c1d3f","9675102845d9eb779fd2187025d581a77e0560dc4b9e3f48367dfd361cce34cb","73208f56f3f4b5bbf9436795e12a9518d6430242ee0359e6c4f05249b05562d7","0a414fe71394e42768e7d8e72bcd5568922987227061cb92f67a4fe076682437","7ff71c036d56da615f727f4a333433c234a1d7db63cfc30178ef4daf51b6b853","687781db1a2f06b3ab2bd8e0c304e2200bd3cb4e7dc40462f8e7db11bc83696f","4b54e5bd38cf4d6afd4f9e94555165af309a80eeb15af7b10a18b5fcb1ef4bab","c4c388fc8cfa23a5845fcf18c3f8159d1ac4c1dfb23f6912405db9ea73ac31cc","07b69ac6d42af339393f798fa127a22b43972b82c5abd6d9cfa7e940886e2b6c","76b8aabec1f34688487f839f9a9fef83bf27b525d934dbdb57d2219dda75d51b","28c75ec8d0cb58d438f19511723ad875a43cd25027f2d2ff9d60970a7bb13661","29b96b110172945e68bf7aa22d5c298ea6f1d700465e33636d0ea9ef3760969d","a42a309109bf4bd807282ce159e2460b4d09dd84ce990d7ff6e7a7191016cbc6","ac5d2c6d042b02b9be7958d459b6756bebcdede4064ea5016d6636f38b25d504","4d410b4bfdcd9a618d7f51974c6e8ea07089ae04ce0e0b1eddfa26c4c8671d18","88902dc958ef3e0a35233ad085fd458bc764e48c6ec84f1e26b97fcad75f47cc","71ff316009b32af6ba4ebcc42934cf3d54fdbce9e8812d6cd1cfea47b378d57d","c1570c38e093f9c6c1751489a8dc9fb6f8e51f976e0ee9d12d485b2558d37fff","96fd38ade7eb9ca1642a898320e7fa6a62f8bd261bc5d118051aef90c44c1e50","60944d3b33812636013917e2ebebe394c64c19b0553a3cc96cc16034a2086b63","8f39f4f8d15932f5638f1fb0133fd2fa5aab43ec0bdda7cb6a0fac9adce2023b","de2812a635ee66405302d2a63f64755f42371f47f8a082627cc986cc9a8bbad1","4023a3ee9047ff15d8b688468814a9316d0610c4d79118e112db89943a2df21e"]}[os.environ["SAMPLE"]]
+          s=html.unescape(open("docs/index.html").read()).lower()
+          found={}
+          for m in re.finditer(r'10\.\d{4,9}/[^\s"\'<>\\]+',s):
+              v=m.group()
+              for i in range(len(v),min(len(v),10),-1):
+                  d=v[:i];h=hashlib.sha256(d.encode()).hexdigest()
+                  if h in hashes:found[h]=d;break
+          print("Matched public DOIs",len(found),"of",len(hashes))
+          assert len(found)==len(hashes)
+          with open("outputs/pilot-dois.txt","w") as f:
+              for h in hashes:f.write(found[h]+"\n")
+          PY
+      - name: Run live retrieval
+        run: |
+          set -o pipefail
+          Rscript supplementary_retrieval/run.R --input outputs/pilot-dois.txt --output outputs/supplementary --workers 6 --timeout 15 --retries 1 | tee run-artifacts/progress.log
+          Rscript -e 'x<-jsonlite::fromJSON("outputs/supplementary/progress.json"); stopifnot(x$completed==30,x$pending==0); print(x)'
+      - name: Verify and encrypt filename inventory for private validation
+        if: success()
+        run: |
+          set -euo pipefail
+          work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+          export WORK="$work"
+          python3 - <<'PY'
+          import hashlib,json,pathlib,os
+          root=pathlib.Path("outputs/supplementary/records")
+          rows=[]
+          for folder in sorted(root.iterdir()):
+              p=sorted(folder.glob("attempt-*.json"))[-1];r=json.loads(p.read_text())
+              assert r["finished"] and hashlib.sha256(r["doi"].encode()).hexdigest()==folder.name
+              names={}
+              for a in r["downloads"]:
+                  if a["status"]!="downloaded":continue
+                  file=folder/a["file"];assert hashlib.sha256(file.read_bytes()).hexdigest()==a["sha256"]
+                  names[a["sha256"]]=dict(name=file.name[65:],kind=a["kind"],archive_members=a.get("archive_members",[]),provider=a["candidate"]["provider"])
+              assert len(names)==r["files_retrieved"]
+              rows.append(dict(doi_sha256=folder.name,status=r["status"],files=list(names.values())))
+          assert len(rows)==30
+          pathlib.Path(os.environ["WORK"],"inventory.json").write_text(json.dumps(rows))
+          print("Verified",len(rows),"DOIs and",sum(len(r["files"]) for r in rows),"distinct payloads.")
+          PY
+          cd "$work"
+          cat > pub.pem <<'PEM'
+          -----BEGIN PUBLIC KEY-----
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAvzXy4Dfs+PzcfaOQ5sEm
+          e42QSscSnMUn0Oo1siS2n62k1NqjVCvzXCJrPViWFnhf4+L0r30pdcXYE3RwNqaX
+          BvBz9gVeJK+N4eOKETw3mZu3M51GRXn5UwIZCrdSVcWLmYS2NXEtSI6viPok+xXJ
+          yDu3qzpjd0pErX1GRsXpK2Hia1/2xxZFJK6e+0o3qk8RcjLB9svljb55AwCfCjPv
+          e7oOiRtWJntq8a3PdpFXLctIlwsU0I3Av7nSLZsTso5mJj9XrVQnvuDNkf35S7v2
+          ahDsu7DcAjsbk691Lg0BhksskfhpVUBdrI/unYkqkAz/3FkFNYaEyOtUJHyscNeg
+          qBpyT9VEbrq9yasScfUF/ntM0uk34IZBzIjM1GL8P34SKvNAPOuw4zMPcXHVhGxe
+          uWeWjbD6g9CocAgQIT4SFfteHD7Ty+2uU+7t7oj3BktDVjzbQp031UEsXJ9z6L7m
+          fiipA4h8AQZ61ccTpxFi5Nh8jg767SsNtdeXhvATgwGLAgMBAAE=
+          -----END PUBLIC KEY-----
+          PEM
+          openssl rand -hex 32 > session
+          openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -in session -out wrapped
+          openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass file:session -in inventory.json -out inventory.enc
+          printf 'INVENTORY_KEY='; base64 -w0 wrapped; printf '\n'
+          printf 'INVENTORY_DATA='; base64 -w0 inventory.enc; printf '\n'
+      - name: Keep aggregate and encrypted checkpoint
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p run-artifacts outputs/supplementary
+          if [[ -f outputs/supplementary/progress.json ]]; then cp outputs/supplementary/progress.json run-artifacts/; fi
+          if [[ -n "$SUPPLEMENTARY_ARCHIVE_KEY" ]]; then
+            tar -czf - -C outputs/supplementary . | openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:SUPPLEMENTARY_ARCHIVE_KEY -out run-artifacts/checkpoint.tar.gz.enc
+            (cd run-artifacts; sha256sum checkpoint.tar.gz.enc > SHA256SUMS)
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: supplementary-v2-${{ matrix.sample }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: run-artifacts/
+          retention-days: 90

@@ -1,8 +1,8 @@
 {
   "schema": "suppretrieval-project-manifest-v1",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "component": "standalone DOI supplementary retrieval (W05 optional sidecar)",
-  "status": "validation_passed_ready_for_approved_production",
+  "status": "development_benchmark_rerun_pending",
   "entrypoints": {
     "R": "supp_retrieve(), supp_batch()",
     "CLI": "run.R",
@@ -33,7 +33,29 @@
     "adaptation": "Reuse checksum, config fingerprint, incremental checkpoint and restricted artifact conventions. No existing supplementary retrieval implementation found."
   },
   "production_approved": false,
-  "validation": {
+  "development_benchmark": {
+    "n": 30,
+    "manually_assessable": 29,
+    "with_supplements": 18,
+    "manual_files_counting_zip_as_one": 57,
+    "v1_candidate_positive": 10,
+    "v1_candidate_files": 41,
+    "known_issues": [
+      "Elsevier generic f.txt payloads",
+      "PLOS primary figures/tables",
+      "Springer HTML supplement",
+      "publisher route misses",
+      "ZIP member counts"
+    ]
+  },
+  "holdout": {
+    "n": 30,
+    "sampling": "seeded random valid distinct DOI among included records excluding development benchmark",
+    "manual_validation": "pending",
+    "seed": 20261217,
+    "frame_size": 548
+  },
+  "v1_validation": {
     "date": "2026-12-17",
     "run_id": 50074143603,
     "artifact_id": 17127180792,

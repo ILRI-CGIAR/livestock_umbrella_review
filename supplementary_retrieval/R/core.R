@@ -21,7 +21,7 @@ supp_config <- function(timeout=25, retries=2L, max_bytes=100*1024^2,
  list(timeout=timeout,retries=as.integer(retries),max_bytes=max_bytes,email=email,
       elsevier_key=elsevier_key,elsevier_insttoken=elsevier_insttoken,providers=unique(providers),pdf_dir=pdf_dir)
 }
-config_stamp <- function(cfg) list(version="0.1.0",code_sha256=sha(paste(vapply(list(normalise_doi,http,file_kind,discover_supp,fetch_candidate,save_payload,supp_retrieve),function(f)paste(deparse(body(f)),collapse="\n"),character(1)),collapse="\n")),providers=cfg$providers,timeout=cfg$timeout,
+config_stamp <- function(cfg) list(version="0.2.0",code_sha256=sha(paste(vapply(list(normalise_doi,http,file_kind,explicit_supp,plos_supp,format_matches,discover_supp,fetch_candidate,save_payload,supp_retrieve),function(f)paste(deparse(body(f)),collapse="\n"),character(1)),collapse="\n")),providers=cfg$providers,timeout=cfg$timeout,
  retries=cfg$retries,max_bytes=cfg$max_bytes,elsevier_enabled=nzchar(cfg$elsevier_key),
  fulltext_enabled=!is.null(cfg$pdf_dir))
 atomic_json <- function(x,path) {
@@ -40,7 +40,7 @@ http <- function(url,cfg,query=NULL,body=NULL,headers=list(),path=NULL) {
  if(!public_url(url)) return(list(ok=FALSE,code=0L,error="invalid_url"))
  # Never send Elsevier credentials to other hosts (including redirected hosts).
  if(length(headers)&&!grepl("^https://api\\.elsevier\\.com/",url)) return(list(ok=FALSE,code=0L,error="invalid_credential_host"))
- req <- httr2::request(url) |> httr2::req_user_agent(paste0("suppretrieval/0.1.0",if(nzchar(cfg$email))paste0(" (mailto:",cfg$email,")")else"")) |>
+ req <- httr2::request(url) |> httr2::req_user_agent(paste0("suppretrieval/0.2.0",if(nzchar(cfg$email))paste0(" (mailto:",cfg$email,")")else"")) |>
    httr2::req_timeout(cfg$timeout) |> httr2::req_retry(max_tries=cfg$retries) |> httr2::req_error(is_error=function(r) FALSE)
  if(length(query)) req <- do.call(httr2::req_url_query,c(list(req),query))
  if(!is.null(body)) req <- httr2::req_body_json(req,body,auto_unbox=TRUE)
@@ -63,7 +63,8 @@ file_kind <- function(path,mime="") {
  con <- file(path,"rb");on.exit(close(con)); r <- readBin(con,"raw",n=1024)
  h <- paste(sprintf("%02x",as.integer(head(r,8))),collapse="")
  txt <- tolower(paste(rawToChar(r[as.integer(r)>0L & as.integer(r)<128L],multiple=TRUE),collapse=""))
- if(grepl("<!doctype html|<html|<error|<accessdenied|access denied|captcha|<service-error",txt))return("error_page")
+ if(grepl("<error|<accessdenied|access denied|captcha|<service-error|<error-response|<service-response|<authentication-error|<error-message|just a moment|enable javascript|sign in to access|<title>\\s*(403|404|forbidden|not found)",txt,perl=TRUE))return("error_page")
+ if(grepl("<!doctype html|<html",txt))return("html")
  if(startsWith(h,"25504446"))return("pdf")
  if(startsWith(h,"504b"))return("zip")
  if(startsWith(h,"d0cf11e0"))return("office")
@@ -74,5 +75,14 @@ file_kind <- function(path,mime="") {
  "unknown"
 }
 supp_marker <- function(x) grepl("supplement|supporting|additional.file|multimedia.appendix|moesm|[-_.]sup[-_.]|mmc[0-9]+|[-_.]s[0-9]+[_.]|/esm/|/supinfo/|/suppl/|type=supplementary|/s[0-9]+$",x,ignore.case=TRUE)
-file_ext <- function(x) grepl("\\.(pdf|docx?|xlsx?|xlsm|csv|tsv|txt|rtf|zip|gz|pptx?|od[stp]|png|jpe?g|tiff?|svg|json|xml|r|sav|dta|mp4|mp3)([?#]|$)",x,ignore.case=TRUE)
+# A specific supplemental filename or DOI, rather than an article-level navigation label.
+explicit_supp <- function(x) grepl("supplement|supporting|additional.file|moesm|mmc[0-9]+|[-_.]sup[-_.0-9]|sup[0-9]{3}|[-_.]s[0-9]{3}([_.]|$)|/supp-[0-9]+|/s[0-9]+$|downloadSupplement",x,ignore.case=TRUE)
+plos_supp <- function(x) grepl("[.]s[0-9]{3}([.]|$|[?&/])",x,ignore.case=TRUE)
+format_matches <- function(name,kind) {
+ ext<-tolower(tools::file_ext(name))
+ if(!nzchar(ext))return(TRUE)
+ expected<-switch(ext,pdf="pdf",docx="zip",xlsx="zip",pptx="zip",zip="zip",doc="office",xls="office",ppt="office",html="html",htm="html",csv="text",tsv="text",txt="text",xml="text",json="text",tif="image",tiff="image",jpg="image",jpeg="image",png="image",gif="image",gz="gzip",NULL)
+ is.null(expected)||kind%in%expected
+}
+file_ext <- function(x) grepl("\\.(html?|pdf|docx?|xlsx?|xlsm|csv|tsv|txt|rtf|zip|gz|pptx?|od[stp]|png|jpe?g|tiff?|svg|json|xml|r|sav|dta|mp4|mp3)([?#]|$)",x,ignore.case=TRUE)
 candidate <- function(url,provider,name="",evidence="",auth=FALSE) list(url=url,provider=provider,name=name %||% "",evidence=evidence,auth=auth)

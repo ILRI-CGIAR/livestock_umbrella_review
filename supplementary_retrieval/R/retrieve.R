@@ -4,11 +4,31 @@ save_payload <- function(tmp, name, mime, cand, folder, cfg) {
  size<-file.info(tmp)$size
  if(kind %in% c("empty","error_page","unknown")||is.na(size)||size>cfg$max_bytes)
    return(list(status="rejected",reason=paste0("invalid_or_oversize_",kind),candidate=cand))
- hash<-file_sha(tmp)
  nm<-safe_name(name)
+ # HTML is allowed only for explicitly identified .html supplemental objects; generic landing pages are rejected.
+ if(kind=="html"&&(!grepl("[.]html?$",nm,ignore.case=TRUE)||!explicit_supp(nm)))
+   return(list(status="rejected",reason="unverified_html",candidate=cand))
+ if(!format_matches(nm,kind))
+   return(list(status="rejected",reason=paste0("filename_payload_mismatch_",kind),candidate=cand))
+ # An API wrapper or generic f.txt cannot establish successful multimedia retrieval.
+ if(kind=="text"&&cand$provider=="elsevier"&&(!grepl("[.](txt|csv|tsv|r|xml|json)$",nm,ignore.case=TRUE)||!explicit_supp(nm)))
+   return(list(status="rejected",reason="ambiguous_elsevier_text",candidate=cand))
+ archive_members<-character()
+ if(kind=="zip") {
+   zi<-tryCatch(utils::unzip(tmp,list=TRUE),error=function(e)NULL)
+   if(is.null(zi))return(list(status="rejected",reason="unreadable_zip",candidate=cand))
+   if(any(zi$Name=="[Content_Types].xml")){
+     if(any(grepl("^word/",zi$Name)))kind<-"docx"
+     else if(any(grepl("^xl/",zi$Name)))kind<-"xlsx"
+     else if(any(grepl("^ppt/",zi$Name)))kind<-"pptx"
+   }else archive_members<-zi$Name[!grepl("/$",zi$Name)&zi$Length>0&!grepl("^(__MACOSX/|[.]DS_Store$)",zi$Name)]
+ }
+ if(kind%in%c("docx","xlsx","pptx")&&file_ext(nm)&&tolower(tools::file_ext(nm))!=kind)
+   return(list(status="rejected",reason="office_archive_extension_mismatch",candidate=cand))
+ hash<-file_sha(tmp)
  if(!file_ext(nm)) {
    ext<-switch(kind,pdf="pdf",zip=if(grepl("wordprocessingml",mime))"docx"else if(grepl("spreadsheetml",mime))"xlsx"else"zip",
-                office="ole",gzip="gz",image="image",text="txt","bin")
+                office="ole",gzip="gz",image="image",text="txt",docx="docx",xlsx="xlsx",pptx="pptx",html="html","bin")
    nm<-paste0(nm,".",ext)
  }
  dir.create(file.path(folder,"files"),showWarnings=FALSE,recursive=TRUE)
@@ -18,7 +38,7 @@ save_payload <- function(tmp, name, mime, cand, folder, cfg) {
    target<-existing[1]
    if(!identical(file_sha(target),hash))stop("Existing file hash mismatch")
  } else if(!file.copy(tmp,target,overwrite=FALSE)) stop("File copy failed")
- list(status="downloaded",candidate=cand,file=file.path("files",basename(target)),sha256=hash,bytes=size,kind=kind)
+ list(status="downloaded",candidate=cand,file=file.path("files",basename(target)),sha256=hash,bytes=size,kind=kind,original_name=nm,archive_members=as.list(archive_members),archive_member_count=length(archive_members))
 }
 fetch_candidate <- function(cand,folder,cfg) {
  tmp<-tempfile();on.exit(unlink(tmp))
@@ -28,7 +48,10 @@ fetch_candidate <- function(cand,folder,cfg) {
  if(!isTRUE(r$ok))return(list(list(status="failed",reason=r$error,http_status=r$code,candidate=cand)))
  mime<-str1(httr2::resp_header(r$res,"content-type"));name<-cand$name
  disp<-str1(httr2::resp_header(r$res,"content-disposition"))
- if(grepl("filename=",disp,ignore.case=TRUE)) name<-sub('.*filename="?([^";]+).*','\\1',disp,ignore.case=TRUE)
+ if(grepl("filename=",disp,ignore.case=TRUE)){
+   dn<-sub('.*filename="?([^";]+).*','\\1',disp,ignore.case=TRUE)
+   if(!file_ext(name)||(!grepl("^f([.]txt)?$",dn,ignore.case=TRUE)&&format_matches(dn,file_kind(tmp,mime))))name<-dn
+ }
  if(!nzchar(name))name<-name_from_url(cand$url)
  if(cand$provider!="epmc_archive") return(list(save_payload(tmp,name,mime,cand,folder,cfg)))
  if(file_kind(tmp,mime)!="zip")return(list(list(status="rejected",reason="invalid_epmc_archive",candidate=cand)))
@@ -39,7 +62,7 @@ fetch_candidate <- function(cand,folder,cfg) {
  for(i in seq_len(nrow(info))){
    n<-info$Name[i]
    # Extract only explicit JATS references or recognisable supplementary filenames.
-   if(!(basename(n)%in%refs||supp_marker(basename(n)))||grepl("/$",n)||info$Length[i]<=0||info$Length[i]>cfg$max_bytes)next
+   if(!(basename(n)%in%refs||(!length(refs[nzchar(refs)])&&explicit_supp(basename(n))))||grepl("/$",n)||info$Length[i]<=0||info$Length[i]>cfg$max_bytes)next
    # Read a single entry rather than extracting paths supplied by the archive.
    out<-tempfile()
    ok<-tryCatch({con<-unz(tmp,n,open="rb");dest<-file(out,"wb")
@@ -83,7 +106,7 @@ supp_retrieve <- function(doi,output_dir="supplementary-output",config=supp_conf
    key<-paste(cand$url,cand$auth)
    if(key%in%seen)next
    seen<-c(seen,key)
-   prev<-if(is.null(prior))list()else Filter(function(a)identical(a$status,"downloaded")&&identical(a$candidate$url,cand$url),prior$downloads%||%list())
+   prev<-if(is.null(prior)||!identical(prior$config_sha256,stamp))list()else Filter(function(a)identical(a$status,"downloaded")&&identical(a$candidate$url,cand$url),prior$downloads%||%list())
    prev<-Filter(function(a){f<-file.path(folder,a$file);file.exists(f)&&identical(file_sha(f),a$sha256)},prev)
    # An archive may contain additional files, so its previous member results are not sufficient for reuse.
    got<-if(length(prev)&&cand$provider!="epmc_archive") prev else tryCatch(fetch_candidate(cand,folder,config),error=function(e)list(list(candidate=cand,status="failed",reason="download_processing_error")))
@@ -92,6 +115,7 @@ supp_retrieve <- function(doi,output_dir="supplementary-output",config=supp_conf
  ok<-Filter(function(a)identical(a$status,"downloaded"),result$downloads)
  bad<-Filter(function(a)!identical(a$status,"downloaded"),result$downloads)
  result$files_retrieved<-length(unique(vapply(ok,function(a)a$sha256,character(1))))
+ result$archive_member_count<-sum(vapply(ok[!duplicated(vapply(ok,function(a)a$sha256,character(1)))],function(a)as.numeric(a$archive_member_count%||%0),numeric(1)))
  result$candidates_identified<-length(unique(vapply(d$candidates,function(a)a$url,character(1))))
  unresolved<-any(vapply(d$diagnostics,function(a)identical(a$status,"unresolved"),logical(1)))
  result$status<-if(length(ok))if(length(bad)||unresolved)"retrieved_with_unresolved_routes"else"retrieved_all_identified"

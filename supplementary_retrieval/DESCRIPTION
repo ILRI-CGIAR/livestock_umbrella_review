@@ -1,10 +1,10 @@
 Package: suppretrieval
 Type: Package
 Title: DOI Driven Supplementary File Retrieval
-Version: 0.1.0
+Version: 0.2.0
 Authors@R: person("Neal", "Haddaway", role=c("aut","cre"), email="43783900+nealhaddaway@users.noreply.github.com")
 Description: Discover, validate, download and checkpoint supplementary files from
     journal articles and explicitly associated research repositories.
-License: file LICENSE
+License: GPL-3
 Encoding: UTF-8
 Imports: httr2, jsonlite, xml2, digest

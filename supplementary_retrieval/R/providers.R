@@ -2,6 +2,9 @@
 discover_supp <- function(doi,cfg,stage_dir) {
  cands<-list(); notes<-list(); linked<-character(); publisher<-""; pmcid<-""
  add <- function(u,p,n="",e="",auth=FALSE) {
+  # PLOS primary figures and tables are not supplementary files.
+  if(startsWith(doi,"10.1371/") && p%in%c("publisher","publisher_meta","figshare","figshare_linked") &&
+      !plos_supp(paste(u,n,e)) && !explicit_supp(n)) return(invisible(NULL))
   if(public_url(u)) cands[[length(cands)+1L]] <<- candidate(u,p,n,e,auth)
  }
  note <- function(p,status,detail="",n=0L) notes[[length(notes)+1L]] <<- list(provider=p,status=status,detail=detail,candidates=n)
@@ -47,7 +50,12 @@ discover_supp <- function(doi,cfg,stage_dir) {
    z<-json_body(need(http(paste0("https://api.figshare.com/v2/articles/",id),cfg)))
    if(is.null(z))stop("invalid_figshare_record")
    if(!is.null(expected_doi)&&!identical(normalise_doi(z$resource_doi %||% ""),expected_doi))return(invisible(FALSE))
-   for(f in z$files %||% list()) add(str1(f$downloadUrl %||% f$download_url),source,str1(f$name),"exact associated repository record")
+   for(f in z$files %||% list()) {
+    n<-str1(f$name)
+    # Resource DOI alone associates a deposit; PLOS also deposits primary figures/tables.
+    if(startsWith(doi,"10.1371/")&&!plos_supp(n)&&!explicit_supp(n))next
+    add(str1(f$downloadUrl %||% f$download_url),source,n,"exact associated repository record")
+   }
  }
  if("figshare"%in%cfg$providers)route("figshare",function(){
    z<-json_body(need(http("https://api.figshare.com/v2/articles/search",cfg,body=list(resource_doi=doi,page_size=100))))
@@ -89,7 +97,20 @@ discover_supp <- function(doi,cfg,stage_dir) {
    for(a in xml2::xml_find_all(x,"//*[local-name()='attachment']")){
     field<-function(k)str1(xml2::xml_text(xml2::xml_find_first(a,paste0("./*[local-name()='",k,"']"))))
     n<-field("filename");type<-field("type");ref<-field("ref");u<-field("url")
-    if(supp_marker(paste(n,type,ref))||grepl("supplement|multimedia",type,ignore.case=TRUE))add(u,"elsevier",n,"attachment metadata",TRUE)
+    if(explicit_supp(paste(n,type,ref))||grepl("supplement|multimedia",type,ignore.case=TRUE)){
+     # Prefer concrete publisher filenames; API object URLs may return metadata wrappers.
+     if(!file_ext(n)&&file_ext(ref))n<-ref
+     if(public_url(u)) {
+       if(grepl("^https://api[.]elsevier[.]com/",u)){
+         # Documented object retrieval returns the object when a metadata view is not requested.
+         u<-sub("[?&]view=[^&]*","",u,ignore.case=TRUE)
+         add(u,"elsevier",n,"attachment metadata",TRUE)
+       }else add(u,"elsevier_public",n,"attachment metadata")
+     }
+     # An exact attachment ref from publisher metadata, never guessed numeric filenames.
+     if(grepl("^1-s2[.]0-[A-Za-z0-9-]+-mmc[0-9]+[.][A-Za-z0-9]+$",n,ignore.case=TRUE))
+       add(paste0("https://ars.els-cdn.com/content/image/",n),"elsevier_public",n,"exact attachment filename")
+    }
    }
    "attachment_metadata_checked"
  })
@@ -102,8 +123,23 @@ discover_supp <- function(doi,cfg,stage_dir) {
      if(!nzchar(href)||startsWith(href,"#"))next
      u<-xml2::url_absolute(href,base)
      # Require a concrete file or known file endpoint, not generic navigation tabs.
-     concrete<-file_ext(u)||grepl("article/file\\?|/esm/|/supinfo/[^/?]+|/attachment/[^/?]+|type=supplementary|/suppl_file/|/media/[^/?]+|/s[0-9]+$",u,ignore.case=TRUE)
-     if(concrete&&(supp_marker(paste(u,label))||supp_marker(paste(xml2::xml_attr(xml2::xml_parent(a),"class"),xml2::xml_attr(xml2::xml_parent(a),"id")))))add(u,"publisher",name_from_url(u),paste0("article link: ",substr(label,1,160)))
+     concrete<-file_ext(u)||grepl("downloadSupplement|/supp-[0-9]+$|article/file\\?|/esm/|/supinfo/[^/?]+|/attachment/[^/?]+|type=supplementary|/suppl_file/|/media/[^/?]+|/s[0-9]+$",u,ignore.case=TRUE)
+     # Recognise Cambridge sup001, Wiley downloadSupplement?file=, PeerJ supplement DOI,
+     # Springer MOESM, JOGH s001, Oxford supplementary-data and Elsevier mmc links.
+     n<-name_from_url(u)
+     if(grepl("[?&]file=",u,ignore.case=TRUE))n<-safe_name(sub(".*[?&]file=([^&]+).*","\\1",u,ignore.case=TRUE))
+     if(startsWith(doi,"10.1371/")){
+       if(concrete&&plos_supp(u))add(u,"publisher",n,"explicit PLOS supporting information")
+     }else if(concrete&&(explicit_supp(paste(u,label))||explicit_supp(paste(xml2::xml_attr(xml2::xml_parent(a),"class"),xml2::xml_attr(xml2::xml_parent(a),"id"))))){
+       if(grepl("peerj[.]com/.*/supp-[0-9]+$|doi[.]org/10[.]7717/.*/supp-[0-9]+$",u,ignore.case=TRUE)){
+         # Supplemental DOI page may itself contain a concrete download link.
+         sr<-http(u,cfg);sx<-xml_body(sr,TRUE)
+         if(!is.null(sx))for(sa in xml2::xml_find_all(sx,"//a[@href]")){
+           su<-xml2::url_absolute(str1(xml2::xml_attr(sa,"href")),httr2::resp_url(sr$res))
+           if(file_ext(su)&&grepl("download|supp",paste(su,xml2::xml_text(sa)),ignore.case=TRUE))add(su,"publisher",name_from_url(su),"explicit PeerJ supplementary record")
+         }
+       }else add(u,"publisher",n,paste0("article link: ",substr(label,1,160)))
+     }
    }
    # Explicit supplemental material meta tags.
    for(m in xml2::xml_find_all(x,"//meta[@name and @content]")){
