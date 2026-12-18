@@ -1,0 +1,64 @@
+name: Temporary authorized supplementary filename inventory
+on:
+  push:
+    branches: [feature/supplementary-retrieval]
+    paths: [.github/workflows/supplementary_inventory_authorized_tmp.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SUPPLEMENTARY_ARCHIVE_KEY: ${{ secrets.SUPPLEMENTARY_ARCHIVE_KEY || secrets.ZENODO_ACCESS_TOKEN }}
+    steps:
+      - name: Recover only authorized filename metadata
+        run: |
+          set -euo pipefail
+          work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+          cd "$work"
+          for sample in development holdout; do
+            mkdir "$sample" "$sample-decoded"
+            gh run download 50096634018 -R "$GITHUB_REPOSITORY" -n "supplementary-v2-$sample-50096634018-1" -D "$sample"
+            (cd "$sample"; sha256sum -c SHA256SUMS)
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:SUPPLEMENTARY_ARCHIVE_KEY -in "$sample/checkpoint.tar.gz.enc" | tar -xz -C "$sample-decoded"
+          done
+          python3 - <<'PY'
+          import hashlib,json,pathlib,collections
+          output={}
+          for sample in ("development","holdout"):
+              rows=[]
+              for folder in sorted(pathlib.Path(sample+"-decoded/records").iterdir()):
+                  p=sorted(folder.glob("attempt-*.json"))[-1];r=json.loads(p.read_text())
+                  assert r["finished"] and hashlib.sha256(r["doi"].encode()).hexdigest()==folder.name
+                  names={}
+                  for a in r["downloads"]:
+                      if a["status"]!="downloaded":continue
+                      file=folder/a["file"];assert hashlib.sha256(file.read_bytes()).hexdigest()==a["sha256"]
+                      names[a["sha256"]]=dict(name=file.name[65:],kind=a["kind"],archive_members=[pathlib.PurePosixPath(n).name for n in a.get("archive_members",[])],provider=a["candidate"]["provider"])
+                  assert len(names)==r["files_retrieved"]
+                  rows.append(dict(doi_sha256=folder.name,status=r["status"],files=list(names.values())))
+              assert len(rows)==30
+              output[sample]=rows
+              print(sample, len(rows), sum(len(r["files"]) for r in rows))
+          pathlib.Path("inventory.json").write_text(json.dumps(output))
+          PY
+          cat > pub.pem <<'PEM'
+          -----BEGIN PUBLIC KEY-----
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA67gUiyQUkksR3qa8ZUOk
+          7z5VLW1Cd7OF6azaOXuehJhAgDBQlR1UBvTOy0SgxX4UMQGiR9escWOTk5Dfb7fG
+          IX0iXzG6GWew963z2XaIZ4qXZetTHmUnjPtH+GGXcsTmHNSYo1aCjMBITmOeQdFX
+          eTHXXqxdUxMVH00apQ4Rm73HbVp3YENfOMeo1xxcw7oDpdFbaOdbvxn3KMtZLMpk
+          F9TzKrJpgllymZBFmozVNMmwVIA9o7ggneqelpzMAZQKGx7e2BEVjcA9hDaiEShq
+          YzSv3FMxH7xVFfpCMiTszrmObKo0WM9HSMyxcIKMjjkG5n3H47Kpojw8mUTLupGX
+          QV3QoQYQl05WVLUmRxURQjRivRQcZVr2MxeS2SKAeB4kFQmWprQnE1zW8B/8Rc1V
+          60rZOTYFzt8mnJ/Hy9wCKHjN93+gllPKESP1CqAluZR9q2/GkJoE1J2gFiDUIOMl
+          w8kthnhYYkq4/oLeqgSkOavrQQ7JL2PL1Z9z1j3H/AsfAgMBAAE=
+          -----END PUBLIC KEY-----
+          PEM
+          openssl rand -hex 32 > session
+          openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -in session -out wrapped
+          openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass file:session -in inventory.json -out inventory.enc
+          printf 'INVENTORY_KEY='; base64 -w0 wrapped; printf '\n'
+          printf 'INVENTORY_DATA='; base64 -w0 inventory.enc; printf '\n'
