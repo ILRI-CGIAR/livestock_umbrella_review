@@ -2,7 +2,7 @@
   "schema": "suppretrieval-project-manifest-v1",
   "version": "0.2.0",
   "component": "standalone DOI supplementary retrieval (W05 optional sidecar)",
-  "status": "development_benchmark_rerun_pending",
+  "status": "v2_benchmark_complete_pending_manual_holdout_validation",
   "entrypoints": {
     "R": "supp_retrieve(), supp_batch()",
     "CLI": "run.R",
@@ -46,14 +46,35 @@
       "Springer HTML supplement",
       "publisher route misses",
       "ZIP member counts"
-    ]
+    ],
+    "v2": {
+      "run_id": 50096634018,
+      "artifact_id": 17138235442,
+      "artifact_name": "supplementary-v2-development-50096634018-1",
+      "completed": 30,
+      "candidate_positive": 12,
+      "candidate_files": 39,
+      "identified_not_retrieved": 2,
+      "none_found": 1,
+      "unable_to_assess": 15
+    }
   },
   "holdout": {
     "n": 30,
     "sampling": "seeded random valid distinct DOI among included records excluding development benchmark",
     "manual_validation": "pending",
     "seed": 20261217,
-    "frame_size": 548
+    "frame_size": 548,
+    "v2": {
+      "run_id": 50096634018,
+      "artifact_id": 17136851474,
+      "artifact_name": "supplementary-v2-holdout-50096634018-1",
+      "completed": 30,
+      "candidate_positive": 14,
+      "candidate_files": 31,
+      "identified_not_retrieved": 1,
+      "unable_to_assess": 15
+    }
   },
   "v1_validation": {
     "date": "2026-12-17",
@@ -72,5 +93,14 @@
     "offline_tests": "PASS",
     "fulltext_route_enabled": false,
     "limitations": "File signatures and candidate association checked programmatically; no manual per-file completeness audit; negative results not proof of absence. Live test used 6 workers, 15 s request timeout and one attempt."
+  },
+  "v2_validation": {
+    "date": "2026-12-17",
+    "commit": "80e9d2b6637b76c2676c7c56556b83b077557447",
+    "code_sha256": "989c554dc083f191c835d7de6b0f66f2ac8621f2245b5c3e3db837b000c37d3a",
+    "offline_regression": "PASS",
+    "live_benchmark": "PASS",
+    "per_record_validation": "pending; private inventory remains in encrypted artifacts",
+    "limitations": "Candidate payloads are not necessarily genuine supplements; all positive retrievals have unresolved routes. Fulltext route disabled."
   }
 }
