@@ -2,7 +2,7 @@
   "schema": "suppretrieval-project-manifest-v1",
   "version": "0.3.0",
   "component": "standalone DOI supplementary retrieval (W05 optional sidecar)",
-  "status": "v3_regression_pending",
+  "status": "v3_regression_complete_pending_production_approval",
   "entrypoints": {
     "R": "supp_retrieve(), supp_batch()",
     "CLI": "run.R",
@@ -146,6 +146,52 @@
       "Crossref and Europe PMC exact article alternate locations; Wiley article full/abstract URLs",
       "Brill supplemental, Silverchair, data-attribute links and exact JATS filename fallback"
     ],
-    "production_approved": false
+    "production_approved": false,
+    "date": "2026-12-18",
+    "commit": "e9071811f6536b7dba0baf4313b88d79e19ab6f9",
+    "run_id": 50275063740,
+    "artifacts": [
+      {
+        "id": 17217102705,
+        "name": "supplementary-v3-holdout-50275063740-1",
+        "expired": false
+      },
+      {
+        "id": 17216263759,
+        "name": "supplementary-v3-development_regression-50275063740-1",
+        "expired": false
+      }
+    ],
+    "offline_regression": "PASS",
+    "live_regression": "PASS",
+    "holdout_replay": {
+      "n": 30,
+      "assessable": 29,
+      "positive_available": 19,
+      "expected_payloads": 35,
+      "matched_payloads": 29,
+      "candidate_payloads": 29,
+      "extraneous_payloads": 0,
+      "missed_payloads": 6,
+      "article_true_positive": 13,
+      "article_false_positive": 0,
+      "article_false_negative": 6,
+      "article_recall": 0.6842105263157895,
+      "article_precision": 1,
+      "payload_recall": 0.8285714285714286,
+      "payload_precision": 1,
+      "prior_matched_payloads_retained": 29,
+      "remaining_missed_publisher_files": 6
+    },
+    "development_regression": {
+      "n": 6,
+      "expected_payloads": 26,
+      "matched_payloads": 25,
+      "candidate_payloads": 25,
+      "previously_matched_records_with_files": 6,
+      "records_with_files": 5,
+      "regression_miss": "one Cambridge file not retrieved in repeat run; unresolved, prior V2 verified payload retained in prior checkpoint"
+    },
+    "limitations": "Regression on previously adjudicated samples, not independent validation of V3; filename hashes and checksums matched, no independent content identity audit. No improvement in publisher recall on tested holdout; access restrictions remain."
   }
 }
