@@ -2,7 +2,7 @@
   "schema": "suppretrieval-project-manifest-v1",
   "version": "0.2.0",
   "component": "standalone DOI supplementary retrieval (W05 optional sidecar)",
-  "status": "v2_benchmark_complete_pending_manual_holdout_validation",
+  "status": "v2_independent_holdout_validated_pending_production_approval",
   "entrypoints": {
     "R": "supp_retrieve(), supp_batch()",
     "CLI": "run.R",
@@ -73,7 +73,7 @@
   "holdout": {
     "n": 30,
     "sampling": "seeded random valid distinct DOI among included records excluding development benchmark",
-    "manual_validation": "pending",
+    "manual_validation": "complete; one article with unavailable supplements excluded from availability assessment",
     "seed": 20261217,
     "frame_size": 548,
     "v2": {
@@ -84,7 +84,32 @@
       "candidate_positive": 14,
       "candidate_files": 31,
       "identified_not_retrieved": 1,
-      "unable_to_assess": 15
+      "unable_to_assess": 15,
+      "manual_comparison": {
+        "n": 30,
+        "assessable_for_availability": 29,
+        "manually_positive": 19,
+        "manual_available_payloads_as_entered": 28,
+        "adjudicated_available_payloads": 35,
+        "article_true_positive": 13,
+        "article_false_positive": 1,
+        "article_false_negative": 6,
+        "article_true_negative": 9,
+        "article_unassessable": 1,
+        "matched_payloads": 29,
+        "extraneous_payloads": 2,
+        "missed_available_payloads": 6,
+        "article_recall": 0.6842105263157895,
+        "article_precision": 0.9285714285714286,
+        "payload_recall": 0.8285714285714286,
+        "payload_precision": 0.9354838709677419,
+        "limitations": "Filename/association matching, not content identity; publisher full text describes seven supplemental figures omitted from manual count in one article. Two unrelated HTML articles erroneously retrieved for another article. ZIP counted once. Manual zero means no files found, not definitive absence."
+      },
+      "remaining_failure_types": [
+        "Wiley and Oxford/Silverchair discovery/access failures",
+        "Brill supplemental endpoint discovery/access failure",
+        "Generic HTML link false positive from unrelated article titles"
+      ]
     }
   },
   "v1_validation": {
@@ -111,7 +136,7 @@
     "code_sha256": "989c554dc083f191c835d7de6b0f66f2ac8621f2245b5c3e3db837b000c37d3a",
     "offline_regression": "PASS",
     "live_benchmark": "PASS",
-    "per_record_validation": "Development inventory recovered and compared; holdout inventory recovered; manual holdout pending.",
+    "per_record_validation": "Development and independently manually assessed holdout compared; discrepancies adjudicated with publisher full text.",
     "limitations": "Candidate payloads are not necessarily genuine supplements; all positive retrievals have unresolved routes. Fulltext route disabled."
   }
 }
