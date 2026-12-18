@@ -21,7 +21,7 @@ supp_config <- function(timeout=25, retries=2L, max_bytes=100*1024^2,
  list(timeout=timeout,retries=as.integer(retries),max_bytes=max_bytes,email=email,
       elsevier_key=elsevier_key,elsevier_insttoken=elsevier_insttoken,providers=unique(providers),pdf_dir=pdf_dir)
 }
-config_stamp <- function(cfg) list(version="0.2.0",code_sha256=sha(paste(vapply(list(normalise_doi,http,file_kind,explicit_supp,plos_supp,format_matches,discover_supp,fetch_candidate,save_payload,supp_retrieve),function(f)paste(deparse(body(f)),collapse="\n"),character(1)),collapse="\n")),providers=cfg$providers,timeout=cfg$timeout,
+config_stamp <- function(cfg) list(version="0.3.0",code_sha256=sha(paste(vapply(list(normalise_doi,http,file_kind,explicit_supp,plos_supp,format_matches,supp_html_name,verified_supp_html,article_identity,discover_supp,fetch_candidate,save_payload,supp_retrieve),function(f)paste(deparse(body(f)),collapse="\n"),character(1)),collapse="\n")),providers=cfg$providers,timeout=cfg$timeout,
  retries=cfg$retries,max_bytes=cfg$max_bytes,elsevier_enabled=nzchar(cfg$elsevier_key),
  fulltext_enabled=!is.null(cfg$pdf_dir))
 atomic_json <- function(x,path) {
@@ -40,7 +40,7 @@ http <- function(url,cfg,query=NULL,body=NULL,headers=list(),path=NULL) {
  if(!public_url(url)) return(list(ok=FALSE,code=0L,error="invalid_url"))
  # Never send Elsevier credentials to other hosts (including redirected hosts).
  if(length(headers)&&!grepl("^https://api\\.elsevier\\.com/",url)) return(list(ok=FALSE,code=0L,error="invalid_credential_host"))
- req <- httr2::request(url) |> httr2::req_user_agent(paste0("suppretrieval/0.2.0",if(nzchar(cfg$email))paste0(" (mailto:",cfg$email,")")else"")) |>
+ req <- httr2::request(url) |> httr2::req_user_agent(paste0("suppretrieval/0.3.0",if(nzchar(cfg$email))paste0(" (mailto:",cfg$email,")")else"")) |>
    httr2::req_timeout(cfg$timeout) |> httr2::req_retry(max_tries=cfg$retries) |> httr2::req_error(is_error=function(r) FALSE)
  if(length(query)) req <- do.call(httr2::req_url_query,c(list(req),query))
  if(!is.null(body)) req <- httr2::req_body_json(req,body,auto_unbox=TRUE)
@@ -85,4 +85,33 @@ format_matches <- function(name,kind) {
  is.null(expected)||kind%in%expected
 }
 file_ext <- function(x) grepl("\\.(html?|pdf|docx?|xlsx?|xlsm|csv|tsv|txt|rtf|zip|gz|pptx?|od[stp]|png|jpe?g|tiff?|svg|json|xml|r|sav|dta|mp4|mp3)([?#]|$)",x,ignore.case=TRUE)
+# HTML downloads are unusually risky: a paper title may mention dietary supplementation.
+# Only a structured standalone supplementary filename, not an arbitrary article title, qualifies.
+supp_html_name <- function(x) {
+ n<-tolower(safe_name(x))
+ grepl("[.]html?$",n)&&grepl("(^supplement(ar(y|ies)|al)?([_.-]|[0-9])|^supporting[_.-](information|material)|^additional[_.-]file|[_.-]moesm[0-9]+[_.-]|[_.-]sup[_.-]?[0-9]{1,4}[_.-]|[_.-]s[0-9]{3}[_.-])",n,perl=TRUE)
+}
+verified_supp_html <- function(path,name,cand) {
+ if(!supp_html_name(name))return(FALSE)
+ # A concrete attachment path or an explicit JATS/repository association is required.
+ if(!supp_html_name(name_from_url(cand$url))&&!grepl("/esm/|/supplemental/|/suppl_file/|downloadSupplement|/attachment/|/supinfo/",cand$url,ignore.case=TRUE)&&
+    !cand$provider%in%c("epmc_archive","epmc_xml","figshare","figshare_linked","zenodo","dryad","crossref"))return(FALSE)
+ x<-tryCatch(xml2::read_html(path),error=function(e)NULL)
+ if(is.null(x))return(FALSE)
+ # Reject journal article pages instead of data-only HTML attachments.
+ if(length(xml2::xml_find_all(x,"//meta[translate(@name,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='citation_doi' or translate(@name,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='citation_title']")))return(FALSE)
+ TRUE
+}
+article_identity <- function(x,doi,url="") {
+ m<-xml2::xml_find_all(x,"//meta[@name and @content]")
+ n<-tolower(xml2::xml_attr(m,"name"));v<-xml2::xml_attr(m,"content")
+ ids<-v[n%in%c("citation_doi","dc.identifier","dc.identifier.doi","prism.doi")]
+ ids<-normalise_doi(ids);ids<-ids[!is.na(ids)]
+ if(length(ids))return(doi%in%ids)
+ # A verified metadata route can still point at an article without citation meta.
+ a<-xml2::xml_text(xml2::xml_find_all(x,"//*[local-name()='article-id' and @pub-id-type='doi']"))
+ a<-normalise_doi(a);a<-a[!is.na(a)]
+ if(length(a))return(doi%in%a)
+ grepl(doi,tolower(utils::URLdecode(url)),fixed=TRUE)
+}
 candidate <- function(url,provider,name="",evidence="",auth=FALSE) list(url=url,provider=provider,name=name %||% "",evidence=evidence,auth=auth)

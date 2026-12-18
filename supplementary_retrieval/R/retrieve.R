@@ -6,7 +6,7 @@ save_payload <- function(tmp, name, mime, cand, folder, cfg) {
    return(list(status="rejected",reason=paste0("invalid_or_oversize_",kind),candidate=cand))
  nm<-safe_name(name)
  # HTML is allowed only for explicitly identified .html supplemental objects; generic landing pages are rejected.
- if(kind=="html"&&(!grepl("[.]html?$",nm,ignore.case=TRUE)||!explicit_supp(nm)))
+ if(kind=="html"&&!verified_supp_html(tmp,nm,cand))
    return(list(status="rejected",reason="unverified_html",candidate=cand))
  if(!format_matches(nm,kind))
    return(list(status="rejected",reason=paste0("filename_payload_mismatch_",kind),candidate=cand))

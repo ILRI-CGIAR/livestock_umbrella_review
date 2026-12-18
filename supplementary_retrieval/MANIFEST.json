@@ -1,8 +1,8 @@
 {
   "schema": "suppretrieval-project-manifest-v1",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "component": "standalone DOI supplementary retrieval (W05 optional sidecar)",
-  "status": "v2_independent_holdout_validated_pending_production_approval",
+  "status": "v3_regression_pending",
   "entrypoints": {
     "R": "supp_retrieve(), supp_batch()",
     "CLI": "run.R",
@@ -138,5 +138,14 @@
     "live_benchmark": "PASS",
     "per_record_validation": "Development and independently manually assessed holdout compared; discrepancies adjudicated with publisher full text.",
     "limitations": "Candidate payloads are not necessarily genuine supplements; all positive retrievals have unresolved routes. Fulltext route disabled."
+  },
+  "v3_validation": {
+    "scope": "holdout replay and selected development regression; tuned on both earlier samples, not an independent estimate",
+    "changes": [
+      "Require structured standalone HTML supplemental filenames and reject citation metadata in HTML payloads",
+      "Crossref and Europe PMC exact article alternate locations; Wiley article full/abstract URLs",
+      "Brill supplemental, Silverchair, data-attribute links and exact JATS filename fallback"
+    ],
+    "production_approved": false
   }
 }
