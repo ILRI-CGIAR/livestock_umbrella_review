@@ -56,7 +56,18 @@
       "candidate_files": 39,
       "identified_not_retrieved": 2,
       "none_found": 1,
-      "unable_to_assess": 15
+      "unable_to_assess": 15,
+      "manual_comparison": {
+        "manually_positive": 18,
+        "manually_assessable": 29,
+        "positive_with_matching_payload_counts": 12,
+        "missed_positive": 6,
+        "manual_payloads_corrected": 57,
+        "retrieved_payloads": 39,
+        "article_candidate_recall": 0.6666666666666666,
+        "payload_count_fraction": 0.6842105263157895,
+        "limitations": "Filename/association or count-based comparison; no content-level identity audit; three records have only count-level or opaque-link comparison; ZIP counted once."
+      }
     }
   },
   "holdout": {
@@ -100,7 +111,7 @@
     "code_sha256": "989c554dc083f191c835d7de6b0f66f2ac8621f2245b5c3e3db837b000c37d3a",
     "offline_regression": "PASS",
     "live_benchmark": "PASS",
-    "per_record_validation": "pending; private inventory remains in encrypted artifacts",
+    "per_record_validation": "Development inventory recovered and compared; holdout inventory recovered; manual holdout pending.",
     "limitations": "Candidate payloads are not necessarily genuine supplements; all positive retrievals have unresolved routes. Fulltext route disabled."
   }
 }
